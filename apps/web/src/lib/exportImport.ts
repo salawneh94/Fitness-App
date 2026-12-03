@@ -32,7 +32,7 @@ export async function exportAllData(): Promise<void> {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `fittrack-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `locked-in-backup-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -44,7 +44,7 @@ export async function importAllData(file: File): Promise<void> {
   const bundle = JSON.parse(text) as ExportBundle;
 
   if (!bundle || typeof bundle !== 'object' || !('appState' in bundle)) {
-    throw new Error('This file doesn’t look like a FitTrack backup.');
+    throw new Error('This file doesn’t look like a Locked In backup.');
   }
 
   if (bundle.appState) {

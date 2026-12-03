@@ -11,7 +11,7 @@ export default function LoginPage() {
       <div className="max-w-xs w-full mx-auto">
         <h1 className="text-2xl font-bold mb-1">Welcome</h1>
         <p className="text-white/60 text-sm mb-8">
-          FitTrack runs entirely on this device — no account required. Continue to set up your profile.
+          Locked In runs entirely on this device — no account required. Continue to set up your profile.
         </p>
 
         <form

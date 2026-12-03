@@ -66,7 +66,7 @@ export default function PaywallScreen() {
       <ScrollView className="flex-1 px-6" contentContainerStyle={{ paddingVertical: 24, flexGrow: 1 }}>
         <View className="flex-1 justify-center">
           <Text className="text-2xl font-bold mb-2" style={{ color: colors.textPrimary }}>
-            {profile ? `Your plan is ready, ${profile.name.split(' ')[0]}` : 'Unlock FitTrack'}
+            {profile ? `Your plan is ready, ${profile.name.split(' ')[0]}` : 'Unlock Locked In'}
           </Text>
           <Text className="text-sm mb-6" style={{ color: colors.textSecondary }}>
             {hasFreeTrial

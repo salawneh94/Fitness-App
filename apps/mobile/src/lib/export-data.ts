@@ -22,6 +22,8 @@ export function buildExport(): string {
   const s = useAppStore.getState();
   return JSON.stringify(
     {
+      // The format's identifier, not the app's name: kept as it was so exports made before the
+      // rename are still recognisable as the same format.
       format: 'fittrack-export',
       version: EXPORT_FORMAT_VERSION,
       exportedAt: new Date().toISOString(),
@@ -44,7 +46,7 @@ export function buildExport(): string {
 }
 
 export function exportFilename(): string {
-  return `fittrack-export-${todayISO()}.json`;
+  return `locked-in-export-${todayISO()}.json`;
 }
 
 export type ExportOutcome = 'shared' | 'downloaded' | 'unavailable' | 'failed';
@@ -81,7 +83,7 @@ export async function shareExport(): Promise<ExportOutcome> {
     file.write(json);
     await Sharing.shareAsync(file.uri, {
       mimeType: 'application/json',
-      dialogTitle: 'Export FitTrack data',
+      dialogTitle: 'Export Locked In data',
       UTI: 'public.json',
     });
     return 'shared';

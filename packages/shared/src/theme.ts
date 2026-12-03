@@ -1,5 +1,5 @@
 /**
- * FitTrack's dark-navy/electric-cyan/gold palette, shared between the web app
+ * Locked In's dark-navy/electric-cyan/gold palette, shared between the web app
  * (apps/web/src/index.css) and the mobile app (which has no CSS custom
  * properties, so these are plain values consumed directly or via NativeWind
  * arbitrary-value classes like `bg-[${colors.background}]`).

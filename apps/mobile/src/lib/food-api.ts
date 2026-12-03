@@ -17,7 +17,7 @@ export interface FoodCandidate {
 // users can be contacted instead of IP-banned. Browsers don't let a page set User-Agent, so this
 // only goes out from the native apps.
 // TODO: append the support email once it's decided — it's one of the open launch decisions.
-const USER_AGENT = `FitTrack/${Constants.expoConfig?.version ?? '1.0.0'}`;
+const USER_AGENT = `LockedIn/${Constants.expoConfig?.version ?? '1.0.0'}`;
 const REQUEST_TIMEOUT_MS = 10_000;
 
 async function offFetch(url: string): Promise<Response> {

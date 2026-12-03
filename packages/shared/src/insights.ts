@@ -178,7 +178,7 @@ function rate(kg: number, unit: UnitSystem): string {
 /**
  * Turn the data the app already holds into things worth saying.
  *
- * FitTrack collects intake, training, bodyweight and sleep in one place and, until now, drew
+ * Locked In collects intake, training, bodyweight and sleep in one place and, until now, drew
  * exactly one conclusion from the combination (the rest-day nudge). Everything else on screen was
  * playback: your numbers, read back to you. Noticing that protein has been missed for a fortnight
  * while the goal is muscle, or that a lift hasn't moved in a month, is the difference between a
@@ -395,7 +395,7 @@ export function deriveInsights(input: InsightInput): Insight[] {
       key: 'strong_consistency',
       tone: 'win',
       title: `${activeDays.size} of the last ${possibleDays} days logged`,
-      detail: 'Consistency is the whole game, and this is what it looks like. It also makes every number FitTrack shows you more accurate.',
+      detail: 'Consistency is the whole game, and this is what it looks like. It also makes every number Locked In shows you more accurate.',
       priority: 11,
     });
   }

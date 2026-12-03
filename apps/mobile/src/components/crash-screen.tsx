@@ -47,7 +47,7 @@ export default function CrashScreen({ error, retry }: ErrorBoundaryProps) {
             Something went wrong
           </Text>
           <Text className="text-sm text-center mt-2" style={{ color: colors.textSecondary }}>
-            FitTrack hit an unexpected error on this screen.
+            Locked In hit an unexpected error on this screen.
             {pending > 0
               ? ` Your data is safe — ${pending} ${pending === 1 ? 'change is' : 'changes are'} still queued and will sync once you're back in.`
               : ' Your data is safe.'}

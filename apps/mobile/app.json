@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "FitTrack",
-    "slug": "fittrack",
+    "name": "Locked In",
+    "slug": "locked-in",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "fittrack",
+    "scheme": "lockedin",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0a0e17",
     "ios": {
@@ -39,14 +39,14 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "FitTrack uses the camera to scan food barcodes for instant nutrition info."
+          "cameraPermission": "Locked In uses the camera to scan food barcodes for instant nutrition info."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "FitTrack uses your photo library to attach progress photos.",
-          "cameraPermission": "FitTrack uses the camera to take progress photos."
+          "photosPermission": "Locked In uses your photo library to attach progress photos.",
+          "cameraPermission": "Locked In uses the camera to take progress photos."
         }
       ],
       [

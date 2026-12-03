@@ -1,4 +1,4 @@
-# FitTrack
+# Locked In
 
 A personal fitness & nutrition tracker. This repo is a pnpm workspace monorepo:
 

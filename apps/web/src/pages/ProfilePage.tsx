@@ -285,7 +285,7 @@ function DataSection() {
       await importAllData(file);
       window.location.reload();
     } catch {
-      setMessage({ type: 'error', text: 'That file doesn’t look like a valid FitTrack backup.' });
+      setMessage({ type: 'error', text: 'That file doesn’t look like a valid Locked In backup.' });
       setBusy(null);
     }
   }

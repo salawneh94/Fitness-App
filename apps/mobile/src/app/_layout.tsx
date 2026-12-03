@@ -118,7 +118,7 @@ export default function RootLayout() {
       // wordmark makes the wait feel like the app starting rather than nothing happening.
       <View className="flex-1 items-center justify-center gap-5" style={{ backgroundColor: colors.background }}>
         <Text className="text-3xl font-bold" style={{ color: colors.textPrimary, letterSpacing: -0.8 }}>
-          Fit<Text style={{ color: colors.brandPrimary }}>Track</Text>
+          Locked <Text style={{ color: colors.brandPrimary }}>In</Text>
         </Text>
         <ActivityIndicator color={colors.brandPrimary} />
       </View>

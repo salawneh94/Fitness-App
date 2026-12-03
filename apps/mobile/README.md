@@ -1,4 +1,4 @@
-# FitTrack mobile
+# Locked In mobile
 
 The native iOS/Android app, built with Expo (managed workflow) + Expo Router + NativeWind. Shares its core business logic and data model with the web app (`apps/web`) via `packages/shared`.
 
@@ -22,7 +22,7 @@ Then open in Expo Go (scan the QR code) or a simulator. Some native modules (cam
    body includes the code:
 
    ```html
-   <p>Your FitTrack reset code is <strong>{{ .Token }}</strong></p>
+   <p>Your Locked In reset code is <strong>{{ .Token }}</strong></p>
    ```
 
    The default template only contains a link (`{{ .ConfirmationURL }}`), which this app has no

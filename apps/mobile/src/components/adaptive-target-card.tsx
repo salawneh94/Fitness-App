@@ -44,8 +44,8 @@ export default function AdaptiveTargetCard({
             </Text>
             <Text className="text-xs mt-1" style={{ color: colors.textSecondary }}>
               {needed
-                ? `Log ${needed} and FitTrack will replace this estimate with your own measured maintenance calories.`
-                : 'Keep logging your weight and meals and FitTrack will measure your real maintenance calories.'}
+                ? `Log ${needed} and Locked In will replace this estimate with your own measured maintenance calories.`
+                : 'Keep logging your weight and meals and Locked In will measure your real maintenance calories.'}
             </Text>
           </View>
         </View>

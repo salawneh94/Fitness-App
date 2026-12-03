@@ -17,8 +17,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'FitTrack — Fitness & Nutrition Tracker',
-        short_name: 'FitTrack',
+        name: 'Locked In — Fitness & Nutrition Tracker',
+        short_name: 'Locked In',
         description: 'Track workouts, nutrition, and progress — all stored on your device.',
         theme_color: '#0a0e17',
         background_color: '#0a0e17',

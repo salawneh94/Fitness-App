@@ -102,7 +102,7 @@ export async function refreshStreakReminder(options: {
 
   await Notifications.scheduleNotificationAsync({
     identifier: STREAK_ID,
-    content: { title: 'FitTrack', body, categoryIdentifier: REMINDER_CATEGORY },
+    content: { title: 'Locked In', body, categoryIdentifier: REMINDER_CATEGORY },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DATE,
       date: target,

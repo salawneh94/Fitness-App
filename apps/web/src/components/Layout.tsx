@@ -36,7 +36,7 @@ export default function Layout() {
       <aside className="hidden md:flex md:w-60 md:min-h-screen border-r border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 md:flex-col">
         <div className="flex items-center gap-2 px-5 py-5 border-b border-gray-200 dark:border-slate-800">
           <div className="w-8 h-8 rounded-xl bg-linear-to-br from-cyan-500 to-amber-400 flex items-center justify-center text-white font-bold">F</div>
-          <span className="font-semibold text-lg">FitTrack</span>
+          <span className="font-semibold text-lg">Locked In</span>
         </div>
 
         <nav className="flex flex-col flex-1 gap-1 p-3 w-full">

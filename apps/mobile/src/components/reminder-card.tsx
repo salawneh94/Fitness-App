@@ -34,7 +34,7 @@ export default function ReminderCard() {
       if (next && !result) {
         Alert.alert(
           'Notifications are off',
-          'FitTrack needs notification permission to remind you. You can turn it on in Settings.',
+          'Locked In needs notification permission to remind you. You can turn it on in Settings.',
           [
             { text: 'Not now', style: 'cancel' },
             { text: 'Open Settings', onPress: () => void Linking.openSettings() },

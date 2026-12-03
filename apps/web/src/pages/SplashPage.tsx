@@ -20,7 +20,7 @@ export default function SplashPage() {
         <div className="w-20 h-20 rounded-3xl bg-linear-to-br from-cyan-500 to-amber-400 flex items-center justify-center text-white font-bold text-3xl mb-6 shadow-lg shadow-cyan-600/30">
           F
         </div>
-        <h1 className="text-3xl font-bold mb-2">FitTrack</h1>
+        <h1 className="text-3xl font-bold mb-2">Locked In</h1>
         <p className="text-white/60 max-w-xs">Your personalized path to fitness — workouts, nutrition, and progress in one place.</p>
       </div>
 

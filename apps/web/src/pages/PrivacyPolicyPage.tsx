@@ -18,14 +18,14 @@ export default function PrivacyPolicyPage() {
   return (
     <div className="min-h-screen px-6 py-12" style={{ backgroundColor: 'var(--background, #0b0d14)', color: 'var(--text-primary)' }}>
       <div className="max-w-2xl mx-auto">
-        <h1 className="text-2xl font-bold mb-1">FitTrack Privacy Policy</h1>
+        <h1 className="text-2xl font-bold mb-1">Locked In Privacy Policy</h1>
         <p className="text-sm mb-10" style={{ color: 'var(--text-muted)' }}>
           Effective date: {EFFECTIVE_DATE}
         </p>
 
         <Section title="What this covers">
           <p>
-            This policy explains what FitTrack ("we", "the app") collects when you use the FitTrack mobile app,
+            This policy explains what Locked In ("we", "the app") collects when you use the Locked In mobile app,
             why we collect it, and how you can control or delete it.
           </p>
         </Section>
@@ -83,7 +83,7 @@ export default function PrivacyPolicyPage() {
             <strong>Profile → Delete Account</strong> — this happens immediately and cannot be undone. You can
             also email <a href={`mailto:${CONTACT_EMAIL}`} className="underline">{CONTACT_EMAIL}</a> from your
             account's email address if you'd rather we did it for you, and we'll delete it within 30 days.</p>
-          <p><strong>Notifications.</strong> FitTrack can send you an optional daily reminder if you haven't
+          <p><strong>Notifications.</strong> Locked In can send you an optional daily reminder if you haven't
             logged anything that day. It's off until you turn it on in <strong>Profile → Daily reminder</strong>,
             it's scheduled entirely on your own device, and nothing about it is sent to us or to anyone else. You
             can turn it off in the app, or in your device's notification settings, at any time.</p>
@@ -93,7 +93,7 @@ export default function PrivacyPolicyPage() {
 
         <Section title="Children's privacy">
           <p>
-            FitTrack is not directed at children under 13, and we do not knowingly collect information from
+            Locked In is not directed at children under 13, and we do not knowingly collect information from
             children under 13. If you believe a child has created an account, contact us and we'll delete it.
           </p>
         </Section>

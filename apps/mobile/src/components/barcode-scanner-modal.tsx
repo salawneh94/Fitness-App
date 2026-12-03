@@ -33,7 +33,7 @@ export default function BarcodeScannerModal({
     return (
       <View className="p-5 items-center gap-4">
         <Text className="text-sm text-center" style={{ color: colors.textSecondary }}>
-          FitTrack needs camera access to scan barcodes.
+          Locked In needs camera access to scan barcodes.
         </Text>
         <PressableScale
           onPress={requestPermission}

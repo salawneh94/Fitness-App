@@ -1,11 +1,15 @@
-# FitTrack — store listing copy
+# Locked In — store listing copy
 
 Draft copy for App Store Connect and Google Play Console. Treat everything in `[[double
 brackets]]` as a placeholder to fill in before submitting — the rest is ready to paste as-is.
 
 ## App name
 
-**FitTrack**
+**Locked In**
+
+The store name field allows 30 characters, and a descriptive word after the name helps people
+find it (and keeps it clear of similarly named apps): e.g. **Locked In: Fitness Tracker**
+(26 chars). Before submitting, search both stores for the exact name in Health & Fitness.
 
 ## Subtitle (App Store, 30 characters max)
 
@@ -26,7 +30,7 @@ and watch your progress add up — build muscle, lose fat, or just move more.
 
 ## Full description
 
-FitTrack is the all-in-one fitness companion for tracking what you eat, how you train, and
+Locked In is the all-in-one fitness companion for tracking what you eat, how you train, and
 how far you've come — without the clutter.
 
 **Nutrition, made fast**
@@ -49,7 +53,7 @@ Create an account and your entire history — meals, workouts, measurements, pho
 you across every device you sign into.
 
 **Free trial, then a simple subscription**
-FitTrack includes a 14-day free trial with full access to every feature. After the trial,
+Locked In includes a 14-day free trial with full access to every feature. After the trial,
 continue with a [[weekly/monthly/annual]] subscription of [[price]], auto-renewing unless
 cancelled at least 24 hours before the current period ends. Manage or cancel anytime in your
 [[App Store / Google Play]] account settings. Payment is charged to your [[Apple ID / Google
@@ -81,7 +85,7 @@ place the privacy policy is hosted, works fine for a first launch.]]
 
 ## What's new (first release)
 
-Welcome to FitTrack! Track nutrition, follow guided workouts, and watch your progress —
+Welcome to Locked In! Track nutrition, follow guided workouts, and watch your progress —
 all in one place, with your data synced across devices.
 
 ## Screenshots needed
