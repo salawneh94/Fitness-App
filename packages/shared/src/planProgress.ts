@@ -32,7 +32,20 @@ export function planWeekNumber(startedOn: string, today: string): number {
   return Math.max(1, Math.round((b - a) / (7 * 86_400_000)) + 1);
 }
 
-export type DayStatus = 'done' | 'made_up' | 'missed' | 'today' | 'upcoming' | 'rest';
+export type DayStatus = 'done' | 'made_up' | 'missed' | 'moved' | 'today' | 'upcoming' | 'rest';
+
+/**
+ * What was done about a missed session: moved to a free day later in the week, or its main lifts
+ * folded into another day's session. Device-local, like deloads: it matters for a week at most.
+ */
+export interface SessionMove {
+  /** The date of the session that was missed. */
+  missedDate: string;
+  workoutName: string;
+  kind: 'moved' | 'folded';
+  /** Where it went: the free day it moved to, or the day whose session takes its main lifts. */
+  toDate: string;
+}
 
 export interface WeekDay {
   day: Weekday;
@@ -44,6 +57,12 @@ export interface WeekDay {
   madeUpOn?: string;
   /** A session was logged on this day beyond what was scheduled for it. Counted, never penalised. */
   extra: boolean;
+  /** For a missed session moved or folded elsewhere and not yet done: where it went. */
+  movedTo?: string;
+  /** Made up by folding its main lifts into that day's session, rather than on its own. */
+  folded?: boolean;
+  /** A missed session moved here from an earlier day, still to do. */
+  movedIn?: { workoutName: string; from: string };
 }
 
 export interface WeekOverview {
@@ -53,7 +72,7 @@ export interface WeekOverview {
   done: number;
   /** Sessions logged that weren't any scheduled session. */
   extras: number;
-  /** The next scheduled session not yet done — today's, if it's still to do. */
+  /** The next scheduled (or moved-in) session not yet done — today's, if it's still to do. */
   next: { day: Weekday; date: string; workoutName: string } | null;
   /** Missed this week and not made up yet, oldest first. */
   missed: { day: Weekday; date: string; workoutName: string }[];
@@ -71,7 +90,7 @@ export interface WeekOverview {
  * from "Make it up today" produces. Each logged session counts once: it completes its own day,
  * or makes up one missed day, or is an extra.
  */
-export function weekOverview(schedule: ScheduledWorkout[], logs: WorkoutLogEntry[], today: string): WeekOverview {
+export function weekOverview(schedule: ScheduledWorkout[], logs: WorkoutLogEntry[], today: string, moves: SessionMove[] = []): WeekOverview {
   const monday = mondayOf(today);
   const sunday = addDaysISO(monday, 6);
   const byDay = new Map(schedule.map((w) => [w.day, w]));
@@ -117,6 +136,25 @@ export function weekOverview(schedule: ScheduledWorkout[], logs: WorkoutLogEntry
     }
   }
 
+  // 2b. Misses that were moved or folded. A move holds until its day is over: logged by then (under
+  //     the session's name) it was made up above; not logged, it's missed after all. A fold is made
+  //     up once anything is logged on the day it was folded into.
+  for (const d of days) {
+    if (d.status !== 'missed') continue;
+    const move = moves.find((m) => m.missedDate === d.date && m.workoutName === d.workoutName);
+    if (!move || move.toDate < d.date) continue;
+    if (move.kind === 'folded' && logs.some((l) => l.date === move.toDate)) {
+      d.status = 'made_up';
+      d.madeUpOn = move.toDate;
+      d.folded = true;
+    } else if (move.toDate >= today) {
+      d.status = 'moved';
+      d.movedTo = move.toDate;
+      const target = days.find((x) => x.date === move.toDate);
+      if (move.kind === 'moved' && target) target.movedIn = { workoutName: d.workoutName!, from: d.date };
+    }
+  }
+
   // 3. Whatever's left is extra — shown on the day it happened.
   for (const l of pool) {
     if (l.used) continue;
@@ -127,9 +165,10 @@ export function weekOverview(schedule: ScheduledWorkout[], logs: WorkoutLogEntry
 
   const scheduledDays = days.filter((d) => d.workoutName !== undefined);
   let next: WeekOverview['next'] = null;
-  const pending = scheduledDays.find((d) => d.status === 'today' || d.status === 'upcoming');
+  const pending = days.find((d) => (d.workoutName && (d.status === 'today' || d.status === 'upcoming')) || (d.movedIn && d.date >= today));
   if (pending) {
-    next = { day: pending.day, date: pending.date, workoutName: pending.workoutName! };
+    const own = pending.workoutName && (pending.status === 'today' || pending.status === 'upcoming');
+    next = { day: pending.day, date: pending.date, workoutName: own ? pending.workoutName! : pending.movedIn!.workoutName };
   } else if (schedule.length > 0) {
     // Nothing left this week: the first session of next week.
     const first = WEEKDAYS.find((d) => byDay.has(d))!;
@@ -155,7 +194,12 @@ export function weekOverview(schedule: ScheduledWorkout[], logs: WorkoutLogEntry
  */
 export function canMakeUpToday(week: WeekOverview, today: string): boolean {
   const d = week.days.find((x) => x.date === today);
-  return !!d && d.workoutName === undefined && !d.extra;
+  return !!d && d.workoutName === undefined && !d.extra && !d.movedIn;
+}
+
+/** The first day after today, this week, with nothing scheduled, done or moved to it — where a miss can go. */
+export function nextFreeDay(week: WeekOverview, today: string): string | null {
+  return week.days.find((d) => d.date > today && d.workoutName === undefined && !d.extra && !d.movedIn)?.date ?? null;
 }
 
 /** Block progress: "week 3 of 10", and whether the block is over. */

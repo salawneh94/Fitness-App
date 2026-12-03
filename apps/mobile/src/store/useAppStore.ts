@@ -10,6 +10,7 @@ import {
   todayISO,
   type BodyMeasurementEntry,
   type Deload,
+  type SessionMove,
   type FoodEntry,
   type MealType,
   type Profile,
@@ -80,6 +81,8 @@ interface AppState {
    */
   deloads: Deload[];
   insightSnoozes: Record<string, string>;
+  /** Missed sessions moved to a free day or folded into another — device-local for the same reason. */
+  sessionMoves: SessionMove[];
   /** Monday of the last weekly recap the user closed on Overview — so it shows once, not daily. */
   recapSeenWeek: string | null;
 
@@ -128,6 +131,9 @@ interface AppState {
   cancelDeload: (exerciseId: string) => void;
   /** Hide an insight (by its key) for INSIGHT_SNOOZE_DAYS. */
   snoozeInsight: (key: string) => void;
+  /** Move a missed session to a free day, or fold its main lifts into another day's session. */
+  moveSession: (move: SessionMove) => void;
+  cancelSessionMove: (missedDate: string) => void;
   markRecapSeen: (weekStart: string) => void;
 
   /** Wipes all local state, e.g. after the account it belongs to has been deleted. Does not
@@ -152,6 +158,7 @@ function emptyState(): Pick<
   | 'savedMeals'
   | 'deloads'
   | 'insightSnoozes'
+  | 'sessionMoves'
   | 'recapSeenWeek'
 > {
   return {
@@ -169,6 +176,7 @@ function emptyState(): Pick<
     savedMeals: [],
     deloads: [],
     insightSnoozes: {},
+    sessionMoves: [],
     recapSeenWeek: null,
   };
 }
@@ -475,6 +483,19 @@ export const useAppStore = create<AppState>()(
           return { insightSnoozes: { ...live, [key]: addDaysISO(today, INSIGHT_SNOOZE_DAYS) } };
         });
       },
+
+      moveSession: (move) => {
+        // A move matters for the week it's in; anything two weeks old is spent.
+        const cutoff = addDaysISO(todayISO(), -14);
+        set((state) => ({
+          sessionMoves: [
+            ...state.sessionMoves.filter((m) => m.missedDate >= cutoff && !(m.missedDate === move.missedDate && m.workoutName === move.workoutName)),
+            move,
+          ],
+        }));
+      },
+
+      cancelSessionMove: (missedDate) => set((state) => ({ sessionMoves: state.sessionMoves.filter((m) => m.missedDate !== missedDate) })),
 
       markRecapSeen: (weekStart) => set({ recapSeenWeek: weekStart }),
 

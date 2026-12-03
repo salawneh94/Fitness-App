@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { CalendarCheck, Check, ChevronRight, Dumbbell, PlayCircle, Redo2, Sparkles } from 'lucide-react-native';
+import { ArrowRight, CalendarCheck, Check, ChevronRight, Dumbbell, PlayCircle, Redo2, Sparkles } from 'lucide-react-native';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '@/store/useAppStore';
@@ -9,6 +9,8 @@ import {
   PLAN_TEMPLATES,
   canMakeUpToday,
   colors,
+  foldMainLifts,
+  nextFreeDay,
   displayWeight,
   findExercise,
   isCustomised,
@@ -33,6 +35,7 @@ const STATUS_LABEL: Record<WeekDay['status'], string> = {
   done: 'done',
   made_up: 'made up',
   missed: 'missed',
+  moved: 'moved',
   today: 'today',
   upcoming: 'coming up',
   rest: 'rest day',
@@ -49,14 +52,20 @@ function DayCell({ d }: { d: WeekDay }) {
         ? { bg: 'rgba(34,211,238,0.10)', border: colors.brandPrimary, fg: colors.brandPrimary }
         : d.status === 'missed'
           ? { bg: 'transparent', border: 'rgba(239,68,68,0.45)', fg: colors.statusCritical }
-          : scheduled
+          : d.status === 'moved'
+            ? { bg: 'transparent', border: 'rgba(250,204,21,0.45)', fg: colors.brandLime }
+          : scheduled || d.movedIn
             ? { bg: 'transparent', border: colors.gridline, fg: colors.textSecondary }
             : { bg: 'transparent', border: 'transparent', fg: colors.textMuted };
   return (
     <View
       className="flex-1 items-center gap-1.5"
       accessible
-      accessibilityLabel={`${d.day}: ${d.workoutName ?? 'rest'}, ${STATUS_LABEL[d.status]}${d.madeUpOn ? ` on ${weekdayName(d.madeUpOn)}` : ''}${d.extra ? ' (extra session)' : ''}`}
+      accessibilityLabel={
+        d.movedIn
+          ? `${d.day}: ${d.movedIn.workoutName}, moved from ${weekdayName(d.movedIn.from)}`
+          : `${d.day}: ${d.workoutName ?? 'rest'}, ${STATUS_LABEL[d.status]}${d.madeUpOn ? ` on ${weekdayName(d.madeUpOn)}` : ''}${d.movedTo ? ` to ${weekdayName(d.movedTo)}` : ''}${d.extra ? ' (extra session)' : ''}`
+      }
     >
       <Text className="text-[11px] font-medium" style={{ color: d.status === 'today' ? colors.brandPrimary : colors.textMuted }}>
         {d.day.slice(0, 1)}
@@ -69,7 +78,9 @@ function DayCell({ d }: { d: WeekDay }) {
           <Check size={16} color={style.fg} />
         ) : d.status === 'made_up' ? (
           <Redo2 size={15} color={style.fg} />
-        ) : scheduled ? (
+        ) : d.status === 'moved' ? (
+          <ArrowRight size={14} color={style.fg} />
+        ) : scheduled || d.movedIn ? (
           <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: style.fg }} />
         ) : (
           <Text style={{ color: style.fg }}>·</Text>
@@ -97,13 +108,20 @@ function YourPlanCard() {
   const [playing, setPlaying] = useState<ScheduledWorkout | null>(null);
 
   const template = profile.activePlan ? PLAN_TEMPLATES.find((t) => t.id === profile.activePlan!.templateId) : undefined;
-  const week = useMemo(() => weekOverview(schedule, workoutLogs, today), [schedule, workoutLogs, today]);
+  const moves = useAppStore((s) => s.sessionMoves);
+  const moveSession = useAppStore((s) => s.moveSession);
+  const cancelSessionMove = useAppStore((s) => s.cancelSessionMove);
+  const week = useMemo(() => weekOverview(schedule, workoutLogs, today, moves), [schedule, workoutLogs, today, moves]);
   const block = profile.activePlan && template ? planBlock(template, profile.activePlan.startedOn, today) : null;
   const customised = template ? isCustomised(template, schedule) : false;
   const freeToday = canMakeUpToday(week, today);
   const todays = week.days.find((d) => d.date === today);
-  // The first day after today with nothing scheduled and nothing done — somewhere a miss can go.
-  const nextFree = week.days.find((d) => d.date > today && d.workoutName === undefined && !d.extra);
+  // The first day after today with nothing scheduled, done or moved to it — somewhere a miss can go.
+  const nextFree = nextFreeDay(week, today);
+  // Today's own session, still to do: a missed one's main lifts can ride along with it.
+  const todaysWorkout = todays?.status === 'today' ? schedule.find((w) => w.name === todays.workoutName && w.day === todays.day) : undefined;
+  const workoutOn = (date: string, name: string) => schedule.find((w) => w.name === name && w.day === week.days.find((d) => d.date === date)?.day);
+  const moved = week.days.filter((d) => d.status === 'moved');
 
   const nextWhen = week.next
     ? week.next.date === today
@@ -173,53 +191,90 @@ function YourPlanCard() {
       </Text>
 
       {/* A missed session used to be a red dot and nothing more. Life moves sessions around; the
-          useful thing is to fit it into a free day rather than write the week off. */}
-      {freeToday
-        ? // Today is free: each miss gets its own one-tap make-up.
-          week.missed.map((m) => {
-            const workout = schedule.find((w) => w.day === m.day);
-            return (
-              <View key={m.date} className="mt-3 p-3 rounded-2xl border" style={{ borderColor: 'rgba(239,68,68,0.3)' }}>
-                <Text className="text-xs" style={{ color: colors.textMuted }}>
-                  Missed {weekdayName(m.date)}
-                </Text>
-                <Text numberOfLines={1} className="text-sm font-medium mt-0.5" style={{ color: colors.textPrimary }}>
-                  {m.workoutName}
-                </Text>
-                {workout && (
+          useful thing is to fit it in — today if today is free, on the week's next free day, or by
+          taking its main lifts into today's session — rather than write the week off. */}
+      {week.missed.map((m) => {
+        const workout = workoutOn(m.date, m.workoutName);
+        const fold = todaysWorkout && workout ? foldMainLifts(todaysWorkout.exercises, workout.exercises).added : [];
+        const options = freeToday || nextFree || fold.length > 0;
+        return (
+          <View key={m.date} className="mt-3 p-3 rounded-2xl border" style={{ borderColor: 'rgba(239,68,68,0.3)' }} accessibilityLabel={`Missed ${weekdayName(m.date)}: ${m.workoutName}`}>
+            <Text className="text-xs" style={{ color: colors.textMuted }}>
+              Missed {weekdayName(m.date)}
+            </Text>
+            <Text numberOfLines={1} className="text-sm font-medium mt-0.5" style={{ color: colors.textPrimary }}>
+              {m.workoutName}
+            </Text>
+            {options ? (
+              <View className="flex-row flex-wrap gap-2 mt-2.5">
+                {freeToday && workout && (
                   <PressableScale
                     hapticStyle="success"
                     accessibilityRole="button"
                     accessibilityLabel={`Make up ${m.workoutName} today`}
                     onPress={() => setPlaying(workout)}
-                    className="self-start mt-2.5 px-3.5 py-2 rounded-full"
+                    className="px-3.5 py-2 rounded-full"
                     style={{ backgroundColor: colors.brandPrimaryDark }}
                   >
                     <Text className="text-xs font-semibold text-white">Make it up today</Text>
                   </PressableScale>
                 )}
+                {nextFree && (
+                  <PressableScale
+                    hapticStyle="selection"
+                    accessibilityRole="button"
+                    accessibilityLabel={`Move ${m.workoutName} to ${weekdayName(nextFree)}`}
+                    onPress={() => moveSession({ missedDate: m.date, workoutName: m.workoutName, kind: 'moved', toDate: nextFree })}
+                    className="px-3.5 py-2 rounded-full border"
+                    style={{ borderColor: colors.gridline }}
+                  >
+                    <Text className="text-xs font-semibold" style={{ color: colors.textPrimary }}>
+                      Move to {weekdayName(nextFree)}
+                    </Text>
+                  </PressableScale>
+                )}
+                {fold.length > 0 && (
+                  <PressableScale
+                    hapticStyle="selection"
+                    accessibilityRole="button"
+                    accessibilityLabel={`Add ${fold.map((e) => e.name).join(' and ')} to today's ${todaysWorkout!.name}`}
+                    onPress={() => moveSession({ missedDate: m.date, workoutName: m.workoutName, kind: 'folded', toDate: today })}
+                    className="px-3.5 py-2 rounded-full border"
+                    style={{ borderColor: colors.gridline }}
+                  >
+                    <Text className="text-xs font-semibold" style={{ color: colors.textPrimary }}>
+                      Add its main lifts to today
+                    </Text>
+                  </PressableScale>
+                )}
               </View>
-            );
-          })
-        : // Not today: one box, and the actual day that's free rather than "your next free day".
-          week.missed.length > 0 && (
-            <View className="mt-3 p-3 rounded-2xl border" style={{ borderColor: 'rgba(239,68,68,0.3)' }}>
-              <Text className="text-xs mb-1" style={{ color: colors.textMuted }}>
-                Missed this week
-              </Text>
-              {week.missed.map((m) => (
-                <Text key={m.date} numberOfLines={1} className="text-sm font-medium" style={{ color: colors.textPrimary }}>
-                  {weekdayName(m.date)} · {m.workoutName}
-                </Text>
-              ))}
+            ) : (
               <Text className="text-xs mt-1.5" style={{ color: colors.textMuted }}>
-                {todays?.workoutName ? `Today has ${todays.workoutName}` : "You've already trained today"}
-                {nextFree
-                  ? ` — ${weekdayName(nextFree.date)} is free to make one up.`
-                  : ' — no free day left this week, so pick up with next week’s plan.'}
+                {todays?.workoutName ? `Today has ${todays.workoutName}` : "You've already trained today"} — no free day left this week, so pick up with
+                next week's plan.
               </Text>
-            </View>
-          )}
+            )}
+          </View>
+        );
+      })}
+
+      {/* What was done about the misses, with a way back. */}
+      {moved.map((d) => {
+        const folded = moves.some((m) => m.missedDate === d.date && m.kind === 'folded');
+        const when = d.movedTo === today ? 'today' : weekdayName(d.movedTo!);
+        return (
+          <View key={d.date} className="flex-row items-center gap-3 mt-3 p-3 rounded-2xl" style={{ backgroundColor: 'rgba(250,204,21,0.08)' }}>
+            <Text className="flex-1 text-xs" style={{ color: colors.textSecondary }}>
+              {folded ? `${weekdayName(d.date)}'s ${d.workoutName}: main lifts added to ${when}'s session.` : `${weekdayName(d.date)}'s ${d.workoutName} moved to ${when}.`}
+            </Text>
+            <PressableScale hapticStyle="selection" accessibilityRole="button" accessibilityLabel={`Undo moving ${d.workoutName}`} onPress={() => cancelSessionMove(d.date)}>
+              <Text className="text-xs font-semibold" style={{ color: colors.brandPrimary }}>
+                Undo
+              </Text>
+            </PressableScale>
+          </View>
+        );
+      })}
 
       {week.next && (
         <PressableScale

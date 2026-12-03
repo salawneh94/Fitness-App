@@ -24,6 +24,7 @@ import WorkoutDaySheet from '@/components/workout-day-sheet';
 import MuscleMap from '@/components/muscle-map';
 import GuidedWorkoutPlayer from '@/components/guided-workout-player';
 import ShortOnTime from '@/components/short-on-time';
+import { useTodaysWorkout } from '@/hooks/use-todays-workout';
 import TextField from '@/components/ui/text-field';
 import PressableScale from '@/components/ui/pressable-scale';
 import EditWorkoutLogModal from '@/components/edit-workout-log-modal';
@@ -64,6 +65,8 @@ export default function WorkoutsScreen() {
   const restInsight = computeRestDayInsight(workoutLogs);
 
   const todayLabel = new Date().toLocaleDateString('en-US', { weekday: 'short' });
+  // The schedule's, or a missed session moved here, or the schedule's with one folded in.
+  const todays = useTodaysWorkout();
 
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={['top']}>
@@ -78,8 +81,8 @@ export default function WorkoutsScreen() {
         </View>
 
         {(() => {
-          const today = workoutForDay(todayLabel as Weekday);
-          if (!today || today.exercises.length === 0) return null;
+          if (!todays) return null;
+          const today = todays.workout;
           const sets = today.exercises.reduce((n, e) => n + (e.sets ?? 3), 0);
           return (
             <Card>
@@ -94,8 +97,13 @@ export default function WorkoutsScreen() {
                   <Text className="text-xs" style={{ color: colors.textMuted }}>
                     {today.exercises.length} exercises · {sets} sets
                   </Text>
+                  {todays.note && (
+                    <Text className="text-xs mt-1" style={{ color: colors.brandPrimary }}>
+                      {todays.note}
+                    </Text>
+                  )}
                 </View>
-                <PressableScale hapticStyle="selection" accessibilityRole="button" onPress={() => setActiveDay(todayLabel as Weekday)} className="py-1">
+                <PressableScale hapticStyle="selection" accessibilityRole="button" onPress={() => setActiveDay(today.day)} className="py-1">
                   <Text className="text-sm font-semibold" style={{ color: colors.brandPrimary }}>
                     Details
                   </Text>

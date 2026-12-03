@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estimateMinutes, fitToTime, warmupSets } from './timeFit';
+import { estimateMinutes, fitToTime, foldMainLifts, warmupSets } from './timeFit';
 import { EXERCISE_LIBRARY } from './data/exercises';
 import type { Exercise } from './types';
 
@@ -85,5 +85,24 @@ describe('warmupSets', () => {
   it('leaves out a step that would repeat a weight', () => {
     // 45 kg: half is 22.5, barely over the bar; 70% is 31.5 → 30.
     expect(warmupSets(ex('bench-press'), 45).map((s) => s.weightKg)).toEqual([20, 22.5, 30]);
+  });
+});
+
+describe('foldMainLifts', () => {
+  const LEGS = [ex('squat'), ex('rdl'), ex('leg-extension'), ex('calf-raise')];
+  it('adds the missed session’s main lifts after the day’s own, before its accessories', () => {
+    const { exercises, added } = foldMainLifts(PUSH, LEGS);
+    expect(added.map((e) => e.id)).toEqual(['squat', 'rdl']);
+    expect(exercises.map((e) => e.id)).toEqual(['bench-press', 'ohp', 'squat', 'rdl', 'lateral-raise', 'tricep-pushdown']);
+  });
+  it('at no more than three sets each', () => {
+    expect(foldMainLifts(PUSH, LEGS).added.map((e) => e.sets)).toEqual([3, 3]);
+  });
+  it('never doubles a movement the day already has', () => {
+    const { added } = foldMainLifts([ex('front-squat'), ex('leg-curl')], LEGS);
+    expect(added.map((e) => e.id)).toEqual(['rdl']);
+  });
+  it('adds nothing when there is nothing new', () => {
+    expect(foldMainLifts(LEGS, [ex('lateral-raise')]).added).toEqual([]);
   });
 });

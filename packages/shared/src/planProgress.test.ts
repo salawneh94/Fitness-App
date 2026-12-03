@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canMakeUpToday, isCustomised, mondayOf, planBlock, planWeekNumber, weekOverview } from './planProgress';
+import { canMakeUpToday, isCustomised, mondayOf, nextFreeDay, planBlock, planWeekNumber, weekOverview, type SessionMove } from './planProgress';
 import { PLAN_TEMPLATES } from './data/planTemplates';
 import type { ScheduledWorkout, WorkoutLogEntry } from './types';
 
@@ -165,5 +165,52 @@ describe('planBlock', () => {
 
   it('every template has a sensible length', () => {
     for (const t of PLAN_TEMPLATES) expect(t.weeks).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('missed sessions that were moved or folded', () => {
+  // Week of Mon 28 Sep: Upper Mon, Lower Wed, Upper Fri, Lower Sat. Nothing logged, so by Thursday
+  // Monday and Wednesday are missed.
+  const THU = '2026-10-01';
+  const SUN = '2026-10-04';
+  const moveWedTo = (toDate: string, kind: SessionMove['kind'] = 'moved'): SessionMove => ({ missedDate: '2026-09-30', workoutName: 'Lower', kind, toDate });
+
+  it('the free day left this week is where a miss can go', () => {
+    expect(nextFreeDay(weekOverview(schedule, [], THU), THU)).toBe(SUN);
+    expect(nextFreeDay(weekOverview(schedule, [], THU, [moveWedTo(SUN)]), THU)).toBeNull();
+  });
+
+  it('a moved session is no longer missed: it waits on its new day', () => {
+    const w = weekOverview(schedule, [], THU, [moveWedTo(SUN)]);
+    const wed = w.days.find((d) => d.day === 'Wed')!;
+    expect(wed).toMatchObject({ status: 'moved', movedTo: SUN });
+    expect(w.days.find((d) => d.day === 'Sun')!.movedIn).toEqual({ workoutName: 'Lower', from: '2026-09-30' });
+    expect(w.missed.map((m) => m.day)).toEqual(['Mon']);
+    // On the day itself it's what's next.
+    expect(weekOverview(schedule, [log('2026-10-02', 'Upper'), log('2026-10-03', 'Lower')], SUN, [moveWedTo(SUN)]).next).toMatchObject({ date: SUN, workoutName: 'Lower' });
+  });
+
+  it('done on its new day, it was made up', () => {
+    const w = weekOverview(schedule, [log(SUN, 'Lower')], SUN, [moveWedTo(SUN)]);
+    expect(w.days.find((d) => d.day === 'Wed')).toMatchObject({ status: 'made_up', madeUpOn: SUN });
+  });
+
+  it('a move whose day passes without the session is missed after all', () => {
+    const w = weekOverview(schedule, [], '2026-10-02', [moveWedTo(THU)]);
+    expect(w.days.find((d) => d.day === 'Wed')!.status).toBe('missed');
+    expect(w.days.find((d) => d.day === 'Thu')!.movedIn).toBeUndefined();
+  });
+
+  it('a fold is made up by whatever is logged on the day it was folded into', () => {
+    const FRI_ = '2026-10-02';
+    expect(weekOverview(schedule, [], FRI_, [moveWedTo(FRI_, 'folded')]).days.find((d) => d.day === 'Wed')).toMatchObject({ status: 'moved', movedTo: FRI_ });
+    const w = weekOverview(schedule, [log(FRI_, 'Upper')], FRI_, [moveWedTo(FRI_, 'folded')]);
+    expect(w.days.find((d) => d.day === 'Wed')).toMatchObject({ status: 'made_up', madeUpOn: FRI_, folded: true });
+    expect(w.days.find((d) => d.day === 'Fri')!.status).toBe('done');
+    expect(w.done).toBe(2);
+  });
+
+  it('a day holding a moved session isn’t free to make another up on', () => {
+    expect(canMakeUpToday(weekOverview(schedule, [], THU, [moveWedTo(THU)]), THU)).toBe(false);
   });
 });

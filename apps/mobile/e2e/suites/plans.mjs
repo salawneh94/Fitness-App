@@ -91,18 +91,72 @@ export default async function ({ check, errors, shot }) {
     await app.close();
   }
 
-  // ===== A miss on a day that already has a session ===================================================
+  // ===== Misses on a day that already has a session: move one, fold one =================================
   {
-    // Same week, but Thursday has its own session: doubling up isn't offered.
+    // Same week, but Thursday has its own session: doubling up isn't offered. Friday is free.
     const backend = createBackend()
       .seed('profiles', profileRow({ plan_template_id: 'full-body', plan_started_on: d.iso(10) }))
       .seed('scheduled_workouts', [...fullBody.slice(0, 2), { day: 'Thu', name: 'Full Body C', exercises: [EX.row] }]);
     const app = await openApp({ backend, errors, now: NOW });
     await app.tab('Plans');
-    const { page } = app;
-    check('with a session already due today, no make-up button', (await page.getByText('Make it up today').count()) === 0 && (await page.getByText('Missed this week').count()) === 1);
-    check('…both misses are listed', (await page.getByText('Monday · Full Body A').count()) === 1 && (await page.getByText('Wednesday · Full Body B').count()) === 1);
-    check('…with the actual next free day', (await page.getByText(/Today has Full Body C — Friday is free to make one up\./).count()) === 1);
+    const { page, state } = app;
+    check('with a session already due today, no make-up button', (await page.getByText('Make it up today').count()) === 0);
+    check('…both misses are listed', (await page.getByText('Missed Monday', { exact: true }).count()) === 1 && (await page.getByText('Missed Wednesday', { exact: true }).count()) === 1);
+    check('…each can move to the actual next free day', (await page.getByLabel('Move Full Body A to Friday').count()) === 1 && (await page.getByLabel('Move Full Body B to Friday').count()) === 1);
+    check('…or have its main lifts added to today’s session', (await page.getByLabel("Add Barbell Back Squat and Barbell Bench Press to today's Full Body C").count()) === 1
+      && (await page.getByLabel("Add Conventional Deadlift and Overhead Press to today's Full Body C").count()) === 1);
+    await shot(page, 'missed-options');
+
+    await page.getByLabel('Move Full Body B to Friday').click();
+    await app.settle(300);
+    let week = await cells(page);
+    check('moved: Wednesday says where it went, Friday holds it', week.includes('Wed: Full Body B, moved to Friday') && week.includes('Fri: Full Body B, moved from Wednesday'), JSON.stringify(week));
+    check('…no longer missed', (await page.getByText('Missed Wednesday', { exact: true }).count()) === 0 && (await page.getByText("Wednesday's Full Body B moved to Friday.").count()) === 1);
+    check('…and Friday is taken, so the other miss is offered Saturday', (await page.getByLabel('Move Full Body A to Saturday').count()) === 1);
+
+    await page.getByLabel("Add Barbell Back Squat and Barbell Bench Press to today's Full Body C").click();
+    await app.settle(300);
+    check('folded: Monday’s main lifts go into today’s session', (await page.getByText("Monday's Full Body A: main lifts added to today's session.").count()) === 1);
+    await shot(page, 'moved');
+
+    await app.tab('Workouts');
+    const today = await page.locator('body').innerText();
+    check('the Workouts tab’s Today has them, and says why', today.includes('Full Body C\n3 exercises') && today.includes("With Barbell Back Squat and Barbell Bench Press from Monday's Full Body A"),
+      today.slice(today.indexOf('TODAY\n'), today.indexOf('TODAY\n') + 160));
+    await page.getByText('Start workout', { exact: true }).first().click();
+    await app.settle();
+    check('the session runs today’s lift, then Monday’s', (await page.getByText('Exercise 1 / 3').count()) === 1 && (await page.getByText('Barbell Row').count()) === 1);
+    await playWorkout(app, [[[60, 8]], [[80, 5]], []]);
+    await page.getByText('Save', { exact: true }).last().click();
+    await app.settle();
+    const log = (await state()).workoutLogs.find((w) => w.date === THU);
+    check('it is logged as today’s session, with Monday’s squat in it', log?.workoutName === 'Full Body C' && log.exerciseLogs.map((e) => e.exerciseId).join() === 'barbell-row,squat', JSON.stringify(log?.exerciseLogs?.map((e) => e.exerciseId)));
+
+    await app.tab('Plans');
+    week = await cells(page);
+    check('Monday now reads made up today, and today done', week.includes('Mon: Full Body A, made up on Thursday') && week.includes('Thu: Full Body C, done'), JSON.stringify(week));
+    check('…2 of 3 this week', (await page.getByText('2 of 3').count()) === 1);
+    await page.getByLabel('Undo moving Full Body B').click();
+    await app.settle(300);
+    check('a move can be undone: Wednesday is missed again', (await cells(page)).includes('Wed: Full Body B, missed') && (await page.getByText('Missed Wednesday', { exact: true }).count()) === 1);
+
+    // Moved to Friday again, then it's Friday: the Workouts tab leads with it.
+    await page.getByLabel('Move Full Body B to Friday').click();
+    await app.settle(300);
+    await page.clock.setFixedTime(new Date(2026, 9, 9, 9, 0, 0));
+    await page.reload();
+    await app.settle(1500);
+    await app.tab('Workouts');
+    const friday = await page.locator('body').innerText();
+    check('on the day it moved to, it is today’s workout, saying where from', friday.includes('Full Body B\n2 exercises') && friday.includes('Moved from Wednesday'),
+      friday.slice(friday.indexOf('TODAY\n'), friday.indexOf('TODAY\n') + 120));
+    await page.getByText('Start workout', { exact: true }).first().click();
+    await app.settle();
+    await playWorkout(app, [[[100, 5]], []]);
+    await page.getByText('Save', { exact: true }).last().click();
+    await app.settle();
+    await app.tab('Plans');
+    check('…and done, Wednesday reads made up on Friday', (await cells(page)).includes('Wed: Full Body B, made up on Friday'), JSON.stringify(await cells(page)));
     await app.close();
   }
 

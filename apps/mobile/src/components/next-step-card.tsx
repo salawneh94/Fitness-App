@@ -6,12 +6,11 @@ import type { NextStep, Profile } from '@fittrack/shared';
 import { checkWeighIn, colors, estimateMinutes, formatWater, nextStep, todayISO, waterQuickAddsMl, waterTargetMl } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
 import { weighInMessage } from '@/lib/entry-messages';
+import { useTodaysWorkout } from '@/hooks/use-todays-workout';
 import UsualMealRow, { MEAL_NAMES, useUsualMeal } from './usual-meal';
 import AddFoodModal from './add-food-modal';
 import WeightInput from './ui/weight-input';
 import PressableScale from './ui/pressable-scale';
-
-const WEEKDAY = () => new Date().toLocaleDateString('en-US', { weekday: 'short' });
 
 /** What the Overview needs to work out the next step: today's state from the store and the hour. */
 export function useNextStep(profile: Profile, proteinLeft: number): NextStep | null {
@@ -19,7 +18,7 @@ export function useNextStep(profile: Profile, proteinLeft: number): NextStep | n
   const weightHistory = useAppStore((s) => s.weightHistory);
   const workoutLogs = useAppStore((s) => s.workoutLogs);
   const waterHistory = useAppStore((s) => s.waterHistory);
-  const scheduled = useAppStore((s) => s.scheduledWorkouts.find((w) => w.day === WEEKDAY()));
+  const scheduled = useTodaysWorkout()?.workout;
   const today = todayISO();
   const hour = new Date().getHours();
   return useMemo(() => {
@@ -128,8 +127,8 @@ function LogMeal({ meal }: { meal: keyof typeof MEAL_NAMES }) {
 }
 
 function Workout({ name, exercises }: { name: string; exercises: number }) {
-  const scheduled = useAppStore((s) => s.scheduledWorkouts.find((w) => w.day === WEEKDAY()));
-  const minutes = scheduled ? estimateMinutes(scheduled.exercises) : null;
+  const todays = useTodaysWorkout();
+  const minutes = todays ? estimateMinutes(todays.workout.exercises) : null;
   return (
     <Shell icon={<Dumbbell size={16} color={colors.brandPrimary} />} title="Train" accessibilityLabel={`Next step: ${name} workout`}>
       <Row

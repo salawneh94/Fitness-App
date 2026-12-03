@@ -154,3 +154,24 @@ export function warmupSets(exercise: Pick<Exercise, 'id' | 'equipment'>, working
   }
   return sets;
 }
+
+/**
+ * A missed session's main lifts, added to another day's session — so a missed leg day doesn't
+ * mean a week without squats.
+ *
+ * Takes up to `max` main lifts from the missed session that the other session doesn't already
+ * have (by exercise or by movement: no second squat on a day that squats), at no more than three
+ * sets each, and puts them after that session's own main lifts, before its accessories.
+ */
+export function foldMainLifts(into: Exercise[], from: Exercise[], max = 2): { exercises: Exercise[]; added: Exercise[] } {
+  const patterns = new Set(into.map((e) => MOVEMENT_PATTERN[e.id]).filter(Boolean));
+  const added = from
+    .filter((e) => isMainLift(e) && !into.some((x) => x.id === e.id) && !patterns.has(MOVEMENT_PATTERN[e.id]))
+    .slice(0, max)
+    .map((e) => ({ ...e, sets: Math.min(e.sets ?? 3, 3) }));
+  let at = 0;
+  into.forEach((e, i) => {
+    if (isMainLift(e)) at = i + 1;
+  });
+  return { exercises: [...into.slice(0, at), ...added, ...into.slice(at)], added };
+}
