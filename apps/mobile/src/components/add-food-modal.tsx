@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { X, ScanBarcode, PenLine, Loader2, CircleCheck, Utensils, History, Search, Package } from 'lucide-react-native';
+import { X, ScanBarcode, PenLine, Loader2, CircleCheck, Utensils, History, Search, Package, Repeat } from 'lucide-react-native';
 import { Modal, ScrollView, Text, View } from 'react-native';
 import { useAppStore } from '@/store/useAppStore';
+import { useUsualMeal } from './usual-meal';
 import type { MealType } from '@fittrack/shared';
 import {
   addDaysISO,
@@ -145,6 +146,8 @@ export default function AddFoodModal({
   const foodEntries = useAppStore((s) => s.foodEntries);
   const savedMeals = useAppStore((s) => s.savedMeals);
   const logSavedMeal = useAppStore((s) => s.logSavedMeal);
+  const logFoods = useAppStore((s) => s.logFoods);
+  const usual = useUsualMeal(meal, date);
   const [mode, setMode] = useState<Mode>('choose');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -466,6 +469,18 @@ export default function AddFoodModal({
                   {/* Repeat and recents come first, above scan and manual entry: for anyone past
                       their first week these are the paths that get used, and burying them under
                       "Scan Barcode" is what makes logging feel like data entry. */}
+                  {usual && (
+                    <ChoiceRow
+                      icon={Repeat}
+                      title={`Your usual ${MEAL_LABELS[meal].toLowerCase()}`}
+                      sub={`${usual.foods.map((f) => f.name).join(', ')} · ${usual.calories} kcal`}
+                      onPress={() => {
+                        logFoods(usual.foods, meal, date);
+                        onClose();
+                      }}
+                    />
+                  )}
+
                   {yesterdays.length > 0 && (
                     <ChoiceRow
                       icon={History}

@@ -1,11 +1,12 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'expo-router';
 import { Flame, Clock, Target, TrendingUp, Pencil, Zap } from 'lucide-react-native';
 import { ScrollView, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '@/store/useAppStore';
-import { GOAL_LABELS, addDaysISO, mondayOf, parseISODate, todayISO, withinLastDays } from '@fittrack/shared';
+import { GOAL_LABELS, addDaysISO, mealForHour, mondayOf, parseISODate, todayISO, withinLastDays } from '@fittrack/shared';
+import type { FoodEntry } from '@fittrack/shared';
 import { computeStreaks, computeRestDayInsight } from '@fittrack/shared';
 import { displayWeight, formatHeight, formatWeight, weightUnitLabel, colors } from '@fittrack/shared';
 import type { Micronutrients } from '@fittrack/shared';
@@ -26,9 +27,14 @@ import Confetti from '@/components/confetti';
 import { useStreakCelebration } from '@/hooks/use-streak-celebration';
 import { useAdaptiveTargets } from '@/hooks/use-adaptive-targets';
 import PressableScale from '@/components/ui/pressable-scale';
+import UsualMealRow from '@/components/usual-meal';
+import UndoToast from '@/components/ui/undo-toast';
 
 export default function OverviewScreen() {
   const profile = useAppStore((s) => s.profile)!; // gated by root layout
+  const removeFoodEntry = useAppStore((s) => s.removeFoodEntry);
+  // The usual meal for this time of day, logged from here without opening Nutrition at all.
+  const [loggedUsual, setLoggedUsual] = useState<{ entries: FoodEntry[]; label: string } | null>(null);
   // Last week's recap, for the first three days of this one — long enough to be seen by anyone who
   // opens the app early in the week, short enough not to sit there until Friday. Once closed it
   // stays closed for that week.
@@ -196,6 +202,8 @@ export default function OverviewScreen() {
           <RecapCard recap={lastRecap} title="Last week" onDismiss={() => markRecapSeen(lastWeek)} />
         )}
 
+        <UsualMealRow meal={mealForHour(new Date().getHours())} date={todayISO()} compact onLogged={(entries, label) => setLoggedUsual({ entries, label })} />
+
         <InsightsCard limit={2} />
 
         <QuickLogCard />
@@ -294,6 +302,14 @@ export default function OverviewScreen() {
           </PressableScale>
         </Link>
       </ScrollView>
+      {loggedUsual && (
+        <UndoToast
+          key={loggedUsual.entries[0].id}
+          message={`Logged ${loggedUsual.label.toLowerCase()}`}
+          onUndo={() => loggedUsual.entries.forEach((e) => removeFoodEntry(e.id))}
+          onDone={() => setLoggedUsual(null)}
+        />
+      )}
     </SafeAreaView>
   );
 }

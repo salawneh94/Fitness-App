@@ -97,6 +97,8 @@ interface AppState {
   updateMeasurement: (fields: Omit<BodyMeasurementEntry, 'date'>) => void;
 
   addFoodEntry: (entry: Omit<FoodEntry, 'id' | 'loggedAt'>) => void;
+  /** Log several foods to one meal at once — a usual meal — returning the new entries, for undo. */
+  logFoods: (foods: Omit<FoodEntry, 'id' | 'loggedAt' | 'date' | 'meal'>[], meal: MealType, date: string) => FoodEntry[];
   removeFoodEntry: (id: string) => void;
   /** Change servings or meal on an entry already logged. */
   updateFoodEntry: (id: string, patch: Partial<Pick<FoodEntry, 'quantity' | 'meal'>>) => void;
@@ -295,6 +297,15 @@ export const useAppStore = create<AppState>()(
         set((state) => ({ foodEntries: [...state.foodEntries, full] }));
         const userId = currentUserId();
         if (userId) push.foodEntry(userId, full);
+      },
+
+      logFoods: (foods, meal, date) => {
+        const loggedAt = new Date().toISOString();
+        const created = foods.map((f) => ({ ...f, id: uid(), date, meal, loggedAt }));
+        set((state) => ({ foodEntries: [...state.foodEntries, ...created] }));
+        const userId = currentUserId();
+        if (userId) for (const entry of created) push.foodEntry(userId, entry);
+        return created;
       },
 
       removeFoodEntry: (id) => {

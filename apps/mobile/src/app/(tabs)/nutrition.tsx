@@ -13,6 +13,7 @@ import MacroBars from '@/components/charts/macro-bars';
 import MicronutrientList from '@/components/micronutrient-list';
 import AddFoodModal from '@/components/add-food-modal';
 import SavedMealsSection from '@/components/saved-meals-section';
+import UsualMealRow from '@/components/usual-meal';
 import EditFoodEntryModal from '@/components/edit-food-entry-modal';
 import UndoToast from '@/components/ui/undo-toast';
 import WaterCard from '@/components/water-card';
@@ -170,9 +171,22 @@ export default function NutritionScreen() {
                 }
               >
                 {entries.length === 0 ? (
-                  <Text className="text-sm mb-3" style={{ color: colors.textMuted }}>
-                    Nothing logged yet.
-                  </Text>
+                  <>
+                    <UsualMealRow
+                      meal={key}
+                      date={day}
+                      onLogged={(created) =>
+                        setUndo({
+                          id: created[0].id,
+                          message: `Logged your usual ${label.toLowerCase()}`,
+                          restore: () => created.forEach((e) => removeFoodEntry(e.id)),
+                        })
+                      }
+                    />
+                    <Text className="text-sm mb-3" style={{ color: colors.textMuted }}>
+                      Nothing logged yet.
+                    </Text>
+                  </>
                 ) : (
                   <View className="mb-3">
                     {entries.map((e) => (
