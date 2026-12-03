@@ -13,7 +13,8 @@ import MacroBars from '@/components/charts/macro-bars';
 import MicronutrientList from '@/components/micronutrient-list';
 import AddFoodModal from '@/components/add-food-modal';
 import SavedMealsSection from '@/components/saved-meals-section';
-import UsualMealRow from '@/components/usual-meal';
+import UsualMealRow, { MEAL_NAMES } from '@/components/usual-meal';
+import FillWhatsLeftCard from '@/components/fill-whats-left';
 import EditFoodEntryModal from '@/components/edit-food-entry-modal';
 import UndoToast from '@/components/ui/undo-toast';
 import WaterCard from '@/components/water-card';
@@ -134,6 +135,19 @@ export default function NutritionScreen() {
         <Card title="Calories">
           <CalorieRing consumed={consumed.calories} target={targets.calories} />
         </Card>
+
+        {isToday && (
+          <FillWhatsLeftCard
+            left={{ calories: targets.calories - consumed.calories, proteinG: targets.proteinG - consumed.proteinG }}
+            onLogged={(created, meal) =>
+              setUndo({
+                id: created[0].id,
+                message: `Logged ${created.length} ${created.length === 1 ? 'food' : 'foods'} to ${MEAL_NAMES[meal]}`,
+                restore: () => created.forEach((e) => removeFoodEntry(e.id)),
+              })
+            }
+          />
+        )}
 
         <AdaptiveTargetCard state={adaptiveTargets} unitSystem={profile.unitSystem} />
 
