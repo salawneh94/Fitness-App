@@ -124,6 +124,11 @@ export interface LoadSuggestion {
   /** What was done last time, for the UI to show alongside the suggestion. */
   previous: { weightKg: number; reps: number[] };
   /**
+   * Reps past the top of the range on the weakest working set — when 2 or more, the jump is sized
+   * to that performance rather than one fixed step.
+   */
+  overshootReps: number;
+  /**
    * Consecutive recent sessions at this same top weight. Two or more without earning the jump
    * is the signal a lift has stalled — the point at which the honest advice stops being
    * "add reps" and starts being "this needs a change".
@@ -186,26 +191,31 @@ export function suggestNextLoad(
       incrementKg: increment,
       previous,
       sessionsAtWeight,
+      overshootReps: 0,
     };
   }
 
   const everySetAtTop = reps.every((r) => r >= range.max);
+  // Judged on the working sets — the ones at the top weight — so a light warm-up of 15 doesn't count.
+  const working = sets.filter((s) => s.weightKg === weight).map((s) => s.reps);
+  const overshootReps = Math.max(0, Math.min(...working) - range.max);
 
   if (everySetAtTop && increment > 0) {
     return {
-      weightKg: weight + increment,
+      weightKg: nextWeight(weight, Math.min(...working), range, increment, overshootReps),
       targetReps: range.min,
       action: 'increase_weight',
       incrementKg: increment,
       previous,
       sessionsAtWeight,
+      overshootReps,
     };
   }
 
   if (everySetAtTop) {
     // Bodyweight work with no load to add — the rep range is already topped out, so holding is
     // the honest answer rather than inventing a weight the user doesn't have.
-    return { weightKg: weight, targetReps: range.max, action: 'hold', incrementKg: 0, previous, sessionsAtWeight };
+    return { weightKg: weight, targetReps: range.max, action: 'hold', incrementKg: 0, previous, sessionsAtWeight, overshootReps };
   }
 
   const weakest = Math.min(...reps);
@@ -216,7 +226,30 @@ export function suggestNextLoad(
     incrementKg: increment,
     previous,
     sessionsAtWeight,
+    overshootReps: 0,
   };
+}
+
+/** Never more than this much heavier in one step, however the numbers come out. */
+const MAX_JUMP_FRACTION = 0.1;
+
+/**
+ * The weight to try next, once the range has been earned.
+ *
+ * Landing on the top of the range earns the usual single step. Going well past it — 12 reps on a
+ * 6–10 lift — means the weight is simply too light, and one step would leave the next session too
+ * easy as well. Then the jump is sized from the performance: the weakest working set's estimated
+ * one-rep max (Epley) says what should be possible for the bottom of the range. It is capped at
+ * +10%, since the formula runs optimistic at high reps, rounded down to a loadable weight, and is
+ * never less than the single step.
+ */
+function nextWeight(weight: number, weakestReps: number, range: RepRange, increment: number, overshootReps: number): number {
+  const oneStep = weight + increment;
+  if (overshootReps < 2 || weight <= 0) return oneStep;
+  const estimated = (weight * (1 + weakestReps / 30)) / (1 + range.min / 30);
+  const capped = Math.min(estimated, weight * (1 + MAX_JUMP_FRACTION));
+  const loadable = Math.floor(capped / increment) * increment;
+  return Math.round(Math.max(oneStep, loadable) * 100) / 100;
 }
 
 /**

@@ -9,7 +9,7 @@ async function start(app, name = 'Strength') {
   await app.tab('Workouts');
   await app.page.getByLabel(`${DAY}: ${name}`, { exact: true }).click(); // exact: the Plans tab has a "…, today" cell
   await app.settle();
-  await app.page.getByText('Start Workout', { exact: true }).click();
+  await app.page.getByText('Start workout', { exact: true }).last().click();
   await app.settle();
 }
 /** Dismiss the day sheet if it's still up — without waiting half a minute to find out it isn't. */
@@ -93,12 +93,13 @@ export default async function ({ check, errors, shot }) {
     await app.settle(300);
     const sheet = await page.locator('body').innerText();
     const at = (text) => sheet.indexOf(text);
-    check('swap options lead with the same movement', at('CLOSEST MATCH — SAME MOVEMENT') >= 0 && at('Goblet Squat') > at('CLOSEST MATCH — SAME MOVEMENT') && at('Goblet Squat') < at('ALSO WORKS YOUR LEGS'),
-      JSON.stringify(sheet.slice(at('Swap Barbell Back Squat'), at('Swap Barbell Back Squat') + 400)));
+    check('swapping opens on the muscle the exercise is for', at('WORKS YOUR QUADS MOST') >= 0 && (await page.getByRole('radio', { name: 'Quads' }).evaluate((el) => el.getAttribute('aria-checked') ?? el.getAttribute('aria-selected'))) === 'true',
+      JSON.stringify(sheet.slice(at('Swap Barbell Back Squat'), at('Swap Barbell Back Squat') + 300)));
+    check('…the same movement first, marked as such', at('Goblet Squat') < at('Bulgarian Split Squat') && at('Front Squat') < at('Bulgarian Split Squat') && (await page.getByText('Same movement').count()) === 3);
     check('…with different equipment first — the usual reason to swap is that the bar is taken', at('Goblet Squat') < at('Front Squat') && at('Leg Press') < at('Front Squat'));
-    check('a calf raise is not offered as a squat', at('Standing Calf Raise') === -1 || at('Standing Calf Raise') > at('ALSO WORKS YOUR LEGS'));
+    check('a calf raise is not offered as a squat', at('Standing Calf Raise') === -1);
     await shot(page, 'swap');
-    await page.getByText('Goblet Squat', { exact: true }).click();
+    await page.getByLabel('Choose Goblet Squat').click();
     await page.getByText('Just today', { exact: true }).click();
     await app.settle(300);
     check('"just today" changes the session', (await page.getByText('Goblet Squat', { exact: true }).count()) === 1 && (await page.getByText('Barbell Back Squat').count()) === 0);
@@ -112,8 +113,8 @@ export default async function ({ check, errors, shot }) {
 
     await page.getByLabel('Swap Barbell Bench Press').click();
     await app.settle(300);
-    await page.getByText('Incline Dumbbell Press', { exact: true }).click();
-    await page.getByText('Swap in my plan too', { exact: true }).click();
+    await page.getByLabel('Choose Incline Dumbbell Press').click();
+    await page.getByText('In my plan too', { exact: true }).click();
     await app.settle(600);
     check('"in my plan too" also rewrites the schedule', (await scheduleIds()) === 'squat,incline-db-press', await scheduleIds());
     check('…on the server', backend.find('scheduled_workouts', (r) => r.day === DAY)?.exercises?.map((e) => e.id).join(',') === 'squat,incline-db-press');

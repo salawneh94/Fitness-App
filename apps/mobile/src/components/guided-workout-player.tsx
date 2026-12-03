@@ -14,12 +14,15 @@ import {
   deloadWeight,
   findPersonalRecords,
   lastPerformance,
+  defaultRestSec,
   parseRepRange,
   suggestNextLoad,
   swapCandidates,
 } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
 import ExerciseVideoModal from './exercise-video-modal';
+import ExercisePicker from './exercise-picker';
+import MuscleSplit from './muscle-split';
 import Confetti from './confetti';
 import TextField from './ui/text-field';
 import PressableScale from '@/components/ui/pressable-scale';
@@ -71,7 +74,6 @@ export default function GuidedWorkoutPlayer({
   // The session's own copy, so an exercise can be swapped for today without touching the plan.
   const [exercises, setExercises] = useState<Exercise[]>(workout.exercises);
   const [swapping, setSwapping] = useState(false);
-  const [swapChoice, setSwapChoice] = useState<Exercise | null>(null);
   const exercise = exercises[exerciseIndex];
   const isLast = exerciseIndex === exercises.length - 1;
 
@@ -144,6 +146,13 @@ export default function GuidedWorkoutPlayer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exercise.id]);
 
+  // Each exercise rests for its own planned time — two minutes after squats, one after curls —
+  // rather than whatever the last exercise used. The presets on the rest screen still override it.
+  useEffect(() => {
+    setRestDuration(exercise.restSec ?? defaultRestSec(exercise));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exercise.id]);
+
   useEffect(() => {
     if (!running) return;
     const id = setInterval(() => setElapsedSec(Math.round((Date.now() - startedAtRef.current) / 1000)), 1000);
@@ -179,7 +188,7 @@ export default function GuidedWorkoutPlayer({
    */
   function applySwap(alt: Exercise, inPlan: boolean) {
     const original = exercise;
-    const replacement: Exercise = { ...alt, sets: original.sets ?? alt.sets };
+    const replacement: Exercise = { ...alt, sets: original.sets ?? alt.sets, restSec: original.restSec };
     setExercises((prev) => prev.map((e, i) => (i === exerciseIndex ? replacement : e)));
     if (inPlan) {
       const { scheduledWorkouts, setScheduledWorkouts } = useAppStore.getState();
@@ -190,7 +199,6 @@ export default function GuidedWorkoutPlayer({
       );
     }
     setSwapping(false);
-    setSwapChoice(null);
   }
 
   function logSet() {
@@ -235,6 +243,7 @@ export default function GuidedWorkoutPlayer({
       <FinishScreen
         durationMin={Math.max(1, Math.round(elapsedSec / 60))}
         setsByExercise={setsByExercise}
+        exercises={exercises}
         workout={workout}
         distanceLabel={distanceKm > 0 ? formatDistance(distanceKm, unit) : null}
         records={[...findPersonalRecords(exerciseLogs, workoutLogs, unit), ...cardioRecords(cardio, workoutLogs, unit)]}
@@ -327,75 +336,17 @@ export default function GuidedWorkoutPlayer({
                 )}
               </View>
               {swapping && (
-                <Modal visible transparent animationType="slide" onRequestClose={() => setSwapping(false)}>
-                  <View className="flex-1 justify-end" style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}>
-                    <View className="rounded-t-3xl px-5 pt-5 pb-8" style={{ backgroundColor: '#111827', maxHeight: '80%' }}>
-                      <Text className="text-lg font-bold text-white">Swap {exercise.name}</Text>
-                      <Text className="text-xs text-white/50 mt-1 mb-4">
-                        Different equipment is listed first in each group.
-                      </Text>
-                      <ScrollView style={{ flexGrow: 0 }}>
-                        {(
-                          [
-                            ['Closest match — same movement', alternatives.close],
-                            [`Also works your ${exercise.category.replace('_', ' ')}`, alternatives.other],
-                          ] as const
-                        ).map(([heading, group]) => group.length > 0 && (
-                        <View key={heading} className="gap-2 mb-4">
-                          <Text className="text-[11px] font-semibold uppercase tracking-wide text-white/40">{heading}</Text>
-                          {group.map((alt) => {
-                            const chosen = swapChoice?.id === alt.id;
-                            return (
-                              <PressableScale
-                                key={alt.id}
-                                hapticStyle="selection"
-                                accessibilityRole="button"
-                                accessibilityState={{ selected: chosen }}
-                                onPress={() => setSwapChoice(alt)}
-                                className="flex-row items-center justify-between px-4 py-3 rounded-2xl border"
-                                style={{ borderColor: chosen ? '#22d3ee' : 'rgba(255,255,255,0.12)', backgroundColor: chosen ? 'rgba(34,211,238,0.10)' : 'transparent' }}
-                              >
-                                <View className="flex-1 min-w-0">
-                                  <Text className="text-sm font-medium text-white" numberOfLines={1}>{alt.name}</Text>
-                                  <Text className="text-xs text-white/50">{alt.equipment}{alt.reps ? ` · ${alt.reps}` : alt.notes ? ` · ${alt.notes}` : ''}</Text>
-                                </View>
-                                {chosen && <Check size={16} color="#22d3ee" />}
-                              </PressableScale>
-                            );
-                          })}
-                        </View>
-                        ))}
-                      </ScrollView>
-                      <View className="flex-row gap-2 mt-4">
-                        <PressableScale
-                          disabled={!swapChoice}
-                          onPress={() => swapChoice && applySwap(swapChoice, false)}
-                          className="flex-1 py-3 rounded-full bg-cyan-600 items-center"
-                          style={{ opacity: swapChoice ? 1 : 0.4 }}
-                        >
-                          <Text className="text-white text-sm font-semibold">Just today</Text>
-                        </PressableScale>
-                        <PressableScale
-                          disabled={!swapChoice}
-                          onPress={() => swapChoice && applySwap(swapChoice, true)}
-                          className="flex-1 py-3 rounded-full border border-white/25 items-center"
-                          style={{ opacity: swapChoice ? 1 : 0.4 }}
-                        >
-                          <Text className="text-white text-sm font-medium">Swap in my plan too</Text>
-                        </PressableScale>
-                      </View>
-                      <PressableScale
-                        onPress={() => {
-                          setSwapping(false);
-                          setSwapChoice(null);
-                        }}
-                        className="items-center pt-4"
-                      >
-                        <Text className="text-sm text-white/50">Cancel</Text>
-                      </PressableScale>
-                    </View>
-                  </View>
-                </Modal>
+                <ExercisePicker
+                  title={`Swap ${exercise.name}`}
+                  like={exercise}
+                  exclude={exercises.map((e) => e.id)}
+                  actions={[
+                    { key: 'today', label: 'Just today' },
+                    { key: 'plan', label: 'In my plan too' },
+                  ]}
+                  onClose={() => setSwapping(false)}
+                  onPick={(alt, action) => applySwap(alt, action === 'plan')}
+                />
               )}
               {showVideo && <ExerciseVideoModal exercise={exercise} onClose={() => setShowVideo(false)} />}
 
@@ -564,6 +515,7 @@ export default function GuidedWorkoutPlayer({
 function FinishScreen({
   durationMin,
   setsByExercise,
+  exercises,
   workout,
   records,
   distanceLabel,
@@ -572,6 +524,7 @@ function FinishScreen({
 }: {
   durationMin: number;
   setsByExercise: Record<string, { weightKg: number; reps: number }[]>;
+  exercises: Exercise[];
   workout: ScheduledWorkout;
   records: PersonalRecord[];
   distanceLabel: string | null;
@@ -625,6 +578,12 @@ function FinishScreen({
                 </View>
               ))}
             </View>
+          </View>
+        )}
+        {/* What the session actually trained, from the sets logged — not the plan. */}
+        {totalSets > 0 && (
+          <View className="w-full max-w-xs mb-6">
+            <MuscleSplit items={exercises.map((e) => ({ exercise: e, sets: (setsByExercise[e.id] ?? []).length }))} limit={5} label="You worked" />
           </View>
         )}
         <View className="w-full max-w-xs gap-3 mb-6">

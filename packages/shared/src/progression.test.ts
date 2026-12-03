@@ -189,3 +189,41 @@ describe('suggestNextLoad', () => {
     });
   });
 });
+
+describe('suggestNextLoad — sized to how far past the range', () => {
+  const perf = (sets: SetEntry[]): LastPerformance => ({ date: '2026-09-05', log: { exerciseId: 'bench-press', exerciseName: 'Bench', sets } });
+  const rep = (weightKg: number, reps: number[]) => reps.map((r) => ({ weightKg, reps: r }));
+
+  it('50 kg × 12 on a 6–10 lift jumps further than one step, capped at +10%', () => {
+    // Epley: 50 × 12 ≈ 70 kg 1RM ≈ 58 kg for 6; the cap holds it to 55.
+    const s = suggestNextLoad(perf(rep(50, [12, 12, 12])), bench)!;
+    expect(s).toMatchObject({ action: 'increase_weight', weightKg: 55, targetReps: 6, overshootReps: 2 });
+  });
+
+  it('a smaller overshoot gets a jump below the cap', () => {
+    // 100 × 12 on 6–10 would be 116 by Epley, capped at 110; at 3–5 reps above a 3–5 range…
+    // here: 80 × 12 on 8–10 → 80·1.4/1.2667 ≈ 88.4 → cap 88 → 87.5 at barbell steps.
+    const s = suggestNextLoad(perf(rep(80, [12, 12])), { equipment: 'Barbell', reps: '8-10' })!;
+    expect(s.weightKg).toBe(87.5);
+  });
+
+  it('landing on the top of the range is still one step', () => {
+    expect(suggestNextLoad(perf(rep(60, [10, 10])), bench)).toMatchObject({ weightKg: 62.5, overshootReps: 0 });
+  });
+
+  it('one rep over is still one step — that can be a good day, not a wrong weight', () => {
+    expect(suggestNextLoad(perf(rep(60, [11, 11])), bench)).toMatchObject({ weightKg: 62.5, overshootReps: 1 });
+  });
+
+  it('is judged on the weakest working set, and ignores warm-ups', () => {
+    const s = suggestNextLoad(perf([{ weightKg: 40, reps: 15 }, ...rep(60, [14, 12])]), bench)!;
+    expect(s.overshootReps).toBe(2); // 12 − 10, not 15 − 10
+    expect(s.previous.weightKg).toBe(60);
+  });
+
+  it('rounds to what can actually be loaded', () => {
+    const s = suggestNextLoad(perf(rep(20, [16, 16])), { equipment: 'Dumbbells', reps: '8-12' })!;
+    expect(s.weightKg % 2).toBe(0);
+    expect(s.weightKg).toBe(22); // cap 22 at dumbbell steps
+  });
+});

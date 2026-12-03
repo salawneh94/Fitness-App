@@ -29,7 +29,7 @@ export default function DayChips({ value, onChange, days = 7 }: { value: string;
             key={iso}
             hapticStyle="selection"
             accessibilityRole="radio"
-            accessibilityState={{ selected }}
+            aria-checked={selected}
             onPress={() => onChange(iso)}
             className="px-3.5 py-1.5 rounded-full border"
             style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? 'rgba(34,211,238,0.12)' : 'transparent' }}

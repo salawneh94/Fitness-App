@@ -110,6 +110,8 @@ export interface Exercise {
   videoId?: string; // Verified YouTube video ID, embedded in-app via ExerciseVideoModal
   sets?: number;
   reps?: string;
+  /** Seconds of rest between sets, when set for this exercise in a plan; otherwise defaultRestSec. */
+  restSec?: number;
   notes?: string;
 }
 

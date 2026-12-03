@@ -58,7 +58,7 @@ export default async function ({ check, errors, shot }) {
     await app.tab('Workouts');
     await page.getByLabel(`${DAY}: Conditioning`, { exact: true }).click();
     await app.settle();
-    await page.getByText('Start Workout', { exact: true }).click();
+    await page.getByText('Start workout', { exact: true }).last().click();
     await app.settle();
     check('a cardio exercise asks for minutes and distance, not weight and reps', (await page.getByLabel('Minutes').count()) === 1 && (await page.getByLabel('Distance in km').count()) === 1
       && (await page.getByPlaceholder('reps', { exact: true }).count()) === 0);

@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Clock, Footprints, Minus, Pencil, Plus, PlayCircle, Trash2, Trophy, X, Zap } from 'lucide-react-native';
+import { Clock, Footprints, Minus, Pencil, Plus, Trash2, Trophy, X, Zap } from 'lucide-react-native';
 import { Modal, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '@/store/useAppStore';
 import type { Exercise, ExerciseLogEntry, ScheduledWorkout, UnitSystem, Weekday, WorkoutLogEntry } from '@fittrack/shared';
 import {
-  EXERCISE_LIBRARY,
+  MUSCLE_LABELS,
+  muscleShare,
   colors,
   computeRestDayInsight,
   displayWeight,
@@ -17,10 +18,10 @@ import {
   todayISO,
   weightUnitLabel,
 } from '@fittrack/shared';
-import { randomUUID } from 'expo-crypto';
 import Card from '@/components/ui/card';
 import RestDayBanner from '@/components/rest-day-banner';
-import ExerciseVideoModal from '@/components/exercise-video-modal';
+import WorkoutDaySheet from '@/components/workout-day-sheet';
+import MuscleSplit from '@/components/muscle-split';
 import GuidedWorkoutPlayer from '@/components/guided-workout-player';
 import TextField from '@/components/ui/text-field';
 import PressableScale from '@/components/ui/pressable-scale';
@@ -34,7 +35,6 @@ const WEEKDAYS: Weekday[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export default function WorkoutsScreen() {
   const profile = useAppStore((s) => s.profile)!; // gated by root layout
   const scheduledWorkouts = useAppStore((s) => s.scheduledWorkouts);
-  const setScheduledWorkouts = useAppStore((s) => s.setScheduledWorkouts);
   const workoutLogs = useAppStore((s) => s.workoutLogs);
   const addWorkoutLog = useAppStore((s) => s.addWorkoutLog);
   const removeWorkoutLog = useAppStore((s) => s.removeWorkoutLog);
@@ -44,7 +44,6 @@ export default function WorkoutsScreen() {
 
   const [activeDay, setActiveDay] = useState<Weekday | null>(null);
   const [editingLog, setEditingLog] = useState<WorkoutLogEntry | null>(null);
-  const [editingDay, setEditingDay] = useState<Weekday | null>(null);
   const [loggingDay, setLoggingDay] = useState<ScheduledWorkout | null>(null);
   const [playingWorkout, setPlayingWorkout] = useState<ScheduledWorkout | null>(null);
   const [loggingCardio, setLoggingCardio] = useState(false);
@@ -63,17 +62,6 @@ export default function WorkoutsScreen() {
   );
   const restInsight = computeRestDayInsight(workoutLogs);
 
-  function saveDayWorkout(day: Weekday, name: string, exerciseIds: string[]) {
-    const exercises = EXERCISE_LIBRARY.filter((e) => exerciseIds.includes(e.id));
-    const others = scheduledWorkouts.filter((w) => w.day !== day);
-    if (name.trim() && exercises.length > 0) {
-      setScheduledWorkouts([...others, { id: randomUUID(), day, name: name.trim(), exercises }]);
-    } else {
-      setScheduledWorkouts(others);
-    }
-    setEditingDay(null);
-  }
-
   const todayLabel = new Date().toLocaleDateString('en-US', { weekday: 'short' });
 
   return (
@@ -84,9 +72,48 @@ export default function WorkoutsScreen() {
             Workout Tracker
           </Text>
           <Text className="text-sm" style={{ color: colors.textSecondary }}>
-            Your weekly schedule — tap a day to see exercises & video demos.
+            Tap a day to change its exercises, sets, reps and rest.
           </Text>
         </View>
+
+        {(() => {
+          const today = workoutForDay(todayLabel as Weekday);
+          if (!today || today.exercises.length === 0) return null;
+          const sets = today.exercises.reduce((n, e) => n + (e.sets ?? 3), 0);
+          return (
+            <Card>
+              <View className="flex-row items-start justify-between gap-3 mb-4">
+                <View className="flex-1 min-w-0">
+                  <Text className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.textMuted }}>
+                    Today
+                  </Text>
+                  <Text className="text-lg font-bold" style={{ color: colors.textPrimary }}>
+                    {today.name}
+                  </Text>
+                  <Text className="text-xs" style={{ color: colors.textMuted }}>
+                    {today.exercises.length} exercises · {sets} sets
+                  </Text>
+                </View>
+                <PressableScale hapticStyle="selection" accessibilityRole="button" onPress={() => setActiveDay(todayLabel as Weekday)} className="py-1">
+                  <Text className="text-sm font-semibold" style={{ color: colors.brandPrimary }}>
+                    Details
+                  </Text>
+                </PressableScale>
+              </View>
+              <MuscleSplit items={today.exercises.map((e) => ({ exercise: e, sets: e.sets ?? 3 }))} limit={4} label="Today trains" />
+              <PressableScale
+                hapticStyle="success"
+                accessibilityRole="button"
+                onPress={() => setPlayingWorkout(today)}
+                className="flex-row items-center justify-center gap-1.5 mt-4 py-3 rounded-full"
+                style={{ backgroundColor: colors.brandPrimaryDark }}
+              >
+                <Zap size={15} color="white" />
+                <Text className="text-white text-sm font-semibold">Start workout</Text>
+              </PressableScale>
+            </Card>
+          );
+        })()}
 
         {restInsight.shouldRest && <RestDayBanner consecutiveDays={restInsight.consecutiveTrainedDays} />}
 
@@ -138,8 +165,11 @@ export default function WorkoutsScreen() {
                   {w ? w.name : 'Rest'}
                 </Text>
                 {w && (
-                  <Text className="text-[11px] mt-1" style={{ color: colors.textMuted }}>
-                    {w.exercises.length} exercises
+                  <Text className="text-[11px] mt-1" numberOfLines={1} style={{ color: colors.textMuted }}>
+                    {muscleShare(w.exercises.map((e) => ({ exercise: e, sets: e.sets ?? 3 })))
+                      .slice(0, 2)
+                      .map((m) => MUSCLE_LABELS[m.muscle])
+                      .join(' · ') || `${w.exercises.length} exercises`}
                   </Text>
                 )}
               </PressableScale>
@@ -232,31 +262,18 @@ export default function WorkoutsScreen() {
       )}
 
       {activeDay && (
-        <DayDetailModal
+        <WorkoutDaySheet
           day={activeDay}
-          workout={workoutForDay(activeDay)}
+          unit={profile.unitSystem}
           onClose={() => setActiveDay(null)}
-          onEdit={() => {
-            setEditingDay(activeDay);
-            setActiveDay(null);
-          }}
-          onLog={(w) => {
+          onLogDone={(w) => {
             setLoggingDay(w);
             setActiveDay(null);
           }}
-          onPlay={(w) => {
+          onStart={(w) => {
             setPlayingWorkout(w);
             setActiveDay(null);
           }}
-        />
-      )}
-
-      {editingDay && (
-        <EditDayModal
-          day={editingDay}
-          existing={workoutForDay(editingDay)}
-          onClose={() => setEditingDay(null)}
-          onSave={(name, ids) => saveDayWorkout(editingDay, name, ids)}
         />
       )}
 
@@ -303,191 +320,6 @@ export default function WorkoutsScreen() {
         />
       )}
     </SafeAreaView>
-  );
-}
-
-function DayDetailModal({
-  day,
-  workout,
-  onClose,
-  onEdit,
-  onLog,
-  onPlay,
-}: {
-  day: Weekday;
-  workout?: ScheduledWorkout;
-  onClose: () => void;
-  onEdit: () => void;
-  onLog: (w: ScheduledWorkout) => void;
-  onPlay: (w: ScheduledWorkout) => void;
-}) {
-  const [videoExercise, setVideoExercise] = useState<Exercise | null>(null);
-
-  return (
-    <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <View className="flex-1" style={{ backgroundColor: colors.background }}>
-        <ScrollView className="flex-1 p-5" contentContainerStyle={{ paddingBottom: 24 }}>
-          <View className="flex-row items-center justify-between mb-4">
-            <Text className="font-semibold flex-1 mr-2" style={{ color: colors.textPrimary }}>
-              {day} — {workout?.name ?? 'Rest Day'}
-            </Text>
-            <PressableScale accessibilityLabel="Close" accessibilityRole="button" onPress={onClose} className="p-1">
-              <X size={18} color={colors.textPrimary} />
-            </PressableScale>
-          </View>
-
-          {workout ? (
-            <>
-              <View className="gap-2 mb-4">
-                {workout.exercises.map((ex) => (
-                  <View
-                    key={ex.id}
-                    className="flex-row items-center justify-between gap-3 p-3 rounded-xl"
-                    style={{ backgroundColor: colors.chartSurface }}
-                  >
-                    <View className="flex-1 min-w-0">
-                      <Text className="text-sm font-medium" style={{ color: colors.textPrimary }}>
-                        {ex.name}
-                      </Text>
-                      <Text className="text-xs" style={{ color: colors.textMuted }}>
-                        {ex.equipment} {ex.sets && ex.reps ? `· ${ex.sets} × ${ex.reps}` : ex.notes ? `· ${ex.notes}` : ''}
-                      </Text>
-                    </View>
-                    <PressableScale accessibilityLabel={`Watch ${ex.name} demo`} accessibilityRole="button" onPress={() => setVideoExercise(ex)} className="flex-row items-center gap-1">
-                      <PlayCircle size={16} color={colors.brandPrimary} />
-                      <Text className="text-xs font-medium" style={{ color: colors.brandPrimary }}>
-                        Demo
-                      </Text>
-                    </PressableScale>
-                  </View>
-                ))}
-              </View>
-              {videoExercise && <ExerciseVideoModal exercise={videoExercise} onClose={() => setVideoExercise(null)} />}
-              <View className="flex-row gap-2">
-                <PressableScale onPress={onEdit} className="py-2.5 px-4 rounded-lg border items-center" style={{ borderColor: colors.gridline }}>
-                  <Text className="text-sm font-medium" style={{ color: colors.textPrimary }}>
-                    Edit
-                  </Text>
-                </PressableScale>
-                <PressableScale hapticStyle="success"
-                  onPress={() => onLog(workout)}
-                  className="flex-1 py-2.5 rounded-full border items-center"
-                  style={{ borderColor: colors.brandPrimaryDark }}
-                >
-                  <Text className="text-sm font-semibold" style={{ color: colors.brandPrimary }}>
-                    Log as done
-                  </Text>
-                </PressableScale>
-                <PressableScale
-                  onPress={() => onPlay(workout)}
-                  className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-full"
-                  style={{ backgroundColor: colors.brandPrimaryDark }}
-                >
-                  <Zap size={15} color="white" />
-                  <Text className="text-white text-sm font-semibold">Start Workout</Text>
-                </PressableScale>
-              </View>
-            </>
-          ) : (
-            <View className="items-center py-6">
-              <Text className="text-sm mb-4" style={{ color: colors.textMuted }}>
-                No workout scheduled for this day.
-              </Text>
-              <PressableScale onPress={onEdit} className="flex-row items-center gap-1.5 py-2.5 px-4 rounded-full" style={{ backgroundColor: colors.brandPrimaryDark }}>
-                <Plus size={16} color="white" />
-                <Text className="text-white text-sm font-semibold">Add a workout</Text>
-              </PressableScale>
-            </View>
-          )}
-        </ScrollView>
-      </View>
-    </Modal>
-  );
-}
-
-function EditDayModal({
-  day,
-  existing,
-  onClose,
-  onSave,
-}: {
-  day: Weekday;
-  existing?: ScheduledWorkout;
-  onClose: () => void;
-  onSave: (name: string, exerciseIds: string[]) => void;
-}) {
-  const [name, setName] = useState(existing?.name ?? '');
-  const [selected, setSelected] = useState<string[]>(existing?.exercises.map((e) => e.id) ?? []);
-
-  function toggle(id: string) {
-    setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
-  }
-
-  const categories = Array.from(new Set(EXERCISE_LIBRARY.map((e) => e.category)));
-
-  return (
-    <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <View className="flex-1" style={{ backgroundColor: colors.background }}>
-        <ScrollView className="flex-1 p-5" contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-          <View className="flex-row items-center justify-between mb-4">
-            <Text className="font-semibold" style={{ color: colors.textPrimary }}>
-              Edit {day}
-            </Text>
-            <PressableScale accessibilityLabel="Close" accessibilityRole="button" onPress={onClose} className="p-1">
-              <X size={18} color={colors.textPrimary} />
-            </PressableScale>
-          </View>
-
-          <View className="mb-4">
-            <Text className="text-sm font-medium mb-1.5" style={{ color: colors.textSecondary }}>
-              Workout name
-            </Text>
-            <TextField value={name} onChangeText={setName} placeholder="e.g. Push Day" />
-          </View>
-
-          <View className="gap-4 mb-4">
-            {categories.map((cat) => (
-              <View key={cat}>
-                <Text className="text-xs font-semibold uppercase tracking-wide mb-1.5" style={{ color: colors.textMuted }}>
-                  {cat.replace('_', ' ')}
-                </Text>
-                <View className="flex-row flex-wrap gap-1.5">
-                  {EXERCISE_LIBRARY.filter((e) => e.category === cat).map((ex) => {
-                    const isSelected = selected.includes(ex.id);
-                    return (
-                      <PressableScale hapticStyle="selection"
-                        key={ex.id}
-                        onPress={() => toggle(ex.id)}
-                        className="px-2.5 py-1.5 rounded-full border"
-                        style={{
-                          backgroundColor: isSelected ? colors.brandPrimaryDark : 'transparent',
-                          borderColor: isSelected ? colors.brandPrimaryDark : colors.gridline,
-                        }}
-                      >
-                        <Text className="text-xs" style={{ color: isSelected ? 'white' : colors.textSecondary }}>
-                          {ex.name}
-                        </Text>
-                      </PressableScale>
-                    );
-                  })}
-                </View>
-              </View>
-            ))}
-          </View>
-
-          <View className="flex-row gap-2">
-            <PressableScale onPress={onClose} className="flex-1 py-2.5 rounded-lg border items-center" style={{ borderColor: colors.gridline }}>
-              <Text className="text-sm font-medium" style={{ color: colors.textPrimary }}>
-                Cancel
-              </Text>
-            </PressableScale>
-            <PressableScale hapticStyle="success" onPress={() => onSave(name, selected)} className="flex-1 py-2.5 rounded-full items-center" style={{ backgroundColor: colors.brandPrimaryDark }}>
-              <Text className="text-white text-sm font-semibold">Save</Text>
-            </PressableScale>
-          </View>
-        </ScrollView>
-      </View>
-    </Modal>
   );
 }
 
