@@ -28,6 +28,7 @@ import { useStreakCelebration } from '@/hooks/use-streak-celebration';
 import { useAdaptiveTargets } from '@/hooks/use-adaptive-targets';
 import PressableScale from '@/components/ui/pressable-scale';
 import UsualMealRow from '@/components/usual-meal';
+import NextStepCard, { useNextStep } from '@/components/next-step-card';
 import UndoToast from '@/components/ui/undo-toast';
 
 export default function OverviewScreen() {
@@ -83,6 +84,7 @@ export default function OverviewScreen() {
   }, [todaysFood]);
 
   const { targets } = useAdaptiveTargets(profile);
+  const step = useNextStep(profile, targets.proteinG - consumed.proteinG);
 
   const { workoutMinutesToday, caloriesBurnedToday } = useMemo(
     () => ({
@@ -175,6 +177,8 @@ export default function OverviewScreen() {
           </View>
         </LinearGradient>
 
+        <NextStepCard step={step} profile={profile} onUsualLogged={(entries, label) => setLoggedUsual({ entries, label })} />
+
         <Card>
           <View className="flex-row flex-wrap gap-x-8 gap-y-3">
             {summaryStats.map((s) => (
@@ -202,7 +206,10 @@ export default function OverviewScreen() {
           <RecapCard recap={lastRecap} title="Last week" onDismiss={() => markRecapSeen(lastWeek)} />
         )}
 
-        <UsualMealRow meal={mealForHour(new Date().getHours())} date={todayISO()} compact onLogged={(entries, label) => setLoggedUsual({ entries, label })} />
+        {/* When the next step is a meal, the card already offers the usual one. */}
+        {step?.kind !== 'meal' && (
+          <UsualMealRow meal={mealForHour(new Date().getHours())} date={todayISO()} compact onLogged={(entries, label) => setLoggedUsual({ entries, label })} />
+        )}
 
         <InsightsCard limit={2} />
 
