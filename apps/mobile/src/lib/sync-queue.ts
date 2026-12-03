@@ -295,6 +295,10 @@ export const useSyncQueue = create<SyncQueueState>()(
     {
       name: 'fitness-app-sync-queue',
       storage: createJSONStorage(() => AsyncStorage),
+      // Raise with a `migrate` whenever a queued op's shape changes: persist drops saved state
+      // whose version doesn't match, and here that state is writes that haven't been sent.
+      version: 1,
+      migrate: (saved) => saved as Pick<SyncQueueState, 'pendingOps' | 'rejectedOps' | 'lastSyncedAt'>,
       // Failure counters and connectivity describe this run, not durable state — a restart
       // should re-derive them rather than resurrect a stale warning.
       partialize: (state) => ({ pendingOps: state.pendingOps, rejectedOps: state.rejectedOps, lastSyncedAt: state.lastSyncedAt }),

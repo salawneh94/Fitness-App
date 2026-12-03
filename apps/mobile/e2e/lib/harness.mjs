@@ -300,13 +300,22 @@ export const closeBrowser = () => browser?.close();
  * `user` is who is already signed in (their session is planted before the app boots); pass null to
  * start at the sign-in screen. Returns the page plus readers for what the app has persisted.
  */
-export async function openApp({ backend = createBackend(), user = backend.users[0], errors = [], context, wait = true, now } = {}) {
+export async function openApp({ backend = createBackend(), user = backend.users[0], errors = [], context, wait = true, now, plant } = {}) {
   const ctx = context ?? (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }));
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   await backend.attach(page);
   // Pin "today" for anything that depends on the weekday. Timers keep running; only the date holds.
   if (now) await page.clock.setFixedTime(now);
+  // `plant` puts values in the browser's storage before the app first boots — e.g. data saved by
+  // an older version of the app.
+  if (plant) {
+    await page.addInitScript((items) => {
+      if (localStorage.getItem('e2e-storage-planted')) return;
+      for (const [key, value] of Object.entries(items)) localStorage.setItem(key, value);
+      localStorage.setItem('e2e-storage-planted', '1');
+    }, plant);
+  }
   if (user) {
     await page.addInitScript((session) => {
       if (!localStorage.getItem('e2e-session-planted')) {
@@ -325,7 +334,21 @@ export async function openApp({ backend = createBackend(), user = backend.users[
       await page.waitForLoadState('networkidle').catch(() => {});
       await page.waitForTimeout(ms);
     },
-    state: () => page.evaluate(() => JSON.parse(localStorage.getItem('fitness-app-storage') ?? '{"state":{}}').state),
+    // The app saves its store as one key per field, with lists in chunks (see createSplitStorage);
+    // this puts it back together.
+    state: () =>
+      page.evaluate(() => {
+        const NAME = 'fitness-app-storage';
+        const manifest = JSON.parse(localStorage.getItem(NAME) ?? '{}');
+        if (manifest.format !== 'split') return manifest.state ?? {};
+        const read = (key) => JSON.parse(localStorage.getItem(key) ?? 'null');
+        return Object.fromEntries(
+          Object.entries(manifest.fields).map(([field, chunks]) => [
+            field,
+            chunks === null ? read(`${NAME}:${field}`) : Array.from({ length: chunks }, (_, i) => read(`${NAME}:${field}:${i}`) ?? []).flat(),
+          ])
+        );
+      }),
     queue: () => page.evaluate(() => JSON.parse(localStorage.getItem('fitness-app-sync-queue') ?? '{"state":{}}').state),
     tab: async (name) => {
       await page.getByText(name, { exact: true }).last().click();

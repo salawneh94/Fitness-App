@@ -43,7 +43,10 @@ export default async function ({ check, errors, shot }) {
     await save();
     s = await state();
     check('re-saving the day with steps doesn’t re-question the confirmed weight', s.stepsHistory.some((x) => x.date === iso(0) && x.steps === 9000)
-      && (await page.getByText(/That’s/).count()) === 0);
+      // The warning's own wording: a bare /That’s/ also matched one of Overview's rotating
+      // taglines ("Show up. That’s the whole secret."), which made this fail on some days.
+      && (await page.getByText(/^That’s .+ than on /).count()) === 0,
+      JSON.stringify({ steps: s.stepsHistory }));
     await app.close();
   }
 

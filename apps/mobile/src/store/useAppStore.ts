@@ -1,8 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { randomUUID } from 'expo-crypto';
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
+import { persist } from 'zustand/middleware';
 import {
+  createSplitStorage,
   INSIGHT_SNOOZE_DAYS,
   addDaysISO,
   isDeloadActive,
@@ -26,6 +27,9 @@ import {
 import { onSignOut, useAuthStore } from './useAuthStore';
 import { push } from '@/lib/sync';
 import { buildScheduledWorkouts } from '@/lib/apply-plan';
+
+/** Version of the persisted state's shape — see the `migrate` option below. */
+const STORE_VERSION = 1;
 
 function upsertByDate<T extends { date: string }>(history: T[], entry: T): T[] {
   const idx = history.findIndex((h) => h.date === entry.date);
@@ -467,7 +471,17 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'fitness-app-storage',
-      storage: createJSONStorage(() => AsyncStorage),
+      // One value per field, long lists in chunks, and only what changed is written — rather than
+      // the whole history as one document rewritten on every tap. See createSplitStorage.
+      storage: createSplitStorage<AppState>(AsyncStorage),
+      // The shape of what's saved. Raise it whenever a saved field changes meaning or shape, and
+      // teach `migrate` to bring the older shape forward: without a migration, the persist
+      // middleware discards saved state whose version doesn't match — on a phone, that is
+      // someone's unsynced data.
+      version: STORE_VERSION,
+      migrate: (saved) =>
+        // 0 → 1: the storage layout changed (single document → split), not the state itself.
+        saved as AppState,
     }
   )
 );
