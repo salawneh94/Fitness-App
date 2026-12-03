@@ -19,7 +19,7 @@ import {
 import { useAppStore } from '@/store/useAppStore';
 import ExercisePicker from './exercise-picker';
 import ExerciseVideoModal from './exercise-video-modal';
-import MuscleSplit from './muscle-split';
+import MuscleMap from './muscle-map';
 import TextField from './ui/text-field';
 import PressableScale from './ui/pressable-scale';
 
@@ -129,7 +129,7 @@ export default function WorkoutDaySheet({
 
           {workout && planned.length > 0 && (
             <View className="rounded-2xl p-4" style={{ backgroundColor: colors.chartSurface }}>
-              <MuscleSplit items={planned} label="This workout trains" />
+              <MuscleMap items={planned} label="This workout trains" />
             </View>
           )}
 

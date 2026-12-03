@@ -21,7 +21,7 @@ import {
 import Card from '@/components/ui/card';
 import RestDayBanner from '@/components/rest-day-banner';
 import WorkoutDaySheet from '@/components/workout-day-sheet';
-import MuscleSplit from '@/components/muscle-split';
+import MuscleMap from '@/components/muscle-map';
 import GuidedWorkoutPlayer from '@/components/guided-workout-player';
 import TextField from '@/components/ui/text-field';
 import PressableScale from '@/components/ui/pressable-scale';
@@ -100,7 +100,7 @@ export default function WorkoutsScreen() {
                   </Text>
                 </PressableScale>
               </View>
-              <MuscleSplit items={today.exercises.map((e) => ({ exercise: e, sets: e.sets ?? 3 }))} limit={4} label="Today trains" />
+              <MuscleMap items={today.exercises.map((e) => ({ exercise: e, sets: e.sets ?? 3 }))} label="Today trains" height={190} />
               <PressableScale
                 hapticStyle="success"
                 accessibilityRole="button"

@@ -22,7 +22,7 @@ import {
 import { useAppStore } from '@/store/useAppStore';
 import ExerciseVideoModal from './exercise-video-modal';
 import ExercisePicker from './exercise-picker';
-import MuscleSplit from './muscle-split';
+import MuscleMap from './muscle-map';
 import Confetti from './confetti';
 import TextField from './ui/text-field';
 import PressableScale from '@/components/ui/pressable-scale';
@@ -537,7 +537,8 @@ function FinishScreen({
 
   return (
     <Modal visible animationType="slide" onRequestClose={onBack}>
-      <View className="flex-1 bg-black items-center justify-center px-6">
+      {/* Scrolls, so the save button is never pushed off a small screen by the records and the body map. */}
+      <ScrollView className="flex-1 bg-black" contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 48 }}>
         <Confetti />
         <Text className="text-sm uppercase tracking-wide text-white/50 mb-2">Workout complete</Text>
         <Text className="text-3xl font-bold text-white mb-6 text-center">Nice work on {workout.name}!</Text>
@@ -582,8 +583,8 @@ function FinishScreen({
         )}
         {/* What the session actually trained, from the sets logged — not the plan. */}
         {totalSets > 0 && (
-          <View className="w-full max-w-xs mb-6">
-            <MuscleSplit items={exercises.map((e) => ({ exercise: e, sets: (setsByExercise[e.id] ?? []).length }))} limit={5} label="You worked" />
+          <View className="w-full mb-6" style={{ maxWidth: 360 }}>
+            <MuscleMap items={exercises.map((e) => ({ exercise: e, sets: (setsByExercise[e.id] ?? []).length }))} label="You worked" background="#000000" height={180} />
           </View>
         )}
         <View className="w-full max-w-xs gap-3 mb-6">
@@ -614,7 +615,7 @@ function FinishScreen({
             <Text className="text-white text-sm font-semibold">Save</Text>
           </PressableScale>
         </View>
-      </View>
+      </ScrollView>
     </Modal>
   );
 }

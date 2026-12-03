@@ -93,7 +93,7 @@ export default async function ({ check, errors, shot }) {
     await app.settle(300);
     const sheet = await page.locator('body').innerText();
     const at = (text) => sheet.indexOf(text);
-    check('swapping opens on the muscle the exercise is for', at('WORKS YOUR QUADS MOST') >= 0 && (await page.getByRole('radio', { name: 'Quads' }).evaluate((el) => el.getAttribute('aria-checked') ?? el.getAttribute('aria-selected'))) === 'true',
+    check('swapping opens on the muscle the exercise is for', at('WORKS YOUR QUADS MOST') >= 0 && (await page.getByRole('radio', { name: 'Quads', exact: true }).evaluate((el) => el.getAttribute('aria-checked') ?? el.getAttribute('aria-selected'))) === 'true',
       JSON.stringify(sheet.slice(at('Swap Barbell Back Squat'), at('Swap Barbell Back Squat') + 300)));
     check('…the same movement first, marked as such', at('Goblet Squat') < at('Bulgarian Split Squat') && at('Front Squat') < at('Bulgarian Split Squat') && (await page.getByText('Same movement').count()) === 3);
     check('…with different equipment first — the usual reason to swap is that the bar is taken', at('Goblet Squat') < at('Front Squat') && at('Leg Press') < at('Front Squat'));
