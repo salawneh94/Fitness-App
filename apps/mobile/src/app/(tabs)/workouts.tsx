@@ -23,6 +23,7 @@ import RestDayBanner from '@/components/rest-day-banner';
 import WorkoutDaySheet from '@/components/workout-day-sheet';
 import MuscleMap from '@/components/muscle-map';
 import GuidedWorkoutPlayer from '@/components/guided-workout-player';
+import ShortOnTime from '@/components/short-on-time';
 import TextField from '@/components/ui/text-field';
 import PressableScale from '@/components/ui/pressable-scale';
 import EditWorkoutLogModal from '@/components/edit-workout-log-modal';
@@ -111,6 +112,7 @@ export default function WorkoutsScreen() {
                 <Zap size={15} color="white" />
                 <Text className="text-white text-sm font-semibold">Start workout</Text>
               </PressableScale>
+              <ShortOnTime workout={today} onStart={setPlayingWorkout} />
             </Card>
           );
         })()}

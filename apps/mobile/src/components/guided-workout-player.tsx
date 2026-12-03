@@ -18,6 +18,7 @@ import {
   parseRepRange,
   suggestNextLoad,
   swapCandidates,
+  warmupSets,
 } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
 import ExerciseVideoModal from './exercise-video-modal';
@@ -84,6 +85,11 @@ export default function GuidedWorkoutPlayer({
     const previous = lastPerformance(workoutLogs, exercise.id);
     return previous ? suggestNextLoad(previous, exercise, workoutLogs, deload) : null;
   }, [workoutLogs, exercise, deload]);
+
+  const warmups = useMemo(
+    () => (suggestion && suggestion.weightKg > 0 ? warmupSets(exercise, suggestion.weightKg) : []),
+    [suggestion, exercise],
+  );
 
   // Where the player has been saying "if it stalls again, try dropping 10%", it can now just do it.
   const offerDeload =
@@ -459,6 +465,22 @@ export default function GuidedWorkoutPlayer({
                       )}
                     </View>
                   )}
+                </View>
+              )}
+
+              {/* Lighter sets to work up to the first working set — not logged, they don't count. */}
+              {warmups.length > 0 && setsForExercise.length === 0 && (
+                <View className="items-center mb-5 px-4" accessibilityLabel={`Warm up: ${warmups.map((w) => `${fmt(w.weightKg)} ${weightUnitLabel(unit)} × ${w.reps}`).join(', ')}`}>
+                  <Text className="text-[11px] uppercase tracking-wide text-white/40 mb-1.5">Warm up first</Text>
+                  <View className="flex-row flex-wrap justify-center gap-1.5">
+                    {warmups.map((w, i) => (
+                      <View key={i} className="rounded-full px-2.5 py-1 border border-white/15">
+                        <Text className="text-xs text-white/70">
+                          {fmt(w.weightKg)} {weightUnitLabel(unit)} × {w.reps}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
                 </View>
               )}
 

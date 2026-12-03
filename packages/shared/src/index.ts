@@ -23,3 +23,4 @@ export * from './entryChecks';
 export * from './splitStorage';
 export * from './muscles';
 export * from './fillWhatsLeft';
+export * from './timeFit';
