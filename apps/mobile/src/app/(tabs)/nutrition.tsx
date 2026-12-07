@@ -15,6 +15,7 @@ import AddFoodModal from '@/components/add-food-modal';
 import SavedMealsSection from '@/components/saved-meals-section';
 import UsualMealRow, { MEAL_NAMES } from '@/components/usual-meal';
 import FillWhatsLeftCard from '@/components/fill-whats-left';
+import RecipesSection from '@/components/recipes-section';
 import EditFoodEntryModal from '@/components/edit-food-entry-modal';
 import UndoToast from '@/components/ui/undo-toast';
 import WaterCard from '@/components/water-card';
@@ -158,6 +159,21 @@ export default function NutritionScreen() {
             fat={{ consumed: consumed.fatG, target: targets.fatG }}
           />
         </Card>
+
+        <RecipesSection
+          profile={profile}
+          date={day}
+          isToday={isToday}
+          left={{ calories: targets.calories - consumed.calories, proteinG: targets.proteinG - consumed.proteinG }}
+          targetKcal={targets.calories}
+          onLogged={(created, meal, recipe) =>
+            setUndo({
+              id: created[0].id,
+              message: `Logged ${recipe.name} to ${MEAL_NAMES[meal]}`,
+              restore: () => created.forEach((e) => removeFoodEntry(e.id)),
+            })
+          }
+        />
 
         <WaterCard profile={profile} date={day} />
 
