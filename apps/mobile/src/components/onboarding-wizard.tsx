@@ -3,10 +3,11 @@ import { ArrowLeft, Minus, Plus, Check, Sparkles } from 'lucide-react-native';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '@/store/useAppStore';
-import type { ActivityLevel, Allergen, Diet, Goal, Profile, Sex, UnitSystem } from '@fittrack/shared';
+import type { ActivityLevel, Allergen, Diet, Goal, Profile, Sex, TrainingStyle, UnitSystem } from '@fittrack/shared';
 import { ACTIVITY_LABELS, GOAL_LABELS, planDailyTargets, recommendPlan, colors } from '@fittrack/shared';
 import TargetPlanNote from './target-plan-note';
 import DietPicker from './diet-picker';
+import TrainingStylePicker from './training-style-picker';
 import WeightInput from './ui/weight-input';
 import HeightInput from './ui/height-input';
 import UnitToggle from './ui/unit-toggle';
@@ -15,7 +16,7 @@ import PressableScale from '@/components/ui/pressable-scale';
 
 const GOALS: Goal[] = ['lose_fat', 'build_muscle', 'maintain', 'improve_endurance', 'general_health'];
 const ACTIVITIES: ActivityLevel[] = ['sedentary', 'light', 'moderate', 'active', 'very_active'];
-const STEP_COUNT = 9;
+const STEP_COUNT = 10;
 
 interface WizardForm {
   name: string;
@@ -32,6 +33,7 @@ interface WizardForm {
   unitSystem: UnitSystem;
   diet: Diet;
   allergies: Allergen[];
+  trainingStyle: TrainingStyle;
 }
 
 export default function OnboardingWizard() {
@@ -53,6 +55,7 @@ export default function OnboardingWizard() {
     unitSystem: 'metric',
     diet: 'anything',
     allergies: [],
+    trainingStyle: 'gym',
   });
 
   function patch(update: Partial<WizardForm>) {
@@ -77,6 +80,7 @@ export default function OnboardingWizard() {
     true,
     form.age >= 13 && form.age <= 100,
     form.heightCm >= 100 && form.heightCm <= 250 && form.weightKg >= 30 && form.weightKg <= 300,
+    true,
     true,
     true,
     form.targetWeightKg >= 30 && form.timeframeWeeks >= 1,
@@ -131,7 +135,8 @@ export default function OnboardingWizard() {
               onDays={(preferredDaysPerWeek) => patch({ preferredDaysPerWeek })}
             />
           )}
-          {step === 6 && (
+          {step === 6 && <StepStyle value={form.trainingStyle} onChange={(trainingStyle) => patch({ trainingStyle })} />}
+          {step === 7 && (
             <StepTarget
               targetWeightKg={form.targetWeightKg}
               timeframeWeeks={form.timeframeWeeks}
@@ -142,13 +147,13 @@ export default function OnboardingWizard() {
               onExpectations={(expectations) => patch({ expectations })}
             />
           )}
-          {step === 7 && (
+          {step === 8 && (
             <View>
               <StepHeader title="How do you eat?" sub="Recipes and food suggestions will follow this." />
               <DietPicker diet={form.diet} allergies={form.allergies} onDiet={(diet) => patch({ diet })} onAllergies={(allergies) => patch({ allergies })} />
             </View>
           )}
-          {step === 8 && <StepReview form={form} />}
+          {step === 9 && <StepReview form={form} />}
         </ScrollView>
 
         <PressableScale
@@ -348,6 +353,15 @@ function StepActivity({
           onChangeText={(v) => onDays(Number(v) || 0)}
         />
       </View>
+    </View>
+  );
+}
+
+function StepStyle({ value, onChange }: { value: TrainingStyle; onChange: (s: TrainingStyle) => void }) {
+  return (
+    <View>
+      <StepHeader title="Where do you train?" sub="We'll pick a plan you can actually do there." />
+      <TrainingStylePicker value={value} onChange={onChange} />
     </View>
   );
 }

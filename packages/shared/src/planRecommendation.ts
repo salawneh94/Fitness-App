@@ -1,5 +1,5 @@
 import { PLAN_TEMPLATES } from './data/planTemplates';
-import type { Profile, Weekday, WorkoutPlanTemplate } from './types';
+import type { Profile, TrainingStyle, Weekday, WorkoutPlanTemplate } from './types';
 
 const WEEKDAYS: Weekday[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -17,9 +17,24 @@ export function planWeekdays(dayCount: number): Weekday[] {
   return Array.from({ length: count }, (_, i) => WEEKDAYS[Math.round((i * WEEKDAYS.length) / count)]);
 }
 
+/** Which plans suit where someone trains. At home, calisthenics plans need only a bar. */
+const STYLES_FOR: Record<TrainingStyle, TrainingStyle[]> = {
+  gym: ['gym'],
+  home: ['home', 'calisthenics'],
+  calisthenics: ['calisthenics'],
+};
+
 export function recommendPlan(profile: Profile): { template: WorkoutPlanTemplate; reason: string } {
-  const candidates = PLAN_TEMPLATES.filter((t) => t.goals.includes(profile.goal));
-  const pool = candidates.length > 0 ? candidates : PLAN_TEMPLATES;
+  const styles = STYLES_FOR[profile.trainingStyle ?? 'gym'];
+  const fitsStyle = (t: WorkoutPlanTemplate) => styles.includes(t.style ?? 'gym');
+  const fitsGoal = (t: WorkoutPlanTemplate) => t.goals.includes(profile.goal);
+  // Where they train matters more than the goal: a gym plan is no use without a gym.
+  const pool = [
+    PLAN_TEMPLATES.filter((t) => fitsStyle(t) && fitsGoal(t)),
+    PLAN_TEMPLATES.filter(fitsStyle),
+    PLAN_TEMPLATES.filter(fitsGoal),
+    PLAN_TEMPLATES,
+  ].find((p) => p.length > 0)!;
 
   const best = pool.reduce((closest, t) => {
     const diff = Math.abs(t.daysPerWeek - profile.preferredDaysPerWeek);

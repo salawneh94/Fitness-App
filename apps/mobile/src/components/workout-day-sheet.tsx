@@ -14,6 +14,9 @@ import {
   musclesFor,
   parseRepRange,
   suggestNextLoad,
+  findExercise,
+  moveUp,
+  progressionOf,
   weightUnitLabel,
 } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
@@ -152,6 +155,7 @@ export default function WorkoutDaySheet({
               onToggleEdit={() => setEditing(editing === e.id ? null : e.id)}
               onPatch={(p) => patchExercise(e.id, p)}
               onSwap={() => setPicking({ mode: 'swap', exercise: e })}
+              onMoveUp={(next) => setExercises((list) => list.map((x) => (x.id === e.id ? { ...next, sets: x.sets ?? next.sets, restSec: x.restSec } : x)))}
               onDemo={() => setDemo(e)}
               onMove={(dir) =>
                 setExercises((list) => {
@@ -236,6 +240,7 @@ function ExerciseCard({
   onToggleEdit,
   onPatch,
   onSwap,
+  onMoveUp,
   onDemo,
   onMove,
   onRemove,
@@ -248,6 +253,8 @@ function ExerciseCard({
   onToggleEdit: () => void;
   onPatch: (p: Partial<Exercise>) => void;
   onSwap: () => void;
+  /** Calisthenics: replace this exercise with the next variation in its progression. */
+  onMoveUp: (next: Exercise) => void;
   onDemo: () => void;
   onMove: (dir: -1 | 1) => void;
   onRemove: () => void;
@@ -264,6 +271,12 @@ function ExerciseCard({
     const last = lastPerformance(workoutLogs, e.id);
     return last ? suggestNextLoad(last, e, workoutLogs, deload) : null;
   }, [workoutLogs, e, deload]);
+  // Bodyweight progressions move up a variation rather than add weight.
+  const stepTo = useMemo(() => {
+    const step = moveUp(e, lastPerformance(workoutLogs, e.id)?.log.sets ?? []);
+    return step ? { exercise: findExercise(step.nextId), earned: step.earned } : null;
+  }, [workoutLogs, e]);
+  const place = progressionOf(e.id);
 
   return (
     <View className="rounded-2xl p-4" style={{ backgroundColor: colors.chartSurface }}>
@@ -342,10 +355,30 @@ function ExerciseCard({
       )}
 
       {/* The answer to "what do I put on the bar?", before the workout rather than only during it. */}
-      {suggestion && (
+      {place && (
+        <Text className="text-[11px] mt-2" style={{ color: colors.textMuted }}>
+          {place.progression.name} progression · level {place.level} of {place.of}
+        </Text>
+      )}
+
+      {stepTo?.exercise && (
+        <View className="mt-3 px-3 py-2.5 rounded-xl gap-1.5" style={{ backgroundColor: 'rgba(34,211,238,0.08)' }} accessibilityLabel={`Ready to move up to ${stepTo.exercise.name}`}>
+          <Text className="text-xs" style={{ color: colors.textMuted }}>
+            You hit {stepTo.earned} last time.
+          </Text>
+          <PressableScale hapticStyle="success" accessibilityRole="button" onPress={() => onMoveUp(stepTo.exercise!)} className="self-start px-3 py-1.5 rounded-full"
+            style={{ backgroundColor: colors.brandPrimaryDark }}>
+            <Text className="text-xs font-semibold text-white">Move up to {stepTo.exercise.name}</Text>
+          </PressableScale>
+        </View>
+      )}
+
+      {suggestion && !stepTo && (
         <View className="mt-3 px-3 py-2.5 rounded-xl" style={{ backgroundColor: 'rgba(34,211,238,0.08)' }}>
           <Text className="text-xs" style={{ color: colors.textMuted }}>
-            Last time: {fmt(suggestion.previous.weightKg)} × {suggestion.previous.reps.join(', ')}
+            Last time: {suggestion.previous.weightKg > 0 ? `${fmt(suggestion.previous.weightKg)} × ` : ''}
+            {suggestion.previous.reps.join(', ')}
+            {suggestion.previous.weightKg > 0 ? '' : ' reps'}
           </Text>
           <Text className="text-sm font-semibold mt-0.5" style={{ color: colors.brandPrimary }}>
             {suggestion.action === 'increase_weight'
@@ -353,7 +386,9 @@ function ExerciseCard({
               : suggestion.action === 'deload'
                 ? `Next: deload to ${fmt(suggestion.weightKg)} × ${suggestion.targetReps}`
                 : suggestion.action === 'add_reps'
-                  ? `Next: ${fmt(suggestion.weightKg)}, aim for ${suggestion.targetReps} reps`
+                  ? suggestion.weightKg > 0
+                    ? `Next: ${fmt(suggestion.weightKg)}, aim for ${suggestion.targetReps} reps`
+                    : `Next: aim for ${suggestion.targetReps} reps`
                   : `Next: hold ${suggestion.targetReps} reps`}
           </Text>
           <Text className="text-[11px] mt-0.5" style={{ color: colors.textMuted }}>
@@ -362,7 +397,11 @@ function ExerciseCard({
                 ? `${suggestion.overshootReps} reps past the top of the range, so a bigger jump.`
                 : 'You hit the top of the range on every set.'
               : suggestion.action === 'add_reps'
-                ? 'Add reps until every set reaches the top of the range, then add weight.'
+                ? suggestion.weightKg > 0
+                  ? 'Add reps until every set reaches the top of the range, then add weight.'
+                  : place?.next
+                    ? 'Add reps until every set reaches the top of the range, then move up a variation.'
+                    : 'Add reps until every set reaches the top of the range.'
                 : suggestion.action === 'deload'
                   ? 'A lighter session to break the plateau.'
                   : 'No weight to add — the range is topped out.'}

@@ -8,6 +8,9 @@ export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'ver
 
 export type UnitSystem = 'metric' | 'imperial';
 
+/** Where and how someone trains: it decides which plans are recommended. */
+export type TrainingStyle = 'gym' | 'home' | 'calisthenics';
+
 export interface Profile {
   name: string;
   age: number;
@@ -28,6 +31,8 @@ export interface Profile {
   diet?: Diet;
   /** Never suggested in a recipe. */
   allergies?: Allergen[];
+  /** Absent means the gym — what every profile before the question was set up for. */
+  trainingStyle?: TrainingStyle;
 }
 
 export interface WeightEntry {
@@ -173,6 +178,8 @@ export interface WorkoutPlanTemplate {
    */
   weeks: number;
   goals: Goal[]; // which profile goals this split suits best
+  /** Where it's done. Absent means the gym. */
+  style?: TrainingStyle;
   days: { label: string; focus: string; exercises: Exercise[] }[];
 }
 

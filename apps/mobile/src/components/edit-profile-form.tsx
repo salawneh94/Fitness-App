@@ -7,7 +7,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useSyncQueue } from '@/lib/sync-queue';
 import { supabase } from '@/lib/supabase';
 import { shareExport } from '@/lib/export-data';
-import type { ActivityLevel, Allergen, Diet, Goal, Profile, Sex, UnitSystem } from '@fittrack/shared';
+import type { ActivityLevel, Allergen, Diet, Goal, Profile, Sex, TrainingStyle, UnitSystem } from '@fittrack/shared';
 import { ACTIVITY_LABELS, GOAL_LABELS, WEIGHT_RANGE_KG, bmi, planDailyTargets, colors } from '@fittrack/shared';
 import Card from './ui/card';
 import TargetPlanNote from './target-plan-note';
@@ -20,6 +20,7 @@ import PressableScale from '@/components/ui/pressable-scale';
 import { SyncStatusLine } from '@/components/sync-status';
 import ReminderCard from './reminder-card';
 import DietPicker from './diet-picker';
+import TrainingStylePicker from './training-style-picker';
 
 const GOALS: Goal[] = ['lose_fat', 'build_muscle', 'maintain', 'improve_endurance', 'general_health'];
 const ACTIVITIES: ActivityLevel[] = ['sedentary', 'light', 'moderate', 'active', 'very_active'];
@@ -103,6 +104,7 @@ export default function EditProfileForm() {
     unitSystem: (existing?.unitSystem ?? 'metric') as UnitSystem,
     diet: (existing?.diet ?? 'anything') as Diet,
     allergies: (existing?.allergies ?? []) as Allergen[],
+    trainingStyle: (existing?.trainingStyle ?? 'gym') as TrainingStyle,
   });
 
   function submit() {
@@ -198,6 +200,10 @@ export default function EditProfileForm() {
                 />
               </View>
             </View>
+          </Card>
+
+          <Card title="Where you train">
+            <TrainingStylePicker value={form.trainingStyle} onChange={(trainingStyle) => setForm((f) => ({ ...f, trainingStyle }))} />
           </Card>
 
           <Card title="How you eat">

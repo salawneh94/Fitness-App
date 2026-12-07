@@ -74,6 +74,7 @@ function profileToRow(userId: string, p: Profile) {
     plan_started_on: p.activePlan?.startedOn ?? null,
     diet: p.diet ?? 'anything',
     allergies: p.allergies ?? [],
+    training_style: p.trainingStyle ?? 'gym',
   };
 }
 
@@ -99,6 +100,7 @@ function profileFromRow(row: Record<string, any>): Profile {
     diet: isDiet(row.diet) ? row.diet : 'anything',
     // Unknown values (from a newer app version) are dropped rather than trusted.
     allergies: Array.isArray(row.allergies) ? row.allergies.filter(isAllergen) : [],
+    trainingStyle: row.training_style === 'home' || row.training_style === 'calisthenics' ? row.training_style : 'gym',
   };
 }
 

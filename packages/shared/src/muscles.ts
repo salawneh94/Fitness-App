@@ -193,6 +193,50 @@ export const EXERCISE_MUSCLES: Record<string, MuscleTargets> = {
   'decline-sit-up': m(['abs'], ['obliques']),
   'cable-woodchopper': m(['obliques'], ['abs']),
   'pallof-press': m(['obliques'], ['abs']),
+  // calisthenics: push
+  'wall-push-up': m(['chest'], ['shoulders', 'triceps']),
+  'knee-push-up': m(['chest'], ['shoulders', 'triceps']),
+  'diamond-push-up': m(['triceps', 'chest'], ['shoulders']),
+  'archer-push-up': m(['chest'], ['triceps', 'shoulders', 'abs']),
+  'pseudo-planche-push-up': m(['chest', 'shoulders'], ['triceps', 'abs']),
+  'one-arm-push-up': m(['chest'], ['triceps', 'shoulders', 'obliques']),
+  // calisthenics: dips
+  'negative-dip': m(['triceps', 'chest'], ['shoulders']),
+  'straight-bar-dip': m(['triceps', 'chest'], ['shoulders']),
+  'ring-dip': m(['chest', 'triceps'], ['shoulders', 'abs']),
+  // calisthenics: pull
+  'scapular-pull-up': m(['upper_back'], ['lats']),
+  'australian-row': m(['upper_back', 'lats'], ['biceps']),
+  'negative-pull-up': m(['lats'], ['biceps', 'upper_back']),
+  'chest-to-bar-pull-up': m(['lats', 'upper_back'], ['biceps']),
+  'archer-pull-up': m(['lats'], ['biceps', 'upper_back']),
+  'negative-muscle-up': m(['lats', 'triceps'], ['chest', 'biceps']),
+  'muscle-up': m(['lats', 'triceps'], ['chest', 'biceps', 'abs']),
+  'tuck-front-lever': m(['lats'], ['abs', 'upper_back']),
+  'adv-tuck-front-lever': m(['lats'], ['abs', 'upper_back']),
+  'front-lever': m(['lats'], ['abs', 'upper_back', 'lower_back']),
+  // calisthenics: handstand and planche
+  'pike-push-up': m(['shoulders'], ['triceps', 'upper_back']),
+  'elevated-pike-push-up': m(['shoulders'], ['triceps', 'upper_back']),
+  'wall-handstand-hold': m(['shoulders'], ['triceps', 'abs', 'upper_back']),
+  'wall-handstand-push-up': m(['shoulders'], ['triceps', 'upper_back']),
+  'freestanding-handstand': m(['shoulders'], ['abs', 'triceps', 'forearms']),
+  'planche-lean': m(['shoulders'], ['chest', 'abs', 'forearms']),
+  'tuck-planche': m(['shoulders'], ['chest', 'abs', 'triceps']),
+  // calisthenics: legs
+  'air-squat': m(['quads', 'glutes'], ['hamstrings']),
+  'split-squat': m(['quads', 'glutes'], ['hamstrings']),
+  'assisted-pistol-squat': m(['quads', 'glutes'], ['hamstrings', 'abs']),
+  'pistol-squat': m(['quads', 'glutes'], ['hamstrings', 'abs']),
+  'shrimp-squat': m(['quads', 'glutes'], ['hamstrings']),
+  'jump-squat': m(['quads', 'glutes'], ['calves', 'hamstrings']),
+  'single-leg-glute-bridge': m(['glutes'], ['hamstrings']),
+  // calisthenics: core
+  'hollow-body-hold': m(['abs'], ['obliques']),
+  'tuck-l-sit': m(['abs'], ['triceps', 'shoulders']),
+  'l-sit': m(['abs'], ['triceps', 'shoulders', 'quads']),
+  'toes-to-bar': m(['abs'], ['lats', 'obliques', 'forearms']),
+  'dragon-flag': m(['abs'], ['obliques', 'lats']),
   // cardio (added)
 };
 

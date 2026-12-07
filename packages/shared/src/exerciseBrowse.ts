@@ -33,7 +33,8 @@ export function equipmentKind(equipment: string): EquipmentKind {
   if (e.includes('barbell') || e.includes('ez-bar') || e.includes('t-bar')) return 'barbell';
   if (e.includes('dumbbell')) return 'dumbbell';
   if (e.includes('machine') || e.includes('treadmill') || e.includes('elliptical') || e.includes('stair') || e.includes('bike')) return 'machine';
-  if (e.includes('bodyweight') || e.includes('pull-up bar') || e.includes('dip bars') || e === 'none' || e.includes('bench')) return 'bodyweight';
+  // Bars, rings, a wall or a box: what calisthenics is done on.
+  if (/bodyweight|pull-up bar|dip bars|parallel bars|rings|low bar|wall|box|bench/.test(e) || e === 'none') return 'bodyweight';
   return 'other';
 }
 

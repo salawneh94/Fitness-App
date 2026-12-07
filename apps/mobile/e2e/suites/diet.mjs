@@ -9,7 +9,7 @@ export default async function ({ check, errors, shot }) {
     const { page, state } = app;
     await page.getByPlaceholder('Jane Doe').fill('Rami');
     const next = () => page.getByText('Continue', { exact: true }).click();
-    for (let i = 0; i < 7; i++) await next();
+    for (let i = 0; i < 8; i++) await next();
     check('sign-up asks how you eat, before the summary', (await page.getByText('How do you eat?').count()) === 1);
     check('…defaulting to no restrictions', (await page.getByRole('radio', { name: 'No restrictions' }).getAttribute('aria-checked')) === 'true');
     await page.getByRole('radio', { name: 'Vegetarian' }).click();

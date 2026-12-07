@@ -19,6 +19,10 @@ import {
   suggestNextLoad,
   swapCandidates,
   warmupSets,
+  findExercise,
+  isTimedHold,
+  moveUp,
+  equipmentKind,
 } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
 import ExerciseVideoModal from './exercise-video-modal';
@@ -85,6 +89,14 @@ export default function GuidedWorkoutPlayer({
     const previous = lastPerformance(workoutLogs, exercise.id);
     return previous ? suggestNextLoad(previous, exercise, workoutLogs, deload) : null;
   }, [workoutLogs, exercise, deload]);
+
+  // Calisthenics moves up a variation instead of adding weight: diamond push-ups once 20 push-ups
+  // on every set are owned. Holds (L-sit, handstand) are logged in seconds, in the reps field.
+  const previousSets = useMemo(() => lastPerformance(workoutLogs, exercise.id)?.log.sets ?? [], [workoutLogs, exercise.id]);
+  const step = useMemo(() => moveUp(exercise, previousSets), [exercise, previousSets]);
+  const stepTo = step ? findExercise(step.nextId) : undefined;
+  const timed = isTimedHold(exercise);
+  const bodyweight = equipmentKind(exercise.equipment) === 'bodyweight';
 
   const warmups = useMemo(
     () => (suggestion && suggestion.weightKg > 0 ? warmupSets(exercise, suggestion.weightKg) : []),
@@ -410,7 +422,11 @@ export default function GuidedWorkoutPlayer({
                     <View key={i} className="flex-row items-center gap-1 bg-white/10 rounded-full px-3 py-1.5">
                       <Check size={12} color="#22d3ee" />
                       <Text className="text-xs text-white">
-                        {Math.round(displayWeight(s.weightKg, unit) * 10) / 10} {weightUnitLabel(unit)} × {s.reps}
+                        {timed
+                          ? `${s.reps} s`
+                          : s.weightKg > 0
+                            ? `${Math.round(displayWeight(s.weightKg, unit) * 10) / 10} ${weightUnitLabel(unit)} × ${s.reps}`
+                            : `${s.reps} reps`}
                       </Text>
                     </View>
                   ))}
@@ -419,11 +435,39 @@ export default function GuidedWorkoutPlayer({
 
               {/* The one question anyone has walking up to a bar. Every set, rep and kilo needed
                   to answer it was already being logged and only ever fed a chart. */}
-              {suggestion && setsForExercise.length === 0 && (
+              {stepTo && step && setsForExercise.length === 0 && (
+                <View className="items-center mb-5 px-4" accessibilityLabel={`Ready to move up to ${stepTo.name}`}>
+                  <Text className="text-xs text-white/50 mb-1">You hit {step.earned} last time</Text>
+                  <Text className="text-sm font-semibold mb-2" style={{ color: '#22d3ee' }}>
+                    Ready for the next progression
+                  </Text>
+                  <PressableScale
+                    hapticStyle="success"
+                    accessibilityRole="button"
+                    onPress={() => applySwap(stepTo, true)}
+                    className="px-4 py-2 rounded-full"
+                    style={{ backgroundColor: 'rgba(34,211,238,0.18)', borderWidth: 1, borderColor: 'rgba(34,211,238,0.5)' }}
+                  >
+                    <Text className="text-sm font-semibold" style={{ color: '#22d3ee' }}>
+                      Move up to {stepTo.name}
+                    </Text>
+                  </PressableScale>
+                  <Text className="text-[11px] text-white/40 mt-1.5 text-center">Swaps it in your plan too. Not today? Just log as usual.</Text>
+                </View>
+              )}
+              {timed && !stepTo && previousSets.length > 0 && setsForExercise.length === 0 && (
+                <View className="items-center mb-5 px-4">
+                  <Text className="text-xs text-white/50">Last time: {previousSets.map((x) => `${x.reps} s`).join(', ')}</Text>
+                </View>
+              )}
+
+              {suggestion && !stepTo && setsForExercise.length === 0 && (
                 <View className="items-center mb-5 px-4">
                   <Text className="text-xs text-white/50 mb-1">
-                    Last time: {fmt(suggestion.previous.weightKg)} {weightUnitLabel(unit)} ×{' '}
-                    {suggestion.previous.reps.join(', ')}
+                    Last time:{' '}
+                    {suggestion.previous.weightKg > 0
+                      ? `${fmt(suggestion.previous.weightKg)} ${weightUnitLabel(unit)} × ${suggestion.previous.reps.join(', ')}`
+                      : `${suggestion.previous.reps.join(', ')} reps`}
                   </Text>
                   <Text className="text-sm font-semibold" style={{ color: '#22d3ee' }}>
                     {suggestion.action === 'increase_weight'
@@ -431,7 +475,9 @@ export default function GuidedWorkoutPlayer({
                       : suggestion.action === 'deload'
                         ? `Deload: ${fmt(suggestion.weightKg)} ${weightUnitLabel(unit)} × ${suggestion.targetReps}`
                         : suggestion.action === 'add_reps'
-                          ? `Aim for ${suggestion.targetReps} reps at ${fmt(suggestion.weightKg)} ${weightUnitLabel(unit)}`
+                          ? suggestion.weightKg > 0
+                            ? `Aim for ${suggestion.targetReps} reps at ${fmt(suggestion.weightKg)} ${weightUnitLabel(unit)}`
+                            : `Aim for ${suggestion.targetReps} reps`
                           : `Hold ${suggestion.targetReps} reps — add load when you can`}
                   </Text>
                   {suggestion.action === 'deload' && (
@@ -489,7 +535,9 @@ export default function GuidedWorkoutPlayer({
                   className="w-24 text-center"
                   maxFontSizeMultiplier={1.3}
                   keyboardType="numeric"
-                  placeholder={weightUnitLabel(unit)}
+                  // Bodyweight work: the box is for added weight (a vest, a belt), so it reads "+kg".
+                  placeholder={bodyweight ? `+${weightUnitLabel(unit)}` : weightUnitLabel(unit)}
+                  accessibilityLabel={bodyweight ? 'Added weight' : undefined}
                   value={draftWeight}
                   onChangeText={setDraftWeight}
                   style={{ backgroundColor: 'rgba(255,255,255,0.1)', borderColor: 'rgba(255,255,255,0.2)', color: 'white' }}
@@ -499,7 +547,8 @@ export default function GuidedWorkoutPlayer({
                   className="w-24 text-center"
                   maxFontSizeMultiplier={1.3}
                   keyboardType="numeric"
-                  placeholder="reps"
+                  placeholder={timed ? 'sec' : 'reps'}
+                  accessibilityLabel={timed ? 'Seconds held' : undefined}
                   value={draftReps}
                   onChangeText={setDraftReps}
                   style={{ backgroundColor: 'rgba(255,255,255,0.1)', borderColor: 'rgba(255,255,255,0.2)', color: 'white' }}

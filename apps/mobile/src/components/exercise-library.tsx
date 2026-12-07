@@ -2,8 +2,21 @@ import { useMemo, useState } from 'react';
 import { randomUUID } from 'expo-crypto';
 import { Check, ChevronRight, PlayCircle, Search, X } from 'lucide-react-native';
 import { Modal, ScrollView, Text, View } from 'react-native';
-import type { EquipmentKind, Exercise, Muscle, MuscleGroup, Weekday } from '@fittrack/shared';
-import { EQUIPMENT_KINDS, EXERCISE_LIBRARY, MUSCLE_GROUPS, MUSCLE_LABELS, browseExercises, colors, musclesFor } from '@fittrack/shared';
+import type { CalisthenicsArea, EquipmentKind, Exercise, Muscle, MuscleGroup, Weekday } from '@fittrack/shared';
+import {
+  CALISTHENICS_AREAS,
+  CALISTHENICS_EXTRAS,
+  EQUIPMENT_KINDS,
+  EXERCISE_LIBRARY,
+  MUSCLE_GROUPS,
+  MUSCLE_LABELS,
+  PROGRESSIONS,
+  browseExercises,
+  colors,
+  findExercise,
+  musclesFor,
+  progressionOf,
+} from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
 import ExerciseVideoModal from './exercise-video-modal';
 import MuscleMap from './muscle-map';
@@ -47,6 +60,9 @@ function ChipRow({ label, children }: { label: string; children: React.ReactNode
  */
 export default function ExerciseLibrary({ onClose }: { onClose: () => void }) {
   const [group, setGroup] = useState<MuscleGroup | null>(null);
+  // Calisthenics is a way of training, not a body part: its own view, by progression.
+  const [cali, setCali] = useState(false);
+  const [area, setArea] = useState<CalisthenicsArea | null>(null);
   const [muscle, setMuscle] = useState<Muscle | null>(null);
   const [kit, setKit] = useState<EquipmentKind | null>(null);
   const [query, setQuery] = useState('');
@@ -57,10 +73,29 @@ export default function ExerciseLibrary({ onClose }: { onClose: () => void }) {
   const result = useMemo(() => browseExercises(EXERCISE_LIBRARY, { group, muscle, equipment: kit, query }), [group, muscle, kit, query]);
   const target = muscle ? MUSCLE_LABELS[muscle].toLowerCase() : groupDef ? groupDef.label.toLowerCase() : null;
 
-  const sections = [
-    { heading: target && group !== 'cardio' ? `Works your ${target} most` : `${result.main.length} exercises`, items: result.main },
-    { heading: target ? `Also works your ${target}` : '', items: result.also },
-  ].filter((s) => s.items.length > 0);
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = (e: Exercise) => words.every((w) => `${e.name} ${e.equipment}`.toLowerCase().includes(w));
+  const sections: { heading: string; note?: string; items: Exercise[]; levels?: boolean }[] = cali
+    ? [
+        ...PROGRESSIONS.filter((p) => !area || p.area === area).map((p) => ({
+          heading: `${p.name} progression`,
+          note: p.prerequisite ? `Start once you have ${p.prerequisite}.` : 'Easiest first. Move up once you hit the top of the range on every set.',
+          items: p.steps.map((id) => findExercise(id)!).filter(matches),
+          levels: true,
+        })),
+        {
+          heading: 'More bodyweight work',
+          items: Object.entries(CALISTHENICS_EXTRAS)
+            .filter(([, a]) => !area || a === area)
+            .map(([id]) => findExercise(id)!)
+            .filter(matches)
+            .sort((a, b) => a.name.localeCompare(b.name)),
+        },
+      ].filter((s) => s.items.length > 0)
+    : [
+        { heading: target && group !== 'cardio' ? `Works your ${target} most` : `${result.main.length} exercises`, items: result.main },
+        { heading: target ? `Also works your ${target}` : '', items: result.also },
+      ].filter((s) => s.items.length > 0);
 
   return (
     <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -91,12 +126,21 @@ export default function ExerciseLibrary({ onClose }: { onClose: () => void }) {
 
         <View className="gap-2 pb-3">
           <ChipRow label="Body part">
-            <Chip label="All" selected={group === null} onPress={() => { setGroup(null); setMuscle(null); }} a11y="All body parts" />
+            <Chip label="All" selected={group === null && !cali} onPress={() => { setGroup(null); setMuscle(null); setCali(false); }} a11y="All body parts" />
+            <Chip label="Calisthenics" selected={cali} onPress={() => { setCali(true); setGroup(null); setMuscle(null); setArea(null); }} />
             {MUSCLE_GROUPS.map((g) => (
-              <Chip key={g.id} label={g.label} selected={group === g.id} onPress={() => { setGroup(g.id); setMuscle(null); }} />
+              <Chip key={g.id} label={g.label} selected={group === g.id && !cali} onPress={() => { setGroup(g.id); setMuscle(null); setCali(false); }} />
             ))}
           </ChipRow>
-          {groupDef && groupDef.muscles.length > 1 && (
+          {cali && (
+            <ChipRow label="Calisthenics area">
+              <Chip label="Everything" selected={area === null} onPress={() => setArea(null)} />
+              {CALISTHENICS_AREAS.map((a) => (
+                <Chip key={a.id} label={a.label} selected={area === a.id} onPress={() => setArea(a.id)} />
+              ))}
+            </ChipRow>
+          )}
+          {!cali && groupDef && groupDef.muscles.length > 1 && (
             <ChipRow label="Muscle">
               <Chip label={`All ${groupDef.label.toLowerCase()}`} selected={muscle === null} onPress={() => setMuscle(null)} />
               {groupDef.muscles.map((m) => (
@@ -104,7 +148,7 @@ export default function ExerciseLibrary({ onClose }: { onClose: () => void }) {
               ))}
             </ChipRow>
           )}
-          {group !== 'cardio' && (
+          {group !== 'cardio' && !cali && (
             <ChipRow label="Equipment">
               <Chip label="Any kit" selected={kit === null} onPress={() => setKit(null)} />
               {EQUIPMENT_KINDS.map((k) => (
@@ -125,8 +169,14 @@ export default function ExerciseLibrary({ onClose }: { onClose: () => void }) {
               <Text className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: colors.textMuted }}>
                 {s.heading}
               </Text>
+              {s.note && (
+                <Text className="text-xs -mt-1" style={{ color: colors.textMuted }}>
+                  {s.note}
+                </Text>
+              )}
               {s.items.map((e) => {
                 const m = musclesFor(e);
+                const level = s.levels ? progressionOf(e.id)?.level : undefined;
                 return (
                   <PressableScale
                     key={e.id}
@@ -137,12 +187,20 @@ export default function ExerciseLibrary({ onClose }: { onClose: () => void }) {
                     className="flex-row items-center gap-3 p-3 rounded-2xl"
                     style={{ backgroundColor: colors.chartSurface }}
                   >
+                    {level !== undefined && (
+                      <View className="w-7 h-7 rounded-full items-center justify-center" style={{ backgroundColor: 'rgba(34,211,238,0.14)' }}>
+                        <Text className="text-xs font-bold" style={{ color: colors.brandPrimary }}>
+                          {level}
+                        </Text>
+                      </View>
+                    )}
                     <View className="flex-1 min-w-0">
                       <Text className="text-sm font-medium" style={{ color: colors.textPrimary }}>
                         {e.name}
                       </Text>
                       <Text className="text-xs" style={{ color: colors.textMuted }} numberOfLines={1}>
                         {e.equipment}
+                        {cali && e.reps ? ` · ${e.reps}` : ''}
                         {m ? ` · ${m.primary.map((x) => MUSCLE_LABELS[x]).join(', ')}` : ''}
                       </Text>
                     </View>
@@ -157,7 +215,7 @@ export default function ExerciseLibrary({ onClose }: { onClose: () => void }) {
           ))}
         </ScrollView>
 
-        {open && <ExerciseDetail exercise={open} onClose={() => setOpen(null)} onDemo={() => setDemo(open)} />}
+        {open && <ExerciseDetail key={open.id} exercise={open} onClose={() => setOpen(null)} onDemo={() => setDemo(open)} onOpen={setOpen} />}
         {demo && <ExerciseVideoModal exercise={demo} onClose={() => setDemo(null)} />}
       </View>
     </Modal>
@@ -165,7 +223,8 @@ export default function ExerciseLibrary({ onClose }: { onClose: () => void }) {
 }
 
 /** One exercise: what it works, its demo, and which day to put it on. */
-function ExerciseDetail({ exercise, onClose, onDemo }: { exercise: Exercise; onClose: () => void; onDemo: () => void }) {
+function ExerciseDetail({ exercise, onClose, onDemo, onOpen }: { exercise: Exercise; onClose: () => void; onDemo: () => void; onOpen: (e: Exercise) => void }) {
+  const place = progressionOf(exercise.id);
   const schedule = useAppStore((s) => s.scheduledWorkouts);
   const setScheduledWorkouts = useAppStore((s) => s.setScheduledWorkouts);
   const [added, setAdded] = useState<string | null>(null);
@@ -210,6 +269,35 @@ function ExerciseDetail({ exercise, onClose, onDemo }: { exercise: Exercise; onC
               Watch how it's done
             </Text>
           </PressableScale>
+
+          {place && (
+            <View className="p-4 rounded-2xl gap-2" style={{ backgroundColor: colors.chartSurface }} accessibilityLabel={`${place.progression.name} progression, level ${place.level} of ${place.of}`}>
+              <Text className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.textMuted }}>
+                {place.progression.name} progression · level {place.level} of {place.of}
+              </Text>
+              <View className="flex-row gap-1">
+                {place.progression.steps.map((id, i) => (
+                  <View key={id} className="flex-1 h-1.5 rounded-full" style={{ backgroundColor: i < place.level ? colors.brandPrimary : colors.gridline }} />
+                ))}
+              </View>
+              <View className="flex-row gap-2 mt-1">
+                {place.previous && (
+                  <PressableScale hapticStyle="selection" accessibilityRole="button" accessibilityLabel={`Easier: ${findExercise(place.previous)!.name}`}
+                    onPress={() => onOpen(findExercise(place.previous!)!)} className="flex-1 p-2.5 rounded-xl border" style={{ borderColor: colors.gridline }}>
+                    <Text className="text-[11px]" style={{ color: colors.textMuted }}>Easier</Text>
+                    <Text className="text-sm" style={{ color: colors.textPrimary }} numberOfLines={1}>{findExercise(place.previous)!.name}</Text>
+                  </PressableScale>
+                )}
+                {place.next && (
+                  <PressableScale hapticStyle="selection" accessibilityRole="button" accessibilityLabel={`Harder: ${findExercise(place.next)!.name}`}
+                    onPress={() => onOpen(findExercise(place.next!)!)} className="flex-1 p-2.5 rounded-xl border" style={{ borderColor: colors.gridline }}>
+                    <Text className="text-[11px]" style={{ color: colors.textMuted }}>Next step</Text>
+                    <Text className="text-sm" style={{ color: colors.textPrimary }} numberOfLines={1}>{findExercise(place.next)!.name}</Text>
+                  </PressableScale>
+                )}
+              </View>
+            </View>
+          )}
 
           {exercise.category !== 'cardio' && (
             <View className="p-4 rounded-2xl" style={{ backgroundColor: colors.chartSurface }}>

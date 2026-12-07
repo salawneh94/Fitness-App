@@ -183,6 +183,56 @@ export const EXERCISE_LIBRARY: Exercise[] = [
   { id: 'incline-walk', name: 'Incline Treadmill Walk', category: 'cardio', equipment: 'Treadmill', videoUrl: demoSearchUrl('incline treadmill walk'), notes: '20-30 min brisk walk, incline 8-12%' },
   { id: 'stair-climber', name: 'Stair Climber', category: 'cardio', equipment: 'Stair Climber', videoUrl: demoSearchUrl('stair climber machine'), notes: '15-20 min steady pace' },
   { id: 'elliptical', name: 'Elliptical', category: 'cardio', equipment: 'Elliptical', videoUrl: demoSearchUrl('elliptical machine'), notes: '20-30 min moderate pace' },
+
+  // Calisthenics: push
+  { id: 'wall-push-up', name: 'Wall Push-Up', category: 'chest', equipment: 'Bodyweight', videoUrl: demoSearchUrl('wall push up'), sets: 3, reps: '12-20' },
+  { id: 'knee-push-up', name: 'Knee Push-Up', category: 'chest', equipment: 'Bodyweight', videoUrl: demoSearchUrl('knee push up'), sets: 3, reps: '10-20' },
+  { id: 'diamond-push-up', name: 'Diamond Push-Up', category: 'chest', equipment: 'Bodyweight', videoUrl: demoSearchUrl('diamond push up'), sets: 3, reps: '8-15' },
+  { id: 'archer-push-up', name: 'Archer Push-Up', category: 'chest', equipment: 'Bodyweight', videoUrl: demoSearchUrl('archer push up'), sets: 3, reps: '6-12' },
+  { id: 'pseudo-planche-push-up', name: 'Pseudo Planche Push-Up', category: 'chest', equipment: 'Bodyweight', videoUrl: demoSearchUrl('pseudo planche push up'), sets: 3, reps: '6-10' },
+  { id: 'one-arm-push-up', name: 'One-Arm Push-Up', category: 'chest', equipment: 'Bodyweight', videoUrl: demoSearchUrl('one arm push up progression'), sets: 3, reps: '3-8' },
+
+  // Calisthenics: dips
+  { id: 'negative-dip', name: 'Negative Dip', category: 'chest', equipment: 'Parallel Bars', videoUrl: demoSearchUrl('negative dips'), sets: 3, reps: '4-8' },
+  { id: 'straight-bar-dip', name: 'Straight Bar Dip', category: 'chest', equipment: 'Pull-Up Bar', videoUrl: demoSearchUrl('straight bar dip'), sets: 3, reps: '5-10' },
+  { id: 'ring-dip', name: 'Ring Dip', category: 'chest', equipment: 'Rings', videoUrl: demoSearchUrl('ring dip'), sets: 3, reps: '4-10' },
+
+  // Calisthenics: pull
+  { id: 'scapular-pull-up', name: 'Scapular Pull-Up', category: 'back', equipment: 'Pull-Up Bar', videoUrl: demoSearchUrl('scapular pull up'), sets: 3, reps: '8-12' },
+  { id: 'australian-row', name: 'Australian Row (Inverted Row)', category: 'back', equipment: 'Low Bar', videoUrl: demoSearchUrl('australian inverted row'), sets: 3, reps: '8-15' },
+  { id: 'negative-pull-up', name: 'Negative Pull-Up', category: 'back', equipment: 'Pull-Up Bar', videoUrl: demoSearchUrl('negative pull up'), sets: 3, reps: '4-8' },
+  { id: 'chest-to-bar-pull-up', name: 'Chest-to-Bar Pull-Up', category: 'back', equipment: 'Pull-Up Bar', videoUrl: demoSearchUrl('chest to bar pull up'), sets: 3, reps: '4-10' },
+  { id: 'archer-pull-up', name: 'Archer Pull-Up', category: 'back', equipment: 'Pull-Up Bar', videoUrl: demoSearchUrl('archer pull up'), sets: 3, reps: '3-8' },
+  { id: 'negative-muscle-up', name: 'Negative Muscle-Up', category: 'back', equipment: 'Pull-Up Bar', videoUrl: demoSearchUrl('negative muscle up'), sets: 3, reps: '3-5' },
+  { id: 'muscle-up', name: 'Muscle-Up', category: 'back', equipment: 'Pull-Up Bar', videoUrl: demoSearchUrl('bar muscle up tutorial'), sets: 3, reps: '1-5' },
+  { id: 'tuck-front-lever', name: 'Tuck Front Lever', category: 'back', equipment: 'Pull-Up Bar', videoUrl: demoSearchUrl('tuck front lever'), sets: 4, reps: '8-15s' },
+  { id: 'adv-tuck-front-lever', name: 'Advanced Tuck Front Lever', category: 'back', equipment: 'Pull-Up Bar', videoUrl: demoSearchUrl('advanced tuck front lever'), sets: 4, reps: '8-15s' },
+  { id: 'front-lever', name: 'Front Lever', category: 'back', equipment: 'Pull-Up Bar', videoUrl: demoSearchUrl('full front lever'), sets: 4, reps: '5-10s' },
+
+  // Calisthenics: handstand and planche
+  { id: 'pike-push-up', name: 'Pike Push-Up', category: 'shoulders', equipment: 'Bodyweight', videoUrl: demoSearchUrl('pike push up'), sets: 3, reps: '6-12' },
+  { id: 'elevated-pike-push-up', name: 'Elevated Pike Push-Up', category: 'shoulders', equipment: 'Box', videoUrl: demoSearchUrl('elevated pike push up'), sets: 3, reps: '5-10' },
+  { id: 'wall-handstand-hold', name: 'Wall Handstand Hold', category: 'shoulders', equipment: 'Wall', videoUrl: demoSearchUrl('wall handstand hold'), sets: 3, reps: '20-45s' },
+  { id: 'wall-handstand-push-up', name: 'Wall Handstand Push-Up', category: 'shoulders', equipment: 'Wall', videoUrl: demoSearchUrl('wall handstand push up'), sets: 3, reps: '3-8' },
+  { id: 'freestanding-handstand', name: 'Freestanding Handstand', category: 'shoulders', equipment: 'Bodyweight', videoUrl: demoSearchUrl('freestanding handstand'), sets: 5, reps: '10-30s' },
+  { id: 'planche-lean', name: 'Planche Lean', category: 'shoulders', equipment: 'Bodyweight', videoUrl: demoSearchUrl('planche lean'), sets: 4, reps: '15-30s' },
+  { id: 'tuck-planche', name: 'Tuck Planche', category: 'shoulders', equipment: 'Parallel Bars', videoUrl: demoSearchUrl('tuck planche'), sets: 4, reps: '8-15s' },
+
+  // Calisthenics: legs
+  { id: 'air-squat', name: 'Bodyweight Squat', category: 'legs', equipment: 'Bodyweight', videoUrl: demoSearchUrl('bodyweight squat'), sets: 3, reps: '15-25' },
+  { id: 'split-squat', name: 'Bodyweight Split Squat', category: 'legs', equipment: 'Bodyweight', videoUrl: demoSearchUrl('bodyweight split squat'), sets: 3, reps: '10-15/leg' },
+  { id: 'assisted-pistol-squat', name: 'Assisted Pistol Squat', category: 'legs', equipment: 'Bodyweight', videoUrl: demoSearchUrl('assisted pistol squat'), sets: 3, reps: '5-10/leg' },
+  { id: 'pistol-squat', name: 'Pistol Squat', category: 'legs', equipment: 'Bodyweight', videoUrl: demoSearchUrl('pistol squat'), sets: 3, reps: '3-8/leg' },
+  { id: 'shrimp-squat', name: 'Shrimp Squat', category: 'legs', equipment: 'Bodyweight', videoUrl: demoSearchUrl('shrimp squat'), sets: 3, reps: '3-8/leg' },
+  { id: 'jump-squat', name: 'Jump Squat', category: 'legs', equipment: 'Bodyweight', videoUrl: demoSearchUrl('jump squat'), sets: 3, reps: '10-15' },
+  { id: 'single-leg-glute-bridge', name: 'Single-Leg Glute Bridge', category: 'glutes', equipment: 'Bodyweight', videoUrl: demoSearchUrl('single leg glute bridge'), sets: 3, reps: '10-15/leg' },
+
+  // Calisthenics: core
+  { id: 'hollow-body-hold', name: 'Hollow Body Hold', category: 'core', equipment: 'Bodyweight', videoUrl: demoSearchUrl('hollow body hold'), sets: 3, reps: '20-40s' },
+  { id: 'tuck-l-sit', name: 'Tuck L-Sit', category: 'core', equipment: 'Parallel Bars', videoUrl: demoSearchUrl('tuck l sit'), sets: 3, reps: '10-20s' },
+  { id: 'l-sit', name: 'L-Sit', category: 'core', equipment: 'Parallel Bars', videoUrl: demoSearchUrl('l sit tutorial'), sets: 3, reps: '10-20s' },
+  { id: 'toes-to-bar', name: 'Toes-to-Bar', category: 'core', equipment: 'Pull-Up Bar', videoUrl: demoSearchUrl('toes to bar'), sets: 3, reps: '6-12' },
+  { id: 'dragon-flag', name: 'Dragon Flag', category: 'core', equipment: 'Bench', videoUrl: demoSearchUrl('dragon flag'), sets: 3, reps: '3-8' },
 ];
 
 export function findExercise(id: string): Exercise | undefined {
