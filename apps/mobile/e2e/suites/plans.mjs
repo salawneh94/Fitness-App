@@ -75,7 +75,7 @@ export default async function ({ check, errors, shot }) {
 
     await page.getByLabel('Make up Full Body B today').click();
     await app.settle();
-    check('making it up opens that session’s workout', (await page.getByText('Conventional Deadlift').count()) === 1);
+    check('making it up opens that session’s workout', (await page.getByText('Conventional Deadlift', { exact: true }).count()) === 1);
     await playWorkout(app, [[[100, 5]], []]);
     check('finishing shows the summary', (await page.getByText('Workout complete', { exact: true }).count()) === 1);
     await page.getByText('Save', { exact: true }).last().click();
@@ -125,7 +125,7 @@ export default async function ({ check, errors, shot }) {
       today.slice(today.indexOf('TODAY\n'), today.indexOf('TODAY\n') + 160));
     await page.getByText('Start workout', { exact: true }).first().click();
     await app.settle();
-    check('the session runs today’s lift, then Monday’s', (await page.getByText('Exercise 1 / 3').count()) === 1 && (await page.getByText('Barbell Row').count()) === 1);
+    check('the session runs today’s lift, then Monday’s', (await page.getByText('Exercise 1 / 3').count()) === 1 && (await page.getByText('Barbell Row', { exact: true }).count()) === 1);
     await playWorkout(app, [[[60, 8]], [[80, 5]], []]);
     await page.getByText('Save', { exact: true }).last().click();
     await app.settle();

@@ -33,3 +33,4 @@ export * from './exerciseBrowse';
 export * from './calisthenics';
 export * from './planBuilder';
 export * from './sessionRecap';
+export * from './warmupRoutine';

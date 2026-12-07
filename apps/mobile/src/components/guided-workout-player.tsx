@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Pause, Play, PlayCircle, Plus, Repeat, SkipForward, X } from 'lucide-react-native';
+import { Check, ChevronLeft, ChevronRight, Flame, Pause, Play, PlayCircle, Plus, Repeat, SkipForward, X } from 'lucide-react-native';
 import { Modal, ScrollView, Text, View } from 'react-native';
 import type { CardioEntry, Exercise, ExerciseLogEntry, Feel, PersonalRecord, ScheduledWorkout, UnitSystem } from '@fittrack/shared';
 import { colors, displayWeight, toKgFromDisplay, weightUnitLabel, tint } from '@fittrack/shared';
@@ -19,6 +19,7 @@ import {
   suggestNextLoad,
   swapCandidates,
   warmupSets,
+  warmupRoutine,
   findExercise,
   isTimedHold,
   moveUp,
@@ -28,6 +29,7 @@ import { useAppStore } from '@/store/useAppStore';
 import ExerciseVideoModal from './exercise-video-modal';
 import ExercisePicker from './exercise-picker';
 import WorkoutRecap from './workout-recap';
+import WarmupPlayer from './warmup-player';
 import TextField from './ui/text-field';
 import PressableScale from '@/components/ui/pressable-scale';
 
@@ -80,6 +82,10 @@ export default function GuidedWorkoutPlayer({
   // The session's own copy, so an exercise can be swapped for today without touching the plan.
   const [exercises, setExercises] = useState<Exercise[]>(workout.exercises);
   const [swapping, setSwapping] = useState(false);
+  // The warm-up is offered until the first set is logged, and gone once done.
+  const routine = useMemo(() => warmupRoutine(exercises), [exercises]);
+  const [warmingUp, setWarmingUp] = useState(false);
+  const [warmedUp, setWarmedUp] = useState(false);
   const exercise = exercises[exerciseIndex];
   const isLast = exerciseIndex === exercises.length - 1;
 
@@ -244,6 +250,16 @@ export default function GuidedWorkoutPlayer({
     setRestDuration((d) => Math.max(REST_STEP, d + delta));
   }
 
+  /** Warm-up done: the workout's clock starts now, not when the warm-up did. */
+  function finishWarmup() {
+    setWarmingUp(false);
+    setWarmedUp(true);
+    startedAtRef.current = Date.now();
+    setElapsedSec(0);
+  }
+  const nothingLogged = Object.keys(setsByExercise).length === 0 && Object.keys(cardioByExercise).length === 0;
+  const offerWarmup = routine !== null && !warmedUp && exerciseIndex === 0 && nothingLogged;
+
   function goNext() {
     setResting(false);
     setRestSeconds(null);
@@ -342,6 +358,20 @@ export default function GuidedWorkoutPlayer({
             </>
           ) : (
             <View className="items-center w-full">
+              {offerWarmup && (
+                <PressableScale accessibilityRole="button" accessibilityLabel={`Warm up first, about ${routine.minutes} min`} onPress={() => setWarmingUp(true)}
+                  className="w-full flex-row items-center gap-3 p-3 rounded-2xl mb-8" style={{ backgroundColor: tint(0.12), maxWidth: 420 }}>
+                  <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: tint(0.2) }}>
+                    <Flame size={18} color={colors.brandPrimary} />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-sm font-semibold text-white">Warm up first · ~{routine.minutes} min</Text>
+                    <Text className="text-xs text-white/60">{routine.reason}</Text>
+                  </View>
+                  <ChevronRight size={16} color="rgba(255,255,255,0.5)" />
+                </PressableScale>
+              )}
+              {warmingUp && routine && <WarmupPlayer routine={routine} onDone={finishWarmup} onClose={() => setWarmingUp(false)} />}
               {exercise.equipment !== 'None' && (
                 <Text className="text-xs uppercase tracking-wide text-white/50 mb-2">{exercise.equipment}</Text>
               )}
