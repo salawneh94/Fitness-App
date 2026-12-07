@@ -3,22 +3,7 @@ import { ArrowDown, ArrowUp, Check, Pencil, PlayCircle, Plus, Repeat, Trash2, X,
 import { Modal, ScrollView, Text, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import type { Exercise, ScheduledWorkout, UnitSystem, Weekday } from '@fittrack/shared';
-import {
-  MUSCLE_LABELS,
-  REST_OPTIONS,
-  colors,
-  defaultRestSec,
-  displayWeight,
-  formatRest,
-  lastPerformance,
-  musclesFor,
-  parseRepRange,
-  suggestNextLoad,
-  findExercise,
-  moveUp,
-  progressionOf,
-  weightUnitLabel,
-} from '@fittrack/shared';
+import { MUSCLE_LABELS, REST_OPTIONS, colors, defaultRestSec, displayWeight, formatRest, lastPerformance, musclesFor, parseRepRange, suggestNextLoad, findExercise, moveUp, progressionOf, weightUnitLabel, tint } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
 import ExercisePicker from './exercise-picker';
 import ExerciseVideoModal from './exercise-video-modal';
@@ -341,7 +326,7 @@ function ExerciseCard({
                     aria-checked={selected}
                     onPress={() => onPatch({ restSec: s })}
                     className="px-3 py-1.5 rounded-full border"
-                    style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? 'rgba(34,211,238,0.12)' : 'transparent' }}
+                    style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? tint(0.12) : 'transparent' }}
                   >
                     <Text className="text-xs font-medium" style={{ color: selected ? colors.brandPrimary : colors.textSecondary }}>
                       {formatRest(s)}
@@ -362,7 +347,7 @@ function ExerciseCard({
       )}
 
       {stepTo?.exercise && (
-        <View className="mt-3 px-3 py-2.5 rounded-xl gap-1.5" style={{ backgroundColor: 'rgba(34,211,238,0.08)' }} accessibilityLabel={`Ready to move up to ${stepTo.exercise.name}`}>
+        <View className="mt-3 px-3 py-2.5 rounded-xl gap-1.5" style={{ backgroundColor: tint(0.08) }} accessibilityLabel={`Ready to move up to ${stepTo.exercise.name}`}>
           <Text className="text-xs" style={{ color: colors.textMuted }}>
             You hit {stepTo.earned} last time.
           </Text>
@@ -374,7 +359,7 @@ function ExerciseCard({
       )}
 
       {suggestion && !stepTo && (
-        <View className="mt-3 px-3 py-2.5 rounded-xl" style={{ backgroundColor: 'rgba(34,211,238,0.08)' }}>
+        <View className="mt-3 px-3 py-2.5 rounded-xl" style={{ backgroundColor: tint(0.08) }}>
           <Text className="text-xs" style={{ color: colors.textMuted }}>
             Last time: {suggestion.previous.weightKg > 0 ? `${fmt(suggestion.previous.weightKg)} × ` : ''}
             {suggestion.previous.reps.join(', ')}

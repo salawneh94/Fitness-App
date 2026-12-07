@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Download, LogOut, Trash2 } from 'lucide-react-native';
 import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Ambient from '@/components/ui/ambient';
 import { useAppStore } from '@/store/useAppStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useSyncQueue } from '@/lib/sync-queue';
@@ -20,6 +21,7 @@ import PressableScale from '@/components/ui/pressable-scale';
 import { SyncStatusLine } from '@/components/sync-status';
 import ReminderCard from './reminder-card';
 import DietPicker from './diet-picker';
+import AppearancePicker from './appearance-picker';
 import TrainingStylePicker from './training-style-picker';
 
 const GOALS: Goal[] = ['lose_fat', 'build_muscle', 'maintain', 'improve_endurance', 'general_health'];
@@ -147,6 +149,7 @@ export default function EditProfileForm() {
 
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
+      <Ambient />
       <ScrollView className="flex-1 px-5 py-4" contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
         <Text className="text-2xl font-bold mb-1" style={{ color: colors.textPrimary }}>
           Edit Profile
@@ -156,6 +159,10 @@ export default function EditProfileForm() {
         </Text>
 
         <View className="gap-6">
+          <Card title="Appearance">
+            <AppearancePicker />
+          </Card>
+
           <Card title="About you">
             <View className="flex-row justify-end mb-4">
               <UnitToggle value={form.unitSystem} onChange={(unitSystem) => setForm((f) => ({ ...f, unitSystem }))} />

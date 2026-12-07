@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Repeat } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import type { FoodEntry, MealType } from '@fittrack/shared';
-import { colors, usualMeal } from '@fittrack/shared';
+import { colors, usualMeal, tint } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
 import PressableScale from './ui/pressable-scale';
 
@@ -44,7 +44,7 @@ export default function UsualMealRow({
   return (
     <View
       className="flex-row items-center gap-3 p-3 rounded-2xl"
-      style={{ backgroundColor: 'rgba(34,211,238,0.08)', marginBottom: compact ? 0 : 12 }}
+      style={{ backgroundColor: tint(0.08), marginBottom: compact ? 0 : 12 }}
       accessibilityLabel={`${label}: ${names}, ${usual.calories} kcal. Eaten on ${usual.days} of your last ${usual.ofDays} ${MEAL_NAMES[meal]}s.`}
     >
       <Repeat size={18} color={colors.brandPrimary} />

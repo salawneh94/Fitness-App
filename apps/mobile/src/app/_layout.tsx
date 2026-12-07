@@ -4,7 +4,8 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, AppState, Text, View } from 'react-native';
-import { colors } from '@fittrack/shared';
+import { applyTheme, colors } from '@fittrack/shared';
+import { useAppearance } from '@/lib/appearance';
 import { useAppStore } from '@/store/useAppStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useEntitlementStore } from '@/store/useEntitlementStore';
@@ -38,6 +39,10 @@ export default function RootLayout() {
   const entitlementActive = useEntitlementStore((s) => s.active);
   const session = useAuthStore((s) => s.session);
   const profile = useAppStore((s) => s.profile);
+  // The look from Profile → Appearance, swapped in before anything below reads a colour; the
+  // navigator is keyed on it so every screen redraws in the new palette.
+  const theme = useAppearance((s) => s.theme);
+  applyTheme(theme);
 
   useEffect(() => {
     useAuthStore.getState().init();
@@ -202,7 +207,7 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+      <Stack key={theme} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
     </>
   );
 }

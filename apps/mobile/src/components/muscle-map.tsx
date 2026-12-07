@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Text, View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 import type { Exercise, Muscle } from '@fittrack/shared';
-import { MUSCLE_LABELS, colors, muscleShare } from '@fittrack/shared';
+import { MUSCLE_LABELS, colors, muscleShare, tint } from '@fittrack/shared';
 import PressableScale from './ui/pressable-scale';
 
 type Side = 'front' | 'back';
@@ -54,9 +54,6 @@ const MUSCLE_PATHS: Record<Side, Partial<Record<Muscle, string>>> = {
 
 /** Arms are drawn apart from the torso; everything else is fused into one silhouette underneath. */
 const LIMBS = new Set<Muscle>(['biceps', 'triceps', 'forearms']);
-const BODY = '#1c2740';
-const IDLE = '#26344f';
-const LIT = colors.brandPrimary;
 
 function Half({ side, intensity, background, layer }: { side: Side; intensity: Partial<Record<Muscle, number>>; background: string; layer: 'base' | 'lit' }) {
   const muscles = Object.entries(MUSCLE_PATHS[side]) as [Muscle, string][];
@@ -64,7 +61,7 @@ function Half({ side, intensity, background, layer }: { side: Side; intensity: P
     return (
       <>
         {muscles.filter(([m]) => intensity[m]).map(([m, d]) => (
-          <Path key={m} d={d} fill={LIT} fillOpacity={intensity[m]} stroke={background} strokeWidth={1.6} strokeLinejoin="round" />
+          <Path key={m} d={d} fill={colors.brandPrimary} fillOpacity={intensity[m]} stroke={background} strokeWidth={1.6} strokeLinejoin="round" />
         ))}
       </>
     );
@@ -72,13 +69,13 @@ function Half({ side, intensity, background, layer }: { side: Side; intensity: P
   return (
     <>
       {NEUTRAL[side].map((d, i) => (
-        <Path key={`n${i}`} d={d} fill={BODY} stroke={BODY} strokeWidth={7} strokeLinejoin="round" />
+        <Path key={`n${i}`} d={d} fill={colors.bodyBase} stroke={colors.bodyBase} strokeWidth={7} strokeLinejoin="round" />
       ))}
       {muscles.map(([m, d]) => (
-        <Path key={`u${m}`} d={d} fill={BODY} stroke={BODY} strokeWidth={LIMBS.has(m) ? 0 : 7} strokeLinejoin="round" />
+        <Path key={`u${m}`} d={d} fill={colors.bodyBase} stroke={colors.bodyBase} strokeWidth={LIMBS.has(m) ? 0 : 7} strokeLinejoin="round" />
       ))}
       {muscles.map(([m, d]) => (
-        <Path key={m} d={d} fill={IDLE} stroke={background} strokeWidth={1.6} strokeLinejoin="round" />
+        <Path key={m} d={d} fill={colors.bodyIdle} stroke={background} strokeWidth={1.6} strokeLinejoin="round" />
       ))}
       {side === 'front' && <Path d="M102 142 L121 141 M102 162 L122 162" stroke={background} strokeWidth={1.6} />}
     </>
@@ -120,7 +117,7 @@ function Figure({ side, intensity, background, height, fade }: { side: Side; int
 export default function MuscleMap({
   items,
   label = 'Muscles worked',
-  background = colors.chartSurface,
+  background = colors.surfaceSolid,
   height = 220,
 }: {
   items: { exercise: Pick<Exercise, 'id' | 'category'>; sets: number }[];
@@ -177,11 +174,11 @@ export default function MuscleMap({
                 className="flex-row items-center gap-2 px-3 py-1.5 rounded-full border"
                 style={{
                   borderColor: selected ? colors.brandPrimary : colors.gridline,
-                  backgroundColor: selected ? 'rgba(34,211,238,0.14)' : 'transparent',
+                  backgroundColor: selected ? tint(0.14) : 'transparent',
                   opacity: dim ? 0.45 : 1,
                 }}
               >
-                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: LIT, opacity: 0.3 + 0.7 * (s.percent / top) }} />
+                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.brandPrimary, opacity: 0.3 + 0.7 * (s.percent / top) }} />
                 <Text className="text-sm" numberOfLines={1} style={{ color: colors.textSecondary }}>
                   {MUSCLE_LABELS[s.muscle]}
                 </Text>

@@ -3,20 +3,7 @@ import { randomUUID } from 'expo-crypto';
 import { Check, ChevronRight, PlayCircle, Search, X } from 'lucide-react-native';
 import { Modal, ScrollView, Text, View } from 'react-native';
 import type { CalisthenicsArea, EquipmentKind, Exercise, Muscle, MuscleGroup, Weekday } from '@fittrack/shared';
-import {
-  CALISTHENICS_AREAS,
-  CALISTHENICS_EXTRAS,
-  EQUIPMENT_KINDS,
-  EXERCISE_LIBRARY,
-  MUSCLE_GROUPS,
-  MUSCLE_LABELS,
-  PROGRESSIONS,
-  browseExercises,
-  colors,
-  findExercise,
-  musclesFor,
-  progressionOf,
-} from '@fittrack/shared';
+import { CALISTHENICS_AREAS, CALISTHENICS_EXTRAS, EQUIPMENT_KINDS, EXERCISE_LIBRARY, MUSCLE_GROUPS, MUSCLE_LABELS, PROGRESSIONS, browseExercises, colors, findExercise, musclesFor, progressionOf, tint } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
 import ExerciseVideoModal from './exercise-video-modal';
 import MuscleMap from './muscle-map';
@@ -35,7 +22,7 @@ function Chip({ label, selected, onPress, a11y }: { label: string; selected: boo
       accessibilityLabel={a11y ?? label}
       onPress={onPress}
       className="px-3.5 py-1.5 rounded-full border"
-      style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? 'rgba(34,211,238,0.12)' : 'transparent' }}
+      style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? tint(0.12) : 'transparent' }}
     >
       <Text className="text-xs font-medium" style={{ color: selected ? colors.brandPrimary : colors.textSecondary }}>
         {label}
@@ -188,7 +175,7 @@ export default function ExerciseLibrary({ onClose }: { onClose: () => void }) {
                     style={{ backgroundColor: colors.chartSurface }}
                   >
                     {level !== undefined && (
-                      <View className="w-7 h-7 rounded-full items-center justify-center" style={{ backgroundColor: 'rgba(34,211,238,0.14)' }}>
+                      <View className="w-7 h-7 rounded-full items-center justify-center" style={{ backgroundColor: tint(0.14) }}>
                         <Text className="text-xs font-bold" style={{ color: colors.brandPrimary }}>
                           {level}
                         </Text>
@@ -263,7 +250,7 @@ function ExerciseDetail({ exercise, onClose, onDemo, onOpen }: { exercise: Exerc
           </View>
 
           <PressableScale hapticStyle="selection" accessibilityRole="button" accessibilityLabel={`Watch ${exercise.name} demo`} onPress={onDemo}
-            className="flex-row items-center justify-center gap-2 py-3 rounded-2xl" style={{ backgroundColor: 'rgba(34,211,238,0.10)' }}>
+            className="flex-row items-center justify-center gap-2 py-3 rounded-2xl" style={{ backgroundColor: tint(0.10) }}>
             <PlayCircle size={18} color={colors.brandPrimary} />
             <Text className="text-sm font-semibold" style={{ color: colors.brandPrimary }}>
               Watch how it's done

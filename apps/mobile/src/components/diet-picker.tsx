@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import type { Allergen, Diet } from '@fittrack/shared';
-import { ALLERGENS, ALLERGEN_LABELS, DIETS, DIET_LABELS, DIET_NOTES, colors } from '@fittrack/shared';
+import { ALLERGENS, ALLERGEN_LABELS, DIETS, DIET_LABELS, DIET_NOTES, colors, tint } from '@fittrack/shared';
 import PressableScale from './ui/pressable-scale';
 
 /** How someone eats and what they can't: one choice of diet, any number of allergies. */
@@ -30,7 +30,7 @@ export default function DietPicker({
               accessibilityLabel={DIET_LABELS[d]}
               onPress={() => onDiet(d)}
               className="flex-row items-center justify-between px-4 py-3 rounded-2xl border-2"
-              style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? 'rgba(34,211,238,0.1)' : 'transparent' }}
+              style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? tint(0.1) : 'transparent' }}
             >
               <View className="flex-1">
                 <Text className="text-sm font-medium" style={{ color: colors.textPrimary }}>

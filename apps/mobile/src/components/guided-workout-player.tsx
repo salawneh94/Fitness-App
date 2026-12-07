@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, Pause, Play, PlayCircle, Plus, Repeat, SkipForward, Trophy, X } from 'lucide-react-native';
 import { Modal, ScrollView, Text, View } from 'react-native';
 import type { CardioEntry, Exercise, ExerciseLogEntry, PersonalRecord, ScheduledWorkout, UnitSystem } from '@fittrack/shared';
-import { colors, displayWeight, toKgFromDisplay, weightUnitLabel } from '@fittrack/shared';
+import { colors, displayWeight, toKgFromDisplay, weightUnitLabel, tint } from '@fittrack/shared';
 import {
   EXERCISE_LIBRARY,
   activityForExercise,
@@ -275,7 +275,7 @@ export default function GuidedWorkoutPlayer({
 
   return (
     <Modal visible animationType="slide" onRequestClose={onCancel}>
-      <View className="flex-1 bg-black">
+      <View className="flex-1" style={{ backgroundColor: colors.stage }}>
         <View className="flex-row items-center justify-between px-4 py-4">
           <PressableScale accessibilityLabel="Exit workout" accessibilityRole="button" onPress={onCancel} className="p-2 -ml-2">
             <X size={20} color="white" />
@@ -289,8 +289,8 @@ export default function GuidedWorkoutPlayer({
         <View className="px-4 mb-2">
           <View className="h-1 rounded-full overflow-hidden bg-white/10">
             <View
-              className="h-full bg-cyan-500"
-              style={{ width: `${((exerciseIndex + 1) / exercises.length) * 100}%` }}
+              className="h-full"
+              style={{ backgroundColor: colors.brandPrimary, width: `${((exerciseIndex + 1) / exercises.length) * 100}%` }}
             />
           </View>
         </View>
@@ -318,7 +318,7 @@ export default function GuidedWorkoutPlayer({
                 <PressableScale accessibilityLabel={running ? 'Pause timer' : 'Resume timer'} accessibilityRole="button" onPress={() => setRunning((r) => !r)} className="w-14 h-14 rounded-full bg-white/10 items-center justify-center">
                   {running ? <Pause size={22} color="white" /> : <Play size={22} color="white" />}
                 </PressableScale>
-                <PressableScale accessibilityLabel="Skip rest" accessibilityRole="button" onPress={() => setResting(false)} className="w-14 h-14 rounded-full bg-cyan-600 items-center justify-center">
+                <PressableScale accessibilityLabel="Skip rest" accessibilityRole="button" onPress={() => setResting(false)} className="w-14 h-14 rounded-full items-center justify-center" style={{ backgroundColor: colors.brandPrimaryDark }}>
                   <SkipForward size={22} color="white" />
                 </PressableScale>
               </View>
@@ -334,8 +334,8 @@ export default function GuidedWorkoutPlayer({
               </Text>
               <View className="flex-row items-center gap-5 mb-8">
                 <PressableScale onPress={() => setShowVideo(true)} className="flex-row items-center gap-1.5">
-                  <PlayCircle size={16} color={'#22d3ee'} />
-                  <Text className="text-sm" style={{ color: '#22d3ee' }}>
+                  <PlayCircle size={16} color={colors.brandPrimary} />
+                  <Text className="text-sm" style={{ color: colors.brandPrimary }}>
                     Watch demo
                   </Text>
                 </PressableScale>
@@ -371,7 +371,7 @@ export default function GuidedWorkoutPlayer({
               {isCardio ? (
                 cardioLogged ? (
                   <View className="flex-row items-center gap-1.5 bg-white/10 rounded-full px-4 py-2" accessibilityLabel="Cardio logged">
-                    <Check size={14} color="#22d3ee" />
+                    <Check size={14} color={colors.brandPrimary} />
                     <Text className="text-sm text-white">
                       {cardioLogged.durationMin} min
                       {cardioLogged.distanceKm ? ` · ${formatDistance(cardioLogged.distanceKm, unit)}` : ''}
@@ -408,7 +408,7 @@ export default function GuidedWorkoutPlayer({
                         onChangeText={setDraftDistance}
                         style={{ backgroundColor: 'rgba(255,255,255,0.1)', borderColor: 'rgba(255,255,255,0.2)', color: 'white' }}
                       />
-                      <PressableScale accessibilityLabel="Log cardio" accessibilityRole="button" hapticStyle="success" onPress={logCardio} className="w-11 h-11 rounded-full bg-cyan-600 items-center justify-center">
+                      <PressableScale accessibilityLabel="Log cardio" accessibilityRole="button" hapticStyle="success" onPress={logCardio} className="w-11 h-11 rounded-full items-center justify-center" style={{ backgroundColor: colors.brandPrimaryDark }}>
                         <Check size={20} color="white" />
                       </PressableScale>
                     </View>
@@ -420,7 +420,7 @@ export default function GuidedWorkoutPlayer({
                 <View className="flex-row flex-wrap justify-center gap-2 mb-6">
                   {setsForExercise.map((s, i) => (
                     <View key={i} className="flex-row items-center gap-1 bg-white/10 rounded-full px-3 py-1.5">
-                      <Check size={12} color="#22d3ee" />
+                      <Check size={12} color={colors.brandPrimary} />
                       <Text className="text-xs text-white">
                         {timed
                           ? `${s.reps} s`
@@ -438,7 +438,7 @@ export default function GuidedWorkoutPlayer({
               {stepTo && step && setsForExercise.length === 0 && (
                 <View className="items-center mb-5 px-4" accessibilityLabel={`Ready to move up to ${stepTo.name}`}>
                   <Text className="text-xs text-white/50 mb-1">You hit {step.earned} last time</Text>
-                  <Text className="text-sm font-semibold mb-2" style={{ color: '#22d3ee' }}>
+                  <Text className="text-sm font-semibold mb-2" style={{ color: colors.brandPrimary }}>
                     Ready for the next progression
                   </Text>
                   <PressableScale
@@ -446,9 +446,9 @@ export default function GuidedWorkoutPlayer({
                     accessibilityRole="button"
                     onPress={() => applySwap(stepTo, true)}
                     className="px-4 py-2 rounded-full"
-                    style={{ backgroundColor: 'rgba(34,211,238,0.18)', borderWidth: 1, borderColor: 'rgba(34,211,238,0.5)' }}
+                    style={{ backgroundColor: tint(0.18), borderWidth: 1, borderColor: tint(0.5) }}
                   >
-                    <Text className="text-sm font-semibold" style={{ color: '#22d3ee' }}>
+                    <Text className="text-sm font-semibold" style={{ color: colors.brandPrimary }}>
                       Move up to {stepTo.name}
                     </Text>
                   </PressableScale>
@@ -469,7 +469,7 @@ export default function GuidedWorkoutPlayer({
                       ? `${fmt(suggestion.previous.weightKg)} ${weightUnitLabel(unit)} × ${suggestion.previous.reps.join(', ')}`
                       : `${suggestion.previous.reps.join(', ')} reps`}
                   </Text>
-                  <Text className="text-sm font-semibold" style={{ color: '#22d3ee' }}>
+                  <Text className="text-sm font-semibold" style={{ color: colors.brandPrimary }}>
                     {suggestion.action === 'increase_weight'
                       ? `Try ${fmt(suggestion.weightKg)} ${weightUnitLabel(unit)} × ${suggestion.targetReps}`
                       : suggestion.action === 'deload'
@@ -502,9 +502,9 @@ export default function GuidedWorkoutPlayer({
                           accessibilityRole="button"
                           onPress={() => deloadNow(offerDeload)}
                           className="mt-2 px-3 py-1.5 rounded-full border"
-                          style={{ borderColor: 'rgba(34,211,238,0.5)' }}
+                          style={{ borderColor: tint(0.5) }}
                         >
-                          <Text className="text-xs font-medium" style={{ color: '#22d3ee' }}>
+                          <Text className="text-xs font-medium" style={{ color: colors.brandPrimary }}>
                             Deload to {fmt(offerDeload)} {weightUnitLabel(unit)} instead
                           </Text>
                         </PressableScale>
@@ -553,7 +553,7 @@ export default function GuidedWorkoutPlayer({
                   onChangeText={setDraftReps}
                   style={{ backgroundColor: 'rgba(255,255,255,0.1)', borderColor: 'rgba(255,255,255,0.2)', color: 'white' }}
                 />
-                <PressableScale accessibilityLabel="Log set" accessibilityRole="button" hapticStyle="success" onPress={logSet} className="w-11 h-11 rounded-full bg-cyan-600 items-center justify-center">
+                <PressableScale accessibilityLabel="Log set" accessibilityRole="button" hapticStyle="success" onPress={logSet} className="w-11 h-11 rounded-full items-center justify-center" style={{ backgroundColor: colors.brandPrimaryDark }}>
                   <Plus size={20} color="white" />
                 </PressableScale>
               </View>
@@ -573,7 +573,7 @@ export default function GuidedWorkoutPlayer({
             <ChevronLeft size={16} color="white" />
             <Text className="text-white text-sm font-medium">Prev</Text>
           </PressableScale>
-          <PressableScale onPress={goNext} className="flex-1 flex-row items-center justify-center gap-1 px-4 py-3 rounded-full bg-cyan-600">
+          <PressableScale onPress={goNext} className="flex-1 flex-row items-center justify-center gap-1 px-4 py-3 rounded-full" style={{ backgroundColor: colors.brandPrimaryDark }}>
             <Text className="text-white text-sm font-semibold">{isLast ? 'Finish Workout' : 'Next Exercise'}</Text>
             <ChevronRight size={16} color="white" />
           </PressableScale>
@@ -609,7 +609,7 @@ function FinishScreen({
   return (
     <Modal visible animationType="slide" onRequestClose={onBack}>
       {/* Scrolls, so the save button is never pushed off a small screen by the records and the body map. */}
-      <ScrollView className="flex-1 bg-black" contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 48 }}>
+      <ScrollView className="flex-1" style={{ backgroundColor: colors.stage }} contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 48 }}>
         <Confetti />
         <Text className="text-sm uppercase tracking-wide text-white/50 mb-2">Workout complete</Text>
         <Text className="text-3xl font-bold text-white mb-6 text-center">Nice work on {workout.name}!</Text>
@@ -681,7 +681,7 @@ function FinishScreen({
           </PressableScale>
           <PressableScale hapticStyle="success"
             onPress={() => onSave(caloriesBurned === '' ? undefined : Number(caloriesBurned), notes || undefined)}
-            className="flex-1 py-3 rounded-full bg-cyan-600 items-center"
+            className="flex-1 py-3 rounded-full items-center" style={{ backgroundColor: colors.brandPrimaryDark }}
           >
             <Text className="text-white text-sm font-semibold">Save</Text>
           </PressableScale>

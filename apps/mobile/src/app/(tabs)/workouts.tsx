@@ -2,23 +2,10 @@ import { useMemo, useState } from 'react';
 import { BookOpen, ChevronRight, Clock, Footprints, Minus, Pencil, Plus, Trash2, Trophy, X, Zap } from 'lucide-react-native';
 import { Modal, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Ambient from '@/components/ui/ambient';
 import { useAppStore } from '@/store/useAppStore';
 import type { Exercise, ExerciseLogEntry, ScheduledWorkout, UnitSystem, Weekday, WorkoutLogEntry } from '@fittrack/shared';
-import {
-  EXERCISE_LIBRARY,
-  MUSCLE_LABELS,
-  muscleShare,
-  colors,
-  computeRestDayInsight,
-  displayWeight,
-  formatDistance,
-  formatPace,
-  parseISODate,
-  recordsForLog,
-  toKgFromDisplay,
-  todayISO,
-  weightUnitLabel,
-} from '@fittrack/shared';
+import { EXERCISE_LIBRARY, MUSCLE_LABELS, muscleShare, colors, computeRestDayInsight, displayWeight, formatDistance, formatPace, parseISODate, recordsForLog, toKgFromDisplay, todayISO, weightUnitLabel, tint } from '@fittrack/shared';
 import Card from '@/components/ui/card';
 import RestDayBanner from '@/components/rest-day-banner';
 import WorkoutDaySheet from '@/components/workout-day-sheet';
@@ -73,6 +60,7 @@ export default function WorkoutsScreen() {
 
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={['top']}>
+      <Ambient />
       <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingVertical: 16, gap: 24 }}>
         <View>
           <Text className="text-2xl font-bold" style={{ color: colors.textPrimary }}>
@@ -183,7 +171,7 @@ export default function WorkoutsScreen() {
                 style={{
                   width: '30%',
                   minHeight: 90,
-                  backgroundColor: isToday ? 'rgba(34,211,238,0.08)' : colors.chartSurface,
+                  backgroundColor: isToday ? tint(0.08) : colors.chartSurface,
                   borderColor: isToday ? colors.brandPrimary : colors.gridline,
                 }}
               >

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Timer } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import type { ScheduledWorkout } from '@fittrack/shared';
-import { colors, estimateMinutes, fitToTime } from '@fittrack/shared';
+import { colors, estimateMinutes, fitToTime, tint } from '@fittrack/shared';
 import PressableScale from './ui/pressable-scale';
 
 const OPTIONS = [15, 20, 30, 45, 60];
@@ -35,7 +35,7 @@ export default function ShortOnTime({ workout, onStart }: { workout: ScheduledWo
       </View>
 
       {open && (
-        <View className="gap-3 p-3 rounded-2xl" style={{ backgroundColor: 'rgba(34,211,238,0.06)' }}>
+        <View className="gap-3 p-3 rounded-2xl" style={{ backgroundColor: tint(0.06) }}>
           <Text className="text-xs" style={{ color: colors.textSecondary }}>
             How long have you got?
           </Text>
@@ -51,7 +51,7 @@ export default function ShortOnTime({ workout, onStart }: { workout: ScheduledWo
                   accessibilityLabel={`${m} min`}
                   onPress={() => setMinutes(m)}
                   className="px-3.5 py-1.5 rounded-full border"
-                  style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? 'rgba(34,211,238,0.12)' : 'transparent' }}
+                  style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? tint(0.12) : 'transparent' }}
                 >
                   <Text className="text-xs font-medium" style={{ color: selected ? colors.brandPrimary : colors.textSecondary }}>
                     {m} min

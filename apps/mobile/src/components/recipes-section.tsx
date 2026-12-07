@@ -2,19 +2,7 @@ import { useMemo, useState } from 'react';
 import { BookmarkPlus, ChefHat, Clock, Minus, Plus, Refrigerator, X } from 'lucide-react-native';
 import { Modal, ScrollView, Text, View } from 'react-native';
 import type { FoodEntry, MealType, Profile, Recipe, RecipeSuggestion } from '@fittrack/shared';
-import {
-  INGREDIENT_BY_ID,
-  RECIPES,
-  addDaysISO,
-  allergenLine,
-  colors,
-  mealBudget,
-  mealForHour,
-  needsHalalMeat,
-  recipeAsFood,
-  recipeNutrition,
-  suggestRecipes,
-} from '@fittrack/shared';
+import { INGREDIENT_BY_ID, RECIPES, addDaysISO, allergenLine, colors, mealBudget, mealForHour, needsHalalMeat, recipeAsFood, recipeNutrition, suggestRecipes, tint } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
 import Card from './ui/card';
 import PressableScale from './ui/pressable-scale';
@@ -79,7 +67,7 @@ export default function RecipesSection({
               accessibilityLabel={`Recipes for ${m.label.toLowerCase()}`}
               onPress={() => setMeal(m.key)}
               className="px-3 py-1.5 rounded-full border"
-              style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? 'rgba(34,211,238,0.12)' : 'transparent' }}
+              style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? tint(0.12) : 'transparent' }}
             >
               <Text className="text-xs font-medium" style={{ color: selected ? colors.brandPrimary : colors.textSecondary }}>
                 {m.label}
@@ -105,7 +93,7 @@ export default function RecipesSection({
               className="flex-row items-center gap-3 p-3 rounded-2xl"
               style={{ backgroundColor: colors.background }}
             >
-              <View className="w-10 h-10 rounded-xl items-center justify-center" style={{ backgroundColor: 'rgba(34,211,238,0.12)' }}>
+              <View className="w-10 h-10 rounded-xl items-center justify-center" style={{ backgroundColor: tint(0.12) }}>
                 <ChefHat size={18} color={colors.brandPrimary} />
               </View>
               <View className="flex-1 min-w-0">
@@ -253,7 +241,7 @@ function RecipeSheet({ recipe, meal, halal, onClose, onLog }: { recipe: Recipe; 
             <View className="gap-3">
               {recipe.steps.map((step, i) => (
                 <View key={i} className="flex-row gap-3">
-                  <View className="w-6 h-6 rounded-full items-center justify-center" style={{ backgroundColor: 'rgba(34,211,238,0.14)' }}>
+                  <View className="w-6 h-6 rounded-full items-center justify-center" style={{ backgroundColor: tint(0.14) }}>
                     <Text className="text-xs font-bold" style={{ color: colors.brandPrimary }}>
                       {i + 1}
                     </Text>

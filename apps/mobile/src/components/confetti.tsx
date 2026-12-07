@@ -1,7 +1,8 @@
+import { colors } from '@fittrack/shared';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
-const COLORS = ['#22d3ee', '#fbbf24', '#3987e5', '#1baf7a', '#eb6834'];
+const COLORS = [colors.brandPrimary, '#fbbf24', '#3987e5', '#1baf7a', '#eb6834'];
 const FALL_DISTANCE = 400;
 
 interface Piece {

@@ -4,7 +4,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '@/store/useAppStore';
 import type { ActivityLevel, Allergen, BuiltDay, Diet, Goal, Profile, Sex, TrainingPrefs, TrainingStyle, UnitSystem } from '@fittrack/shared';
-import { ACTIVITY_LABELS, GOAL_LABELS, defaultTrainingPrefs, planDailyTargets, recommendPlan, colors } from '@fittrack/shared';
+import { ACTIVITY_LABELS, GOAL_LABELS, defaultTrainingPrefs, planDailyTargets, recommendPlan, colors, tint } from '@fittrack/shared';
 import PlanBuilder from './plan-builder';
 import TargetPlanNote from './target-plan-note';
 import DietPicker from './diet-picker';
@@ -209,7 +209,7 @@ function OptionButton({ selected, onPress, children }: { selected: boolean; onPr
       className="w-full flex-row items-center justify-between px-5 py-4 rounded-2xl border-2"
       style={{
         borderColor: selected ? colors.brandPrimary : colors.gridline,
-        backgroundColor: selected ? 'rgba(34, 211, 238, 0.1)' : 'transparent',
+        backgroundColor: selected ? tint(0.1) : 'transparent',
       }}
     >
       {children}
@@ -467,7 +467,7 @@ function StepReview({ form, built, onBuild }: { form: WizardForm; built: { days:
       <TargetPlanNote profile={profile} plan={targets} />
 
       {built ? (
-        <View className="flex-row items-start gap-3 p-4 rounded-2xl border mt-4" style={{ backgroundColor: 'rgba(34,211,238,0.08)', borderColor: colors.brandPrimary }}>
+        <View className="flex-row items-start gap-3 p-4 rounded-2xl border mt-4" style={{ backgroundColor: tint(0.08), borderColor: colors.brandPrimary }}>
           <Sparkles size={18} color={colors.brandPrimary} style={{ marginTop: 2 }} />
           <View className="flex-1">
             <Text className="text-sm font-medium" style={{ color: colors.textPrimary }}>
@@ -494,7 +494,7 @@ function StepReview({ form, built, onBuild }: { form: WizardForm; built: { days:
       {!built && recommendation && (
         <View
           className="flex-row items-start gap-3 p-4 rounded-2xl border mt-4"
-          style={{ backgroundColor: 'rgba(34,211,238,0.08)', borderColor: colors.brandPrimary }}
+          style={{ backgroundColor: tint(0.08), borderColor: colors.brandPrimary }}
         >
           <Sparkles size={18} color={colors.brandPrimary} style={{ marginTop: 2 }} />
           <View className="flex-1">

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Sparkles } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import type { FoodEntry, MealType } from '@fittrack/shared';
-import { colors, fillWhatsLeft, mealForHour, todayISO } from '@fittrack/shared';
+import { colors, fillWhatsLeft, mealForHour, todayISO, tint } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
 import { MEAL_NAMES } from './usual-meal';
 import PressableScale from './ui/pressable-scale';
@@ -42,7 +42,7 @@ export default function FillWhatsLeftCard({
   return (
     <View
       className="p-4 rounded-2xl gap-3"
-      style={{ backgroundColor: 'rgba(34,211,238,0.08)', borderWidth: 1, borderColor: 'rgba(34,211,238,0.25)' }}
+      style={{ backgroundColor: tint(0.08), borderWidth: 1, borderColor: tint(0.25) }}
       accessibilityLabel={`Fill what's left: ${gap}. ${suggestion.foods.map((f) => f.name).join(', ')} would add ${suggestion.calories} kcal and ${suggestion.proteinG} g protein.`}
     >
       <View className="flex-row items-center gap-2">

@@ -2,15 +2,7 @@ import { useState } from 'react';
 import { X } from 'lucide-react-native';
 import { Modal, ScrollView, Text, View } from 'react-native';
 import type { CardioActivity, CardioEntry } from '@fittrack/shared';
-import {
-  CARDIO_ACTIVITIES,
-  colors,
-  distanceUnitLabel,
-  estimateCardioCalories,
-  formatPace,
-  toKmFromDisplay,
-  todayISO,
-} from '@fittrack/shared';
+import { CARDIO_ACTIVITIES, colors, distanceUnitLabel, estimateCardioCalories, formatPace, toKmFromDisplay, todayISO, tint } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
 import TextField from './ui/text-field';
 import DayChips from './ui/day-chips';
@@ -97,7 +89,7 @@ export default function LogCardioModal({ onClose, initialActivity = 'run' }: { o
                   className="px-4 py-2 rounded-full border"
                   style={{
                     borderColor: selected ? colors.brandPrimary : colors.gridline,
-                    backgroundColor: selected ? 'rgba(34,211,238,0.12)' : 'transparent',
+                    backgroundColor: selected ? tint(0.12) : 'transparent',
                   }}
                 >
                   <Text className="text-sm font-medium" style={{ color: selected ? colors.brandPrimary : colors.textSecondary }}>

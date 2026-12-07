@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, ScanBarcode, Search, Trash2 } from 'lucide-react-native';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Ambient from '@/components/ui/ambient';
 import { useAppStore } from '@/store/useAppStore';
 import { useAdaptiveTargets } from '@/hooks/use-adaptive-targets';
 import AdaptiveTargetCard from '@/components/adaptive-target-card';
@@ -88,6 +89,7 @@ export default function NutritionScreen() {
 
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={['top']}>
+      <Ambient />
       <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingVertical: 16, gap: 24 }}>
         <View>
           <Text className="text-2xl font-bold" style={{ color: colors.textPrimary }}>

@@ -4,22 +4,7 @@ import { Modal, ScrollView, Text, View } from 'react-native';
 import { useAppStore } from '@/store/useAppStore';
 import { useUsualMeal } from './usual-meal';
 import type { MealType } from '@fittrack/shared';
-import {
-  addDaysISO,
-  colors,
-  foodsFromDay,
-  highProteinPicks,
-  normalizeFoodText,
-  parseISODate,
-  recentFoods,
-  scalePer100g,
-  searchGenericFoods,
-  searchRecentFoods,
-  servingLabelFor,
-  todayISO,
-  type GenericFood,
-  type RecentFood,
-} from '@fittrack/shared';
+import { addDaysISO, colors, foodsFromDay, highProteinPicks, normalizeFoodText, parseISODate, recentFoods, scalePer100g, searchGenericFoods, searchRecentFoods, servingLabelFor, todayISO, type GenericFood, type RecentFood, tint } from '@fittrack/shared';
 import { lookupBarcode, searchProducts, SearchRateLimitedError, type FoodCandidate } from '@/lib/food-api';
 import BarcodeScannerModal from './barcode-scanner-modal';
 import TextField from './ui/text-field';
@@ -577,7 +562,7 @@ export default function AddFoodModal({
 
           {mode === 'confirm' && candidate && preview && (
             <View className="gap-4">
-              <View className="flex-row items-start gap-2 p-3 rounded-lg" style={{ backgroundColor: 'rgba(34,211,238,0.1)' }}>
+              <View className="flex-row items-start gap-2 p-3 rounded-lg" style={{ backgroundColor: tint(0.1) }}>
                 <CircleCheck size={18} color={colors.brandPrimary} style={{ marginTop: 2 }} />
                 <View className="flex-1">
                   <Text className="text-sm font-medium" style={{ color: colors.textPrimary }}>
@@ -615,7 +600,7 @@ export default function AddFoodModal({
                       className="px-3 py-1.5 rounded-full border"
                       style={{
                         borderColor: selected ? colors.brandPrimary : colors.gridline,
-                        backgroundColor: selected ? 'rgba(34,211,238,0.12)' : 'transparent',
+                        backgroundColor: selected ? tint(0.12) : 'transparent',
                       }}
                     >
                       <Text className="text-xs font-medium" style={{ color: selected ? colors.brandPrimary : colors.textSecondary }}>

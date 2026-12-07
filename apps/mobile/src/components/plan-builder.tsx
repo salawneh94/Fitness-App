@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ChevronLeft, Info, X } from 'lucide-react-native';
 import { Modal, ScrollView, Text, View } from 'react-native';
 import type { AreaFrequency, BodyArea, BuiltDay, Emphasis, EquipmentKind, Experience, TrainingPrefs, Weekday } from '@fittrack/shared';
-import { BODY_AREAS, CARDIO_CHOICES, buildPlan, colors } from '@fittrack/shared';
+import { BODY_AREAS, CARDIO_CHOICES, buildPlan, colors, tint } from '@fittrack/shared';
 import MuscleMap from './muscle-map';
 import PressableScale from './ui/pressable-scale';
 
@@ -30,7 +30,7 @@ function Chip({ label, on, onPress, kind = 'radio', a11y }: { label: string; on:
       accessibilityLabel={a11y ?? label}
       onPress={onPress}
       className="px-3.5 py-2 rounded-full border"
-      style={{ borderColor: on ? colors.brandPrimary : colors.gridline, backgroundColor: on ? 'rgba(34,211,238,0.12)' : 'transparent' }}
+      style={{ borderColor: on ? colors.brandPrimary : colors.gridline, backgroundColor: on ? tint(0.12) : 'transparent' }}
     >
       <Text className="text-xs font-medium" style={{ color: on ? colors.brandPrimary : colors.textSecondary }}>
         {label}
@@ -133,7 +133,7 @@ export default function PlanBuilder({
                     return (
                       <PressableScale key={x.id} hapticStyle="selection" accessibilityRole="radio" aria-checked={on} accessibilityLabel={x.label}
                         onPress={() => patch({ experience: x.id })} className="px-4 py-3 rounded-2xl border-2"
-                        style={{ borderColor: on ? colors.brandPrimary : colors.gridline, backgroundColor: on ? 'rgba(34,211,238,0.1)' : 'transparent' }}>
+                        style={{ borderColor: on ? colors.brandPrimary : colors.gridline, backgroundColor: on ? tint(0.1) : 'transparent' }}>
                         <Text className="text-sm font-medium" style={{ color: colors.textPrimary }}>{x.label}</Text>
                         <Text className="text-xs" style={{ color: colors.textMuted }}>{x.note}</Text>
                       </PressableScale>

@@ -1,7 +1,7 @@
 import { Check, Dumbbell, Home, PersonStanding } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import type { TrainingStyle } from '@fittrack/shared';
-import { colors } from '@fittrack/shared';
+import { colors, tint } from '@fittrack/shared';
 import PressableScale from './ui/pressable-scale';
 
 const OPTIONS: { id: TrainingStyle; label: string; note: string; Icon: typeof Dumbbell }[] = [
@@ -25,7 +25,7 @@ export default function TrainingStylePicker({ value, onChange }: { value: Traini
             accessibilityLabel={label}
             onPress={() => onChange(id)}
             className="flex-row items-center gap-3 px-4 py-3 rounded-2xl border-2"
-            style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? 'rgba(34,211,238,0.1)' : 'transparent' }}
+            style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? tint(0.1) : 'transparent' }}
           >
             <Icon size={20} color={selected ? colors.brandPrimary : colors.textMuted} />
             <View className="flex-1">

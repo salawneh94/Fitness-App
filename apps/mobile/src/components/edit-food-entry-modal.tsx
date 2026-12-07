@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { X } from 'lucide-react-native';
 import { Modal, ScrollView, Text, View } from 'react-native';
 import type { FoodEntry, MealType } from '@fittrack/shared';
-import { colors } from '@fittrack/shared';
+import { colors, tint } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
 import TextField from './ui/text-field';
 import PressableScale from './ui/pressable-scale';
@@ -62,7 +62,7 @@ export default function EditFoodEntryModal({ entry, onClose }: { entry: FoodEntr
                   accessibilityState={{ selected }}
                   onPress={() => setServings(String(q))}
                   className="px-3 py-1.5 rounded-full border"
-                  style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? 'rgba(34,211,238,0.12)' : 'transparent' }}
+                  style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? tint(0.12) : 'transparent' }}
                 >
                   <Text className="text-xs font-medium" style={{ color: selected ? colors.brandPrimary : colors.textSecondary }}>
                     ×{q}
@@ -86,7 +86,7 @@ export default function EditFoodEntryModal({ entry, onClose }: { entry: FoodEntr
                   accessibilityState={{ selected }}
                   onPress={() => setMeal(m.key)}
                   className="px-3.5 py-1.5 rounded-full border"
-                  style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? 'rgba(34,211,238,0.12)' : 'transparent' }}
+                  style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? tint(0.12) : 'transparent' }}
                 >
                   <Text className="text-sm font-medium" style={{ color: selected ? colors.brandPrimary : colors.textSecondary }}>
                     {m.label}

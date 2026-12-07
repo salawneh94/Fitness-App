@@ -5,6 +5,7 @@ import { Image } from 'expo-image';
 import { Award, CalendarCheck, Camera, Flame, Plus, Trash2 } from 'lucide-react-native';
 import { Modal, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Ambient from '@/components/ui/ambient';
 import { useAppStore } from '@/store/useAppStore';
 import { useAdaptiveTargets } from '@/hooks/use-adaptive-targets';
 import {
@@ -85,6 +86,7 @@ export default function ProgressScreen() {
 
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={['top']}>
+      <Ambient />
       <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingVertical: 16, gap: 24 }}>
         <View>
           <Text className="text-2xl font-bold" style={{ color: colors.textPrimary }}>

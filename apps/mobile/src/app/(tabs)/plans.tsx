@@ -3,26 +3,10 @@ import { useRouter } from 'expo-router';
 import { ArrowRight, Wand2, CalendarCheck, Check, ChevronRight, Dumbbell, PlayCircle, Redo2, Sparkles } from 'lucide-react-native';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Ambient from '@/components/ui/ambient';
 import { useAppStore } from '@/store/useAppStore';
 import type { Exercise, ScheduledWorkout, UnitSystem, WeekDay } from '@fittrack/shared';
-import {
-  CUSTOM_PLAN_ID,
-  PLAN_TEMPLATES,
-  canMakeUpToday,
-  defaultTrainingPrefs,
-  colors,
-  foldMainLifts,
-  nextFreeDay,
-  displayWeight,
-  findExercise,
-  isCustomised,
-  isDeloadActive,
-  planBlock,
-  recommendPlan,
-  todayISO,
-  weekOverview,
-  weightUnitLabel,
-} from '@fittrack/shared';
+import { CUSTOM_PLAN_ID, PLAN_TEMPLATES, canMakeUpToday, defaultTrainingPrefs, colors, foldMainLifts, nextFreeDay, displayWeight, findExercise, isCustomised, isDeloadActive, planBlock, recommendPlan, todayISO, weekOverview, weightUnitLabel, tint } from '@fittrack/shared';
 import Card from '@/components/ui/card';
 import ExerciseVideoModal from '@/components/exercise-video-modal';
 import GuidedWorkoutPlayer from '@/components/guided-workout-player';
@@ -52,7 +36,7 @@ function DayCell({ d }: { d: WeekDay }) {
       : d.status === 'made_up'
         ? { bg: 'transparent', border: 'rgba(34,197,94,0.55)', fg: colors.statusGood }
         : d.status === 'today'
-        ? { bg: 'rgba(34,211,238,0.10)', border: colors.brandPrimary, fg: colors.brandPrimary }
+        ? { bg: tint(0.10), border: colors.brandPrimary, fg: colors.brandPrimary }
         : d.status === 'missed'
           ? { bg: 'transparent', border: 'rgba(239,68,68,0.45)', fg: colors.statusCritical }
           : d.status === 'moved'
@@ -152,7 +136,7 @@ function YourPlanCard() {
         {block && (
           <View
             className="px-2.5 py-1 rounded-full"
-            style={{ backgroundColor: block.complete ? 'rgba(34,197,94,0.14)' : 'rgba(34,211,238,0.12)' }}
+            style={{ backgroundColor: block.complete ? 'rgba(34,197,94,0.14)' : tint(0.12) }}
           >
             <Text className="text-xs font-semibold" style={{ color: block.complete ? colors.statusGood : colors.brandPrimary }}>
               {block.complete ? 'Block complete' : `Week ${block.week} of ${block.of}`}
@@ -401,6 +385,7 @@ export default function PlansScreen() {
 
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={['top']}>
+      <Ambient />
       <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingVertical: 16, gap: 16 }}>
         <View>
           <Text className="text-2xl font-bold" style={{ color: colors.textPrimary }}>
@@ -422,7 +407,7 @@ export default function PlansScreen() {
           accessibilityLabel="Build my plan"
           onPress={() => setBuilding(true)}
           className="flex-row items-center gap-3 p-4 rounded-2xl border"
-          style={{ backgroundColor: 'rgba(34,211,238,0.08)', borderColor: colors.brandPrimary }}
+          style={{ backgroundColor: tint(0.08), borderColor: colors.brandPrimary }}
         >
           <Wand2 size={20} color={colors.brandPrimary} />
           <View className="flex-1">
@@ -455,7 +440,7 @@ export default function PlansScreen() {
           {recommendation && recommendation.template.id !== activeId && (
             <View
               className="flex-row items-start gap-3 p-4 rounded-2xl border mb-4"
-              style={{ backgroundColor: 'rgba(34,211,238,0.08)', borderColor: colors.brandPrimary }}
+              style={{ backgroundColor: tint(0.08), borderColor: colors.brandPrimary }}
             >
               <Sparkles size={18} color={colors.brandPrimary} style={{ marginTop: 2 }} />
               <View className="flex-1">
@@ -488,7 +473,7 @@ export default function PlansScreen() {
                     <View className="flex-row items-center gap-3 flex-1 min-w-0">
                       <View
                         className="w-10 h-10 rounded-xl items-center justify-center"
-                        style={{ backgroundColor: 'rgba(34,211,238,0.12)' }}
+                        style={{ backgroundColor: tint(0.12) }}
                       >
                         <Dumbbell size={18} color={colors.brandPrimary} />
                       </View>

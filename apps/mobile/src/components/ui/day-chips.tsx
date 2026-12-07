@@ -1,5 +1,5 @@
 import { ScrollView, Text } from 'react-native';
-import { addDaysISO, colors, parseISODate, todayISO } from '@fittrack/shared';
+import { addDaysISO, colors, parseISODate, todayISO, tint } from '@fittrack/shared';
 import PressableScale from './pressable-scale';
 
 /**
@@ -32,7 +32,7 @@ export default function DayChips({ value, onChange, days = 7 }: { value: string;
             aria-checked={selected}
             onPress={() => onChange(iso)}
             className="px-3.5 py-1.5 rounded-full border"
-            style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? 'rgba(34,211,238,0.12)' : 'transparent' }}
+            style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? tint(0.12) : 'transparent' }}
           >
             <Text className="text-xs font-medium" style={{ color: selected ? colors.brandPrimary : colors.textSecondary }}>
               {label(iso, i)}

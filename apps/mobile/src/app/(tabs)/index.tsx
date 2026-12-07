@@ -4,6 +4,7 @@ import { Flame, Clock, Target, TrendingUp, Pencil, Zap } from 'lucide-react-nati
 import { ScrollView, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Ambient from '@/components/ui/ambient';
 import { useAppStore } from '@/store/useAppStore';
 import { GOAL_LABELS, addDaysISO, mealForHour, mondayOf, parseISODate, todayISO, withinLastDays } from '@fittrack/shared';
 import type { FoodEntry } from '@fittrack/shared';
@@ -130,6 +131,7 @@ export default function OverviewScreen() {
 
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }} edges={['top']}>
+      <Ambient />
       <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingVertical: 16, gap: 24 }}>
         <SyncStatusBanner />
         {restInsight.shouldRest && <RestDayBanner consecutiveDays={restInsight.consecutiveTrainedDays} />}
@@ -137,7 +139,7 @@ export default function OverviewScreen() {
         <LinearGradient
           // A flat fill reads as a placeholder at this size. The diagonal ramp toward the
           // brighter brand tone gives the card depth without adding an image.
-          colors={[colors.brandPrimary, colors.brandPrimaryDark]}
+          colors={[colors.gradientStart, colors.gradientEnd]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           // Styled inline rather than with className: NativeWind doesn't map className onto

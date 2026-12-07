@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { ArrowRight, CheckCircle2, Droplet, Dumbbell, Scale, Utensils, Beef } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import type { NextStep, Profile } from '@fittrack/shared';
-import { checkWeighIn, colors, estimateMinutes, formatWater, nextStep, todayISO, waterQuickAddsMl, waterTargetMl } from '@fittrack/shared';
+import { checkWeighIn, colors, estimateMinutes, formatWater, nextStep, todayISO, waterQuickAddsMl, waterTargetMl, tint } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
 import { weighInMessage } from '@/lib/entry-messages';
 import { useTodaysWorkout } from '@/hooks/use-todays-workout';
@@ -90,7 +90,7 @@ export default function NextStepCard({
 
 function Shell({ icon, title, accessibilityLabel, children }: { icon: React.ReactNode; title: string; accessibilityLabel: string; children: React.ReactNode }) {
   return (
-    <View className="p-4 rounded-2xl gap-3" style={{ backgroundColor: colors.chartSurface, borderWidth: 1, borderColor: 'rgba(34,211,238,0.25)' }} accessibilityLabel={accessibilityLabel}>
+    <View className="p-4 rounded-2xl gap-3" style={{ backgroundColor: colors.chartSurface, borderWidth: 1, borderColor: tint(0.25) }} accessibilityLabel={accessibilityLabel}>
       <View className="flex-row items-center gap-2">
         {icon}
         <Text className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.textMuted }}>

@@ -2,19 +2,7 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { AlertTriangle, CalendarCheck, Lightbulb, Text as TextIcon, Trophy } from 'lucide-react-native';
 import { Text, View } from 'react-native';
-import {
-  colors,
-  deriveInsights,
-  displayWeight,
-  isDeloadActive,
-  todayISO,
-  weightUnitLabel,
-  withoutSnoozed,
-  type Insight,
-  type InsightTone,
-  type MealType,
-  type UnitSystem,
-} from '@fittrack/shared';
+import { colors, deriveInsights, displayWeight, isDeloadActive, todayISO, weightUnitLabel, withoutSnoozed, type Insight, type InsightTone, type MealType, type UnitSystem, tint } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
 import { useAdaptiveTargets } from '@/hooks/use-adaptive-targets';
 import AddFoodModal from './add-food-modal';
@@ -24,7 +12,7 @@ import PressableScale from './ui/pressable-scale';
 
 const TONE = {
   warning: { icon: AlertTriangle, color: colors.statusCritical, tint: 'rgba(248,113,113,0.10)' },
-  suggestion: { icon: Lightbulb, color: colors.brandPrimary, tint: 'rgba(34,211,238,0.08)' },
+  suggestion: { icon: Lightbulb, color: colors.brandPrimary, tint: tint(0.08) },
   win: { icon: Trophy, color: colors.brandLime, tint: 'rgba(163,230,53,0.08)' },
 } satisfies Record<InsightTone, { icon: typeof TextIcon; color: string; tint: string }>;
 

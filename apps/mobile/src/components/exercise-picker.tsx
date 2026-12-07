@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { PlayCircle, X } from 'lucide-react-native';
 import { Modal, ScrollView, Text, View } from 'react-native';
 import type { Exercise, Muscle } from '@fittrack/shared';
-import { EXERCISE_LIBRARY, MOVEMENT_PATTERN, MUSCLES, MUSCLE_LABELS, colors, exercisesForMuscle, musclesFor } from '@fittrack/shared';
+import { EXERCISE_LIBRARY, MOVEMENT_PATTERN, MUSCLES, MUSCLE_LABELS, colors, exercisesForMuscle, musclesFor, tint } from '@fittrack/shared';
 import ExerciseVideoModal from './exercise-video-modal';
 import PressableScale from './ui/pressable-scale';
 
@@ -84,7 +84,7 @@ export default function ExercisePicker({
                   setChosen(null);
                 }}
                 className="px-3.5 py-1.5 rounded-full border"
-                style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? 'rgba(34,211,238,0.12)' : 'transparent' }}
+                style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? tint(0.12) : 'transparent' }}
               >
                 <Text className="text-xs font-medium" style={{ color: selected ? colors.brandPrimary : colors.textSecondary }}>
                   {m ? MUSCLE_LABELS[m] : 'All'}
@@ -118,7 +118,7 @@ export default function ExercisePicker({
                     accessibilityState={{ selected }}
                     onPress={() => setChosen(e)}
                     className="flex-row items-center gap-3 p-3 rounded-2xl border"
-                    style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? 'rgba(34,211,238,0.08)' : colors.chartSurface }}
+                    style={{ borderColor: selected ? colors.brandPrimary : colors.gridline, backgroundColor: selected ? tint(0.08) : colors.chartSurface }}
                   >
                     <View className="flex-1 min-w-0">
                       <View className="flex-row items-center gap-1.5 flex-wrap">
@@ -126,7 +126,7 @@ export default function ExercisePicker({
                           {e.name}
                         </Text>
                         {close && (
-                          <Text className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full" style={{ color: colors.brandPrimary, backgroundColor: 'rgba(34,211,238,0.12)' }}>
+                          <Text className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full" style={{ color: colors.brandPrimary, backgroundColor: tint(0.12) }}>
                             Same movement
                           </Text>
                         )}

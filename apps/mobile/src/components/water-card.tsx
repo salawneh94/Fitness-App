@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Droplet, Minus } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import type { Profile } from '@fittrack/shared';
-import { colors, formatWater, todayISO, waterQuickAddsMl, waterTargetMl } from '@fittrack/shared';
+import { colors, formatWater, todayISO, waterQuickAddsMl, waterTargetMl, tint } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
 import Card from '@/components/ui/card';
 import PressableScale from '@/components/ui/pressable-scale';
@@ -76,7 +76,7 @@ export default function WaterCard({ profile, date }: { profile: Profile; date?: 
             hapticStyle="success"
             onPress={() => addWater(amount, today)}
             className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-full"
-            style={{ backgroundColor: 'rgba(34,211,238,0.12)' }}
+            style={{ backgroundColor: tint(0.12) }}
           >
             <Droplet size={14} color={colors.brandPrimary} />
             <Text numberOfLines={1} className="text-sm font-semibold" style={{ color: colors.brandPrimary }}>
