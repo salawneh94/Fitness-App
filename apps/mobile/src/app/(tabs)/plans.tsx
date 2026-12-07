@@ -289,7 +289,7 @@ function YourPlanCard() {
           workout={playing}
           unit={profile.unitSystem}
           onCancel={() => setPlaying(null)}
-          onFinish={(durationMin, exerciseLogs, caloriesBurned, notes, cardio) => {
+          onFinish={(durationMin, exerciseLogs, caloriesBurned, notes, cardio, feel) => {
             // Logged under the missed session's name: that's what marks the missed day made up.
             addWorkoutLog({
               date: today,
@@ -299,6 +299,7 @@ function YourPlanCard() {
               notes,
               exerciseLogs,
               cardio: cardio.length > 0 ? cardio : undefined,
+              feel,
             });
             setPlaying(null);
           }}

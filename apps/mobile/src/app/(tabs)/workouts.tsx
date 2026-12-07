@@ -327,7 +327,7 @@ export default function WorkoutsScreen() {
           workout={playingWorkout}
           unit={profile.unitSystem}
           onCancel={() => setPlayingWorkout(null)}
-          onFinish={(durationMin, exerciseLogs, caloriesBurned, notes, cardio) => {
+          onFinish={(durationMin, exerciseLogs, caloriesBurned, notes, cardio, feel) => {
             addWorkoutLog({
               date: todayISO(),
               workoutName: playingWorkout.name,
@@ -336,6 +336,7 @@ export default function WorkoutsScreen() {
               notes,
               exerciseLogs,
               cardio: cardio.length > 0 ? cardio : undefined,
+              feel,
             });
             setPlayingWorkout(null);
           }}

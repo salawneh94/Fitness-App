@@ -167,6 +167,8 @@ export interface WorkoutLogEntry {
   notes?: string;
   exerciseLogs?: ExerciseLogEntry[];
   cardio?: CardioEntry[];
+  /** How it felt, 1 (rough) to 5 (on fire), from the end-of-workout recap. */
+  feel?: number;
 }
 
 export interface WorkoutPlanTemplate {

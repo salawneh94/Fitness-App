@@ -128,7 +128,7 @@ export default async function ({ check, errors, shot }) {
   await app.settle(400);
   text = await body();
   // One bench set (chest ½, shoulders ¼, triceps ¼) + one Arnold press (shoulders ⅔, triceps ⅓), over 2 sets.
-  check('the finish screen shows what was actually worked', /YOU WORKED\nFront\nBack\nShoulders\n46%\nTriceps\n29%\nChest\n25%/.test(text), JSON.stringify(text.slice(text.indexOf('YOU WORKED'), text.indexOf('YOU WORKED') + 120)));
+  check('the finish screen shows what was actually worked', /WORKED\nFront\nBack\nShoulders 46%  ·  Triceps 29%  ·  Chest 25%/.test(text), JSON.stringify(text.slice(text.indexOf('WORKED'), text.indexOf('WORKED') + 120)));
   await shot(page, 'finish');
   await app.close();
 

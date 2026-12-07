@@ -119,6 +119,7 @@ export default function MuscleMap({
   label = 'Muscles worked',
   background = colors.surfaceSolid,
   height = 220,
+  showList = true,
 }: {
   items: { exercise: Pick<Exercise, 'id' | 'category'>; sets: number }[];
   label?: string;
@@ -126,6 +127,8 @@ export default function MuscleMap({
   background?: string;
   /** Height of each figure. */
   height?: number;
+  /** The tappable list of muscles under the figures; off for a picture, like the share card. */
+  showList?: boolean;
   /** Accepted for compatibility with the bar list; every worked muscle is listed. */
   limit?: number;
 }) {
@@ -159,7 +162,7 @@ export default function MuscleMap({
           <Figure side="front" intensity={intensity} background={background} height={height} fade={fade} />
           <Figure side="back" intensity={intensity} background={background} height={height} fade={fade} />
         </View>
-        <View className="flex-row flex-wrap justify-center gap-2" accessibilityRole="radiogroup" accessibilityLabel="Show one muscle">
+        {showList && <View className="flex-row flex-wrap justify-center gap-2" accessibilityRole="radiogroup" accessibilityLabel="Show one muscle">
           {share.map((s) => {
             const selected = focus === s.muscle;
             const dim = focus !== null && !selected;
@@ -188,7 +191,7 @@ export default function MuscleMap({
               </PressableScale>
             );
           })}
-        </View>
+        </View>}
       </View>
     </View>
   );

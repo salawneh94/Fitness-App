@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Pause, Play, PlayCircle, Plus, Repeat, SkipForward, Trophy, X } from 'lucide-react-native';
+import { Check, ChevronLeft, ChevronRight, Pause, Play, PlayCircle, Plus, Repeat, SkipForward, X } from 'lucide-react-native';
 import { Modal, ScrollView, Text, View } from 'react-native';
-import type { CardioEntry, Exercise, ExerciseLogEntry, PersonalRecord, ScheduledWorkout, UnitSystem } from '@fittrack/shared';
+import type { CardioEntry, Exercise, ExerciseLogEntry, Feel, PersonalRecord, ScheduledWorkout, UnitSystem } from '@fittrack/shared';
 import { colors, displayWeight, toKgFromDisplay, weightUnitLabel, tint } from '@fittrack/shared';
 import {
   EXERCISE_LIBRARY,
@@ -27,8 +27,7 @@ import {
 import { useAppStore } from '@/store/useAppStore';
 import ExerciseVideoModal from './exercise-video-modal';
 import ExercisePicker from './exercise-picker';
-import MuscleMap from './muscle-map';
-import Confetti from './confetti';
+import WorkoutRecap from './workout-recap';
 import TextField from './ui/text-field';
 import PressableScale from '@/components/ui/pressable-scale';
 
@@ -53,7 +52,8 @@ export default function GuidedWorkoutPlayer({
     exerciseLogs: ExerciseLogEntry[],
     caloriesBurned: number | undefined,
     notes: string | undefined,
-    cardio: CardioEntry[]
+    cardio: CardioEntry[],
+    feel?: Feel
   ) => void;
   onCancel: () => void;
 }) {
@@ -258,15 +258,16 @@ export default function GuidedWorkoutPlayer({
     const cardio = exercises.map((e) => cardioByExercise[e.id]).filter((c): c is CardioEntry => c !== undefined);
     const distanceKm = cardio.reduce((s, c) => s + (c.distanceKm ?? 0), 0);
     return (
-      <FinishScreen
+      <WorkoutRecap
+        exerciseLogs={exerciseLogs}
         durationMin={Math.max(1, Math.round(elapsedSec / 60))}
         setsByExercise={setsByExercise}
         exercises={exercises}
         workout={workout}
         distanceLabel={distanceKm > 0 ? formatDistance(distanceKm, unit) : null}
         records={[...findPersonalRecords(exerciseLogs, workoutLogs, unit), ...cardioRecords(cardio, workoutLogs, unit)]}
-        onSave={(caloriesBurned, notes) => {
-          onFinish(Math.max(1, Math.round(elapsedSec / 60)), exerciseLogs, caloriesBurned, notes, cardio);
+        onSave={(caloriesBurned, notes, feel) => {
+          onFinish(Math.max(1, Math.round(elapsedSec / 60)), exerciseLogs, caloriesBurned, notes, cardio, feel);
         }}
         onBack={() => setShowFinish(false)}
       />
@@ -579,114 +580,6 @@ export default function GuidedWorkoutPlayer({
           </PressableScale>
         </View>
       </View>
-    </Modal>
-  );
-}
-
-function FinishScreen({
-  durationMin,
-  setsByExercise,
-  exercises,
-  workout,
-  records,
-  distanceLabel,
-  onSave,
-  onBack,
-}: {
-  durationMin: number;
-  setsByExercise: Record<string, { weightKg: number; reps: number }[]>;
-  exercises: Exercise[];
-  workout: ScheduledWorkout;
-  records: PersonalRecord[];
-  distanceLabel: string | null;
-  onSave: (caloriesBurned: number | undefined, notes: string | undefined) => void;
-  onBack: () => void;
-}) {
-  const [caloriesBurned, setCaloriesBurned] = useState('');
-  const [notes, setNotes] = useState('');
-  const totalSets = Object.values(setsByExercise).reduce((s, sets) => s + sets.length, 0);
-
-  return (
-    <Modal visible animationType="slide" onRequestClose={onBack}>
-      {/* Scrolls, so the save button is never pushed off a small screen by the records and the body map. */}
-      <ScrollView className="flex-1" style={{ backgroundColor: colors.stage }} contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 48 }}>
-        <Confetti />
-        <Text className="text-sm uppercase tracking-wide text-white/50 mb-2">Workout complete</Text>
-        <Text className="text-3xl font-bold text-white mb-6 text-center">Nice work on {workout.name}!</Text>
-        <View className="flex-row gap-6 mb-8">
-          <View className="items-center">
-            <Text className="text-2xl font-bold text-white">{durationMin}</Text>
-            <Text className="text-xs text-white/50">minutes</Text>
-          </View>
-          {totalSets > 0 && (
-            <View className="items-center">
-              <Text className="text-2xl font-bold text-white">{totalSets}</Text>
-              <Text className="text-xs text-white/50">{totalSets === 1 ? 'set' : 'sets'} logged</Text>
-            </View>
-          )}
-          {distanceLabel && (
-            <View className="items-center">
-              <Text className="text-2xl font-bold text-white">{distanceLabel.split(' ')[0]}</Text>
-              <Text className="text-xs text-white/50">{distanceLabel.split(' ')[1]}</Text>
-            </View>
-          )}
-        </View>
-        {/* The moment that makes training feel like it's working — every set needed to notice it
-            was already being logged. */}
-        {records.length > 0 && (
-          <View className="w-full max-w-xs mb-6 rounded-2xl p-4" style={{ backgroundColor: 'rgba(251,191,36,0.10)' }}>
-            <View className="flex-row items-center gap-2 mb-2">
-              <Trophy size={16} color={colors.brandLime} />
-              <Text className="text-xs font-semibold uppercase tracking-wide" style={{ color: colors.brandLime }}>
-                {records.length === 1 ? 'New personal best' : `${records.length} new personal bests`}
-              </Text>
-            </View>
-            <View className="gap-2">
-              {records.map((r) => (
-                <View key={r.exerciseId}>
-                  <Text className="text-sm font-semibold text-white">{r.exerciseName}</Text>
-                  <Text className="text-sm text-white/80">{r.headline}</Text>
-                  <Text className="text-xs text-white/50">{r.detail}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
-        {/* What the session actually trained, from the sets logged — not the plan. */}
-        {totalSets > 0 && (
-          <View className="w-full mb-6" style={{ maxWidth: 360 }}>
-            <MuscleMap items={exercises.map((e) => ({ exercise: e, sets: (setsByExercise[e.id] ?? []).length }))} label="You worked" background="#000000" height={180} />
-          </View>
-        )}
-        <View className="w-full max-w-xs gap-3 mb-6">
-          <TextField
-            keyboardType="numeric"
-            placeholder="Calories burned (optional)"
-            value={caloriesBurned}
-            onChangeText={setCaloriesBurned}
-            style={{ backgroundColor: 'rgba(255,255,255,0.1)', borderColor: 'rgba(255,255,255,0.2)', color: 'white' }}
-          />
-          <TextField
-            placeholder="Notes (optional)"
-            value={notes}
-            onChangeText={setNotes}
-            multiline
-            numberOfLines={2}
-            style={{ backgroundColor: 'rgba(255,255,255,0.1)', borderColor: 'rgba(255,255,255,0.2)', color: 'white', height: 72, textAlignVertical: 'top' }}
-          />
-        </View>
-        <View className="w-full max-w-xs flex-row gap-2">
-          <PressableScale onPress={onBack} className="flex-1 py-3 rounded-full border border-white/20 items-center">
-            <Text className="text-white text-sm font-medium">Back</Text>
-          </PressableScale>
-          <PressableScale hapticStyle="success"
-            onPress={() => onSave(caloriesBurned === '' ? undefined : Number(caloriesBurned), notes || undefined)}
-            className="flex-1 py-3 rounded-full items-center" style={{ backgroundColor: colors.brandPrimaryDark }}
-          >
-            <Text className="text-white text-sm font-semibold">Save</Text>
-          </PressableScale>
-        </View>
-      </ScrollView>
     </Modal>
   );
 }

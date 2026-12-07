@@ -77,7 +77,7 @@ export default async function ({ check, errors, shot }) {
     await app.settle();
     check('making it up opens that session’s workout', (await page.getByText('Conventional Deadlift').count()) === 1);
     await playWorkout(app, [[[100, 5]], []]);
-    check('finishing shows the summary', (await page.getByText('Nice work on Full Body B!').count()) === 1);
+    check('finishing shows the summary', (await page.getByText('Workout complete', { exact: true }).count()) === 1);
     await page.getByText('Save', { exact: true }).last().click();
     await app.settle();
     const made = (await state()).workoutLogs.find((w) => w.workoutName === 'Full Body B');
