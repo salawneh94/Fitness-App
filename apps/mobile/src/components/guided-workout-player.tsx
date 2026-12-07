@@ -31,7 +31,8 @@ import WorkoutRecap from './workout-recap';
 import TextField from './ui/text-field';
 import PressableScale from '@/components/ui/pressable-scale';
 
-const REST_PRESETS = [30, 60, 90, 120, 180];
+/** One tap on the rest screen: a quarter of a minute more, or less. */
+const REST_STEP = 15;
 
 function formatClock(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60);
@@ -165,9 +166,12 @@ export default function GuidedWorkoutPlayer({
   }, [exercise.id]);
 
   // Each exercise rests for its own planned time — two minutes after squats, one after curls —
-  // rather than whatever the last exercise used. The presets on the rest screen still override it.
+  // rather than whatever the last exercise used. Time added or taken off on the rest screen holds
+  // for the rest of this exercise's sets (someone who needed longer after set 2 will after set 3),
+  // and the next exercise starts again from its own plan.
+  const plannedRest = exercise.restSec ?? defaultRestSec(exercise);
   useEffect(() => {
-    setRestDuration(exercise.restSec ?? defaultRestSec(exercise));
+    setRestDuration(plannedRest);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exercise.id]);
 
@@ -232,6 +236,12 @@ export default function GuidedWorkoutPlayer({
     // twenty seconds ago.
     setRestSeconds(restDuration);
     setResting(true);
+  }
+
+  /** Add (or with a negative step, take off) rest — on the clock now and for the next sets. */
+  function adjustRest(delta: number) {
+    setRestSeconds((left) => Math.max(0, (left ?? 0) + delta));
+    setRestDuration((d) => Math.max(REST_STEP, d + delta));
   }
 
   function goNext() {
@@ -300,20 +310,26 @@ export default function GuidedWorkoutPlayer({
           {resting ? (
             <>
               <Text className="text-sm uppercase tracking-wide text-white/50 mb-3">Rest</Text>
-              <Text className="text-6xl font-bold text-white mb-6">{formatClock(restSeconds ?? 0)}</Text>
-              <View className="flex-row gap-2 mb-8">
-                {REST_PRESETS.map((s) => (
-                  <PressableScale
-                    key={s}
-                    onPress={() => {
-                      setRestSeconds(s);
-                      setRestDuration(s);
-                    }}
-                    className="px-3 py-1.5 rounded-full border border-white/20"
-                  >
-                    <Text className="text-xs text-white/70">{s}s</Text>
-                  </PressableScale>
-                ))}
+              <Text accessibilityLabel={`Rest left: ${formatClock(restSeconds ?? 0)}`} className="text-6xl font-bold text-white mb-4" style={{ fontVariant: ['tabular-nums'] }}>
+                {formatClock(restSeconds ?? 0)}
+              </Text>
+              <View className="w-48 h-1.5 rounded-full overflow-hidden bg-white/10 mb-3">
+                <View className="h-full rounded-full" style={{ backgroundColor: colors.brandPrimary, width: `${Math.min(100, ((restSeconds ?? 0) / restDuration) * 100)}%` }} />
+              </View>
+              <Text accessibilityLabel="Rest length" className="text-sm text-white/60 mb-6">
+                {restDuration === plannedRest
+                  ? `${formatClock(plannedRest)} rest planned`
+                  : `${formatClock(restDuration)} rest · ${restDuration > plannedRest ? '+' : '−'}${Math.abs(restDuration - plannedRest)}s on the planned ${formatClock(plannedRest)}`}
+              </Text>
+              <View className="flex-row gap-3 mb-8">
+                <PressableScale hapticStyle="selection" accessibilityRole="button" accessibilityLabel={`${REST_STEP} seconds less rest`} onPress={() => adjustRest(-REST_STEP)}
+                  className="px-5 py-2.5 rounded-full border border-white/20">
+                  <Text className="text-base font-semibold text-white">−{REST_STEP}s</Text>
+                </PressableScale>
+                <PressableScale hapticStyle="selection" accessibilityRole="button" accessibilityLabel={`${REST_STEP} seconds more rest`} onPress={() => adjustRest(REST_STEP)}
+                  className="px-5 py-2.5 rounded-full" style={{ backgroundColor: tint(0.2) }}>
+                  <Text className="text-base font-semibold" style={{ color: colors.brandPrimary }}>+{REST_STEP}s</Text>
+                </PressableScale>
               </View>
               <View className="flex-row items-center gap-4">
                 <PressableScale accessibilityLabel={running ? 'Pause timer' : 'Resume timer'} accessibilityRole="button" onPress={() => setRunning((r) => !r)} className="w-14 h-14 rounded-full bg-white/10 items-center justify-center">

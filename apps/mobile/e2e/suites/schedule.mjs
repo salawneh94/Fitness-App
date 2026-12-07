@@ -116,6 +116,20 @@ export default async function ({ check, errors, shot }) {
   await page.getByLabel('Log set').click();
   await app.settle(200);
   check('rest runs for the exercise’s own time', (await page.getByText('1:30', { exact: true }).count()) + (await page.getByText('1:29', { exact: true }).count()) >= 1);
+  const restLength = async () => (await page.getByLabel('Rest length').textContent())?.trim();
+  const restLeft = async () => (await page.getByLabel(/^Rest left: /).getAttribute('aria-label'))?.replace('Rest left: ', '');
+  check('…and says how long that is', (await restLength()) === '1:30 rest planned', await restLength());
+  await page.getByLabel('Pause timer').click(); // hold the clock still while it's adjusted
+  const before = await restLeft();
+  await page.getByLabel('15 seconds more rest').click();
+  await page.getByLabel('15 seconds more rest').click();
+  const secs = (clock) => Number(clock.split(':')[0]) * 60 + Number(clock.split(':')[1]);
+  check('each +15s adds a quarter minute to the clock', secs(await restLeft()) - secs(before) === 30, `${before} → ${await restLeft()}`);
+  check('…and the length says what was added', (await restLength()) === '2:00 rest · +30s on the planned 1:30', await restLength());
+  await page.getByLabel('15 seconds less rest').click();
+  check('−15s takes it back off', secs(await restLeft()) - secs(before) === 15 && (await restLength()) === '1:45 rest · +15s on the planned 1:30', await restLength());
+  await shot(page, 'rest');
+  await page.getByLabel('Resume timer').click();
   await page.getByLabel('Skip rest').click();
   await page.getByText('Next Exercise', { exact: true }).click();
   await app.settle(200);
