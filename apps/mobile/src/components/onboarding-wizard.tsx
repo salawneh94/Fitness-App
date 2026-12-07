@@ -3,9 +3,10 @@ import { ArrowLeft, Minus, Plus, Check, Sparkles } from 'lucide-react-native';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '@/store/useAppStore';
-import type { ActivityLevel, Goal, Profile, Sex, UnitSystem } from '@fittrack/shared';
+import type { ActivityLevel, Allergen, Diet, Goal, Profile, Sex, UnitSystem } from '@fittrack/shared';
 import { ACTIVITY_LABELS, GOAL_LABELS, planDailyTargets, recommendPlan, colors } from '@fittrack/shared';
 import TargetPlanNote from './target-plan-note';
+import DietPicker from './diet-picker';
 import WeightInput from './ui/weight-input';
 import HeightInput from './ui/height-input';
 import UnitToggle from './ui/unit-toggle';
@@ -14,7 +15,7 @@ import PressableScale from '@/components/ui/pressable-scale';
 
 const GOALS: Goal[] = ['lose_fat', 'build_muscle', 'maintain', 'improve_endurance', 'general_health'];
 const ACTIVITIES: ActivityLevel[] = ['sedentary', 'light', 'moderate', 'active', 'very_active'];
-const STEP_COUNT = 8;
+const STEP_COUNT = 9;
 
 interface WizardForm {
   name: string;
@@ -29,6 +30,8 @@ interface WizardForm {
   activityLevel: ActivityLevel;
   preferredDaysPerWeek: number;
   unitSystem: UnitSystem;
+  diet: Diet;
+  allergies: Allergen[];
 }
 
 export default function OnboardingWizard() {
@@ -48,6 +51,8 @@ export default function OnboardingWizard() {
     activityLevel: 'moderate',
     preferredDaysPerWeek: 4,
     unitSystem: 'metric',
+    diet: 'anything',
+    allergies: [],
   });
 
   function patch(update: Partial<WizardForm>) {
@@ -75,6 +80,7 @@ export default function OnboardingWizard() {
     true,
     true,
     form.targetWeightKg >= 30 && form.timeframeWeeks >= 1,
+    true,
     true,
   ][step];
 
@@ -136,7 +142,13 @@ export default function OnboardingWizard() {
               onExpectations={(expectations) => patch({ expectations })}
             />
           )}
-          {step === 7 && <StepReview form={form} />}
+          {step === 7 && (
+            <View>
+              <StepHeader title="How do you eat?" sub="Recipes and food suggestions will follow this." />
+              <DietPicker diet={form.diet} allergies={form.allergies} onDiet={(diet) => patch({ diet })} onAllergies={(allergies) => patch({ allergies })} />
+            </View>
+          )}
+          {step === 8 && <StepReview form={form} />}
         </ScrollView>
 
         <PressableScale

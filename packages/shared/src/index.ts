@@ -25,3 +25,4 @@ export * from './muscles';
 export * from './fillWhatsLeft';
 export * from './timeFit';
 export * from './nextStep';
+export * from './diet';

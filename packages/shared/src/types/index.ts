@@ -1,3 +1,5 @@
+import type { Allergen, Diet } from '../diet';
+
 export type Sex = 'male' | 'female' | 'other';
 
 export type Goal = 'lose_fat' | 'maintain' | 'build_muscle' | 'improve_endurance' | 'general_health';
@@ -22,6 +24,10 @@ export interface Profile {
   createdAt: string;
   /** The plan template being followed and when it started — what makes "week 3" possible. */
   activePlan?: { templateId: string; startedOn: string };
+  /** How they eat — recipes and food suggestions follow it. Absent means no restriction. */
+  diet?: Diet;
+  /** Never suggested in a recipe. */
+  allergies?: Allergen[];
 }
 
 export interface WeightEntry {

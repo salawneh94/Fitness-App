@@ -11,6 +11,7 @@ import type {
   WeightEntry,
   WorkoutLogEntry,
 } from '@fittrack/shared';
+import { isAllergen, isDiet } from '@fittrack/shared';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 import { unsentOps, useSyncQueue, type SyncOp, type SyncTable } from './sync-queue';
@@ -71,6 +72,8 @@ function profileToRow(userId: string, p: Profile) {
     created_at: p.createdAt,
     plan_template_id: p.activePlan?.templateId ?? null,
     plan_started_on: p.activePlan?.startedOn ?? null,
+    diet: p.diet ?? 'anything',
+    allergies: p.allergies ?? [],
   };
 }
 
@@ -93,6 +96,9 @@ function profileFromRow(row: Record<string, any>): Profile {
       row.plan_template_id && row.plan_started_on
         ? { templateId: row.plan_template_id, startedOn: row.plan_started_on }
         : undefined,
+    diet: isDiet(row.diet) ? row.diet : 'anything',
+    // Unknown values (from a newer app version) are dropped rather than trusted.
+    allergies: Array.isArray(row.allergies) ? row.allergies.filter(isAllergen) : [],
   };
 }
 
