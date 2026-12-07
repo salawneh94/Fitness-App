@@ -10,6 +10,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useEntitlementStore } from '@/store/useEntitlementStore';
 import { useHydrated } from '@/store/useHydrated';
 import { pullRemote } from '@/lib/sync';
+import { refreshExerciseVideos } from '@/lib/exercise-videos';
 import { useSyncQueue } from '@/lib/sync-queue';
 import { initCrashReporting } from '@/lib/crash-reporting';
 import { useReminderStore } from '@/store/useReminderStore';
@@ -99,6 +100,8 @@ export default function RootLayout() {
     // Whether tonight's reminder is still warranted depends on what has been logged, so it is
     // re-evaluated on the same signals as sync rather than left on a fixed schedule.
     void useReminderStore.getState().refresh();
+    // Which exercises have the app's own demo clip — re-checked every few hours at most.
+    void refreshExerciseVideos();
 
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
@@ -107,6 +110,7 @@ export default function RootLayout() {
         void pullRemote(userId);
         void useSyncQueue.getState().flush();
         void useReminderStore.getState().refresh();
+        void refreshExerciseVideos();
       }
     });
     return () => subscription.remove();

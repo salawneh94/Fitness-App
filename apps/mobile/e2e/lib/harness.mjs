@@ -87,6 +87,8 @@ const NATURAL_KEY = {
   body_measurements: ['user_id', 'date'], water_entries: ['user_id', 'date'], scheduled_workouts: ['user_id', 'day'],
 };
 const ownerColumn = (table) => (table === 'profiles' ? 'id' : 'user_id');
+/** Tables everyone may read (RLS `using (true)`): the app's own content, not anyone's data. */
+const PUBLIC_READ = new Set(['exercise_videos']);
 
 let idCounter = 0;
 let clock = Date.parse('2026-10-03T00:00:00Z');
@@ -163,6 +165,19 @@ export function createBackend({ users = [{ id: UID, email: 's@example.com', pass
 
   const json = (route, status, body) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
+  /**
+   * Storage: public exercise videos are served from `backend.videoFiles` (path -> file on disk, a
+   * missing one is a 404); everything else answers as an empty list, as before.
+   */
+  async function storage(route) {
+    const url = new URL(route.request().url());
+    const m = url.pathname.match(/\/storage\/v1\/object\/public\/exercise-videos\/(.+)$/);
+    if (!m) return json(route, 200, []);
+    const file = backend.videoFiles?.[decodeURIComponent(m[1])];
+    if (!file) return route.fulfill({ status: 404, contentType: 'application/json', body: '{"error":"not found"}' });
+    return route.fulfill({ status: 200, contentType: 'video/mp4', path: file });
+  }
+
   async function rest(route) {
     const req = route.request();
     const url = new URL(req.url());
@@ -170,7 +185,7 @@ export function createBackend({ users = [{ id: UID, email: 's@example.com', pass
     const me = subOf(req.headers().authorization);
     const filters = [...url.searchParams].filter(([k]) => !['select', 'order', 'offset', 'limit', 'on_conflict', 'columns'].includes(k));
     const matches = (row) =>
-      row[ownerColumn(table)] === me && // row-level security: only ever the caller's own rows
+      (PUBLIC_READ.has(table) || row[ownerColumn(table)] === me) && // row-level security: only ever the caller's own rows
       filters.every(([col, expr]) => {
         const [op, ...rest] = expr.split('.');
         const value = rest.join('.');
@@ -277,7 +292,7 @@ export function createBackend({ users = [{ id: UID, email: 's@example.com', pass
     await page.route('**/rest/v1/**', guarded(rest));
     await page.route('**/auth/v1/**', guarded(auth));
     await page.route('**/functions/v1/**', guarded((route) => json(route, 200, {})));
-    await page.route('**/storage/v1/**', guarded((route) => json(route, 200, [])));
+    await page.route('**/storage/v1/**', guarded(storage));
   };
   backend.sessionFor = sessionFor;
   return backend;

@@ -50,7 +50,7 @@ export default async function ({ check, errors, shot }) {
   await app.settle();
   await shot(page, 'edit-food');
   await page.getByText('×2', { exact: true }).click();
-  await page.getByRole('radio', { name: 'Lunch' }).click();
+  await page.getByRole('radio', { name: 'Lunch', exact: true }).click();
   check('edit preview doubles the calories', (await page.getByText('600', { exact: true }).count()) === 1);
   await page.getByText('Save changes').click();
   await app.settle();

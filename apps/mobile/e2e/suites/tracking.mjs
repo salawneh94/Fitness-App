@@ -14,11 +14,13 @@ export default async function ({ check, errors, shot }) {
     const app = await openApp({ backend, errors });
     const { page, state } = app;
     const weight = page.getByLabel('Weight', { exact: true });
-    const save = () => page.getByText('Save', { exact: true }).first().click();
+    // The quick log's Save — not the next-step card's "Save weigh-in", which shows on mornings.
+    const saveButton = page.getByRole('button', { name: 'Save', exact: true }).first();
+    const save = () => saveButton.click();
 
     check('today’s weight is empty — the last weigh-in is only a hint', (await weight.inputValue()) === '' && (await weight.getAttribute('placeholder')) === '84',
       `value="${await weight.inputValue()}" placeholder="${await weight.getAttribute('placeholder')}"`);
-    check('Save is disabled with nothing entered', await page.getByText('Save', { exact: true }).first().evaluate((el) => el.closest('[aria-disabled]')?.getAttribute('aria-disabled') === 'true'));
+    check('Save is disabled with nothing entered', (await saveButton.getAttribute('aria-disabled')) === 'true');
 
     await page.getByRole('radio', { name: chip(2) }).click();
     await app.settle(200);

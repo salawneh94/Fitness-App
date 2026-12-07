@@ -137,6 +137,7 @@ function QuickLogFields({ date }: { date: string }) {
       )}
       <PressableScale
         hapticStyle="success"
+        accessibilityRole="button"
         onPress={save}
         disabled={nothingEntered}
         className="flex-row items-center justify-center gap-1.5 px-4 py-2 rounded-full self-start"

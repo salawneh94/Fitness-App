@@ -56,7 +56,8 @@
           "defaultChannel": "streak-reminder"
         }
       ],
-      "@sentry/react-native/expo"
+      "@sentry/react-native/expo",
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,
