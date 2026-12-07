@@ -89,7 +89,7 @@ describe('swapCandidates', () => {
 
   it('offers true substitutes first: squats for a squat, not calf raises', () => {
     const { close, other } = swapCandidates(findExercise('squat')!, lib);
-    expect(ids(close).sort()).toEqual(['front-squat', 'goblet-squat', 'leg-press']);
+    expect(ids(close).sort()).toEqual(['front-squat', 'goblet-squat', 'hack-squat', 'leg-press', 'smith-squat']);
     // The rest of "legs" is still offered — but separately, not as an equivalent.
     expect(ids(other)).toEqual(expect.arrayContaining(['leg-curl', 'calf-raise']));
     expect(ids(close)).not.toContain('calf-raise');

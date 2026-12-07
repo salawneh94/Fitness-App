@@ -6,16 +6,18 @@ the next time the app opens (within a few hours), with no app update.
 
 ## How many you need
 
-**60 exercises in total, one clip each.** Every swap, plan and day uses the same 60. You don't
-need a video per plan, per day or per variation. And you don't need all 60 at once: the
-**28 below are the only exercises in the built-in plans**, so they cover almost everything
-people actually do. Start there, most-used first.
+**129 exercises in total, one clip each.** Every swap, plan and day uses the same library, so you
+never need a video per plan or per day. And you don't need them all at once: the **28 below are
+the only exercises in the built-in plans**, so they cover almost everything people actually do.
+Start there, most-used first. The rest (cable and machine variations, single-arm versions,
+alternatives) only show when someone swaps or browses the library, and keep their YouTube demo
+until their clip is uploaded.
 
 | Batch | Clip file names |
 |---|---|
 | 1 | `barbell-row` `plank` `incline-db-press` `pull-up` `squat` `calf-raise` `bench-press` `lat-pulldown` `ohp` `lateral-raise` `tricep-pushdown` `leg-press` `russian-twist` |
 | 2 | `push-up` `dips` `deadlift` `face-pull` `barbell-curl` `hammer-curl` `lunge` `leg-curl` `rdl` `hanging-leg-raise` `burpee` `hip-thrust` `running` `jump-rope` `kettlebell-swing` |
-| Later | The other 32 (swap alternatives). `node scripts/upload-exercise-videos.mjs --missing` lists them. |
+| Later | The other 101 (variations and alternatives). `node scripts/upload-exercise-videos.mjs --missing` lists them. |
 
 ## What each clip should be
 

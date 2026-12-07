@@ -85,8 +85,8 @@ describe('exercisesForMuscle', () => {
 
   it('when swapping, puts the same movement first and different equipment before the same', () => {
     const list = exercisesForMuscle('quads', EXERCISE_LIBRARY, ex('squat')).map((e) => e.id);
-    const squats = ['goblet-squat', 'leg-press', 'front-squat']; // the squat pattern
-    expect(list.slice(0, 3).sort()).toEqual([...squats].sort());
+    const squats = ['goblet-squat', 'leg-press', 'front-squat', 'hack-squat', 'smith-squat']; // the squat pattern
+    expect(list.slice(0, squats.length).sort()).toEqual([...squats].sort());
     expect(list.indexOf('goblet-squat')).toBeLessThan(list.indexOf('front-squat')); // barbell, like the squat, last
     expect(list).not.toContain('squat');
   });

@@ -90,6 +90,99 @@ export const EXERCISE_LIBRARY: Exercise[] = [
   // No verified demo video yet — the modal falls back to the YouTube search link.
   { id: 'jumping-jack', name: 'Jumping Jacks', category: 'full_body', equipment: 'Bodyweight', videoUrl: demoSearchUrl('jumping jacks'), sets: 3, reps: '30-45s' },
   { id: 'thruster', name: 'Dumbbell Thruster', category: 'full_body', equipment: 'Dumbbells', videoUrl: demoSearchUrl('dumbbell thruster'), videoId: 'He4-ttcwthg', sets: 3, reps: '10-12' },
+  // --- Variations: machines, cables and the alternatives people actually use. No verified demo IDs
+  // yet: each falls back to its YouTube search until the app's own clip is uploaded.
+
+  // Chest (added)
+  { id: 'deficit-push-up', name: 'Deficit Push-Up', category: 'chest', equipment: 'Bodyweight', videoUrl: demoSearchUrl('deficit push up'), sets: 3, reps: '8-15' },
+  { id: 'incline-push-up', name: 'Incline Push-Up', category: 'chest', equipment: 'Bodyweight', videoUrl: demoSearchUrl('incline push up'), sets: 3, reps: '10-20' },
+  { id: 'incline-bench-press', name: 'Incline Barbell Bench Press', category: 'chest', equipment: 'Barbell', videoUrl: demoSearchUrl('incline barbell bench press'), sets: 4, reps: '6-10' },
+  { id: 'db-bench-press', name: 'Dumbbell Bench Press', category: 'chest', equipment: 'Dumbbells', videoUrl: demoSearchUrl('dumbbell bench press'), sets: 3, reps: '8-12' },
+  { id: 'machine-chest-press', name: 'Machine Chest Press', category: 'chest', equipment: 'Machine', videoUrl: demoSearchUrl('machine chest press'), sets: 3, reps: '8-12' },
+  { id: 'assisted-dips', name: 'Assisted Dip (Machine)', category: 'chest', equipment: 'Assisted Dip Machine', videoUrl: demoSearchUrl('assisted dip machine'), sets: 3, reps: '8-12' },
+  { id: 'high-to-low-cable-fly', name: 'High-to-Low Cable Fly', category: 'chest', equipment: 'Cable Machine', videoUrl: demoSearchUrl('high to low cable fly'), sets: 3, reps: '10-15' },
+  { id: 'low-to-high-cable-fly', name: 'Low-to-High Cable Fly', category: 'chest', equipment: 'Cable Machine', videoUrl: demoSearchUrl('low to high cable fly'), sets: 3, reps: '10-15' },
+  { id: 'db-fly', name: 'Dumbbell Fly', category: 'chest', equipment: 'Dumbbells', videoUrl: demoSearchUrl('dumbbell chest fly'), sets: 3, reps: '10-15' },
+
+  // Back (added)
+  { id: 'seated-cable-row', name: 'Seated Cable Row', category: 'back', equipment: 'Cable Machine', videoUrl: demoSearchUrl('seated cable row'), sets: 3, reps: '10-12' },
+  { id: 'single-arm-cable-row', name: 'Single-Arm Cable Row', category: 'back', equipment: 'Cable Machine', videoUrl: demoSearchUrl('single arm cable row'), sets: 3, reps: '10-12' },
+  { id: 'machine-row', name: 'Machine Row', category: 'back', equipment: 'Machine', videoUrl: demoSearchUrl('seated machine row'), sets: 3, reps: '10-12' },
+  { id: 'chin-up', name: 'Chin-Up', category: 'back', equipment: 'Bodyweight', videoUrl: demoSearchUrl('chin up'), sets: 3, reps: '6-10' },
+  { id: 'assisted-pull-up', name: 'Assisted Pull-Up (Machine)', category: 'back', equipment: 'Assisted Pull-Up Machine', videoUrl: demoSearchUrl('assisted pull up machine'), sets: 3, reps: '8-12' },
+  { id: 'close-grip-lat-pulldown', name: 'Close-Grip Lat Pulldown', category: 'back', equipment: 'Cable Machine', videoUrl: demoSearchUrl('close grip lat pulldown'), sets: 3, reps: '10-12' },
+  { id: 'single-arm-lat-pulldown', name: 'Single-Arm Lat Pulldown', category: 'back', equipment: 'Cable Machine', videoUrl: demoSearchUrl('single arm lat pulldown'), sets: 3, reps: '10-12' },
+  { id: 'straight-arm-pulldown', name: 'Straight-Arm Pulldown', category: 'back', equipment: 'Cable Machine', videoUrl: demoSearchUrl('straight arm cable pulldown'), sets: 3, reps: '12-15' },
+
+  // Lower back (added)
+  { id: 'back-extension-machine', name: 'Back Extension Machine', category: 'back', equipment: 'Machine', videoUrl: demoSearchUrl('back extension machine'), sets: 3, reps: '10-15' },
+  { id: 'back-extension-45', name: '45° Back Extension', category: 'back', equipment: 'Hyperextension Bench', videoUrl: demoSearchUrl('45 degree back extension'), sets: 3, reps: '10-15' },
+  { id: 'good-morning', name: 'Good Morning', category: 'back', equipment: 'Barbell', videoUrl: demoSearchUrl('barbell good morning'), sets: 3, reps: '8-12' },
+  { id: 'superman', name: 'Superman Raise', category: 'back', equipment: 'Bodyweight', videoUrl: demoSearchUrl('superman exercise'), sets: 3, reps: '10-15' },
+
+  // Shoulders (added)
+  { id: 'db-shoulder-press', name: 'Seated Dumbbell Shoulder Press', category: 'shoulders', equipment: 'Dumbbells', videoUrl: demoSearchUrl('seated dumbbell shoulder press'), sets: 3, reps: '8-12' },
+  { id: 'machine-shoulder-press', name: 'Machine Shoulder Press', category: 'shoulders', equipment: 'Machine', videoUrl: demoSearchUrl('machine shoulder press'), sets: 3, reps: '8-12' },
+  { id: 'cable-lateral-raise', name: 'Cable Lateral Raise', category: 'shoulders', equipment: 'Cable Machine', videoUrl: demoSearchUrl('cable lateral raise'), sets: 3, reps: '12-15' },
+  { id: 'machine-lateral-raise', name: 'Machine Lateral Raise', category: 'shoulders', equipment: 'Machine', videoUrl: demoSearchUrl('machine lateral raise'), sets: 3, reps: '12-15' },
+  { id: 'rear-delt-cable-fly', name: 'Rear Delt Cable Fly', category: 'shoulders', equipment: 'Cable Machine', videoUrl: demoSearchUrl('rear delt cable fly'), sets: 3, reps: '12-15' },
+  { id: 'reverse-pec-deck', name: 'Reverse Pec Deck', category: 'shoulders', equipment: 'Machine', videoUrl: demoSearchUrl('reverse pec deck rear delt'), sets: 3, reps: '12-15' },
+  { id: 'rear-delt-db-fly', name: 'Bent-Over Rear Delt Fly', category: 'shoulders', equipment: 'Dumbbells', videoUrl: demoSearchUrl('bent over rear delt dumbbell fly'), sets: 3, reps: '12-15' },
+  { id: 'db-shrug', name: 'Dumbbell Shrug', category: 'shoulders', equipment: 'Dumbbells', videoUrl: demoSearchUrl('dumbbell shrug'), sets: 3, reps: '10-15' },
+
+  // Biceps (added)
+  { id: 'db-curl', name: 'Dumbbell Bicep Curl', category: 'arms', equipment: 'Dumbbells', videoUrl: demoSearchUrl('dumbbell bicep curl'), sets: 3, reps: '10-12' },
+  { id: 'ez-bar-curl', name: 'EZ-Bar Curl', category: 'arms', equipment: 'EZ-Bar', videoUrl: demoSearchUrl('ez bar curl'), sets: 3, reps: '8-12' },
+  { id: 'incline-db-curl', name: 'Incline Dumbbell Curl', category: 'arms', equipment: 'Dumbbells', videoUrl: demoSearchUrl('incline dumbbell curl'), sets: 3, reps: '10-12' },
+  { id: 'cable-curl', name: 'Cable Bicep Curl', category: 'arms', equipment: 'Cable Machine', videoUrl: demoSearchUrl('cable bicep curl'), sets: 3, reps: '10-15' },
+  { id: 'bayesian-cable-curl', name: 'Bayesian Cable Curl', category: 'arms', equipment: 'Cable Machine', videoUrl: demoSearchUrl('bayesian cable curl'), sets: 3, reps: '10-15' },
+  { id: 'machine-curl', name: 'Machine Bicep Curl', category: 'arms', equipment: 'Machine', videoUrl: demoSearchUrl('machine bicep curl'), sets: 3, reps: '10-12' },
+  { id: 'concentration-curl', name: 'Concentration Curl', category: 'arms', equipment: 'Dumbbell', videoUrl: demoSearchUrl('concentration curl'), sets: 3, reps: '10-12' },
+
+  // Forearms (added)
+  { id: 'wrist-curl', name: 'Dumbbell Wrist Curl', category: 'arms', equipment: 'Dumbbells', videoUrl: demoSearchUrl('dumbbell wrist curl'), sets: 3, reps: '12-20' },
+  { id: 'reverse-wrist-curl', name: 'Reverse Wrist Curl', category: 'arms', equipment: 'Dumbbells', videoUrl: demoSearchUrl('reverse wrist curl'), sets: 3, reps: '12-20' },
+  { id: 'reverse-curl', name: 'Reverse-Grip EZ-Bar Curl', category: 'arms', equipment: 'EZ-Bar', videoUrl: demoSearchUrl('reverse grip ez bar curl'), sets: 3, reps: '10-12' },
+  { id: 'farmers-carry', name: 'Farmer\'s Carry', category: 'full_body', equipment: 'Dumbbells', videoUrl: demoSearchUrl('farmers carry walk'), sets: 3, reps: '30-45s' },
+  { id: 'dead-hang', name: 'Dead Hang', category: 'arms', equipment: 'Pull-Up Bar', videoUrl: demoSearchUrl('dead hang'), sets: 3, reps: '20-45s' },
+
+  // Triceps (added)
+  { id: 'rope-pushdown', name: 'Rope Pushdown', category: 'arms', equipment: 'Cable Machine', videoUrl: demoSearchUrl('rope tricep pushdown'), sets: 3, reps: '12-15' },
+  { id: 'single-arm-pushdown', name: 'Single-Arm Cable Pushdown', category: 'arms', equipment: 'Cable Machine', videoUrl: demoSearchUrl('single arm cable tricep pushdown'), sets: 3, reps: '12-15' },
+  { id: 'overhead-cable-extension', name: 'Overhead Cable Tricep Extension', category: 'arms', equipment: 'Cable Machine', videoUrl: demoSearchUrl('overhead cable tricep extension'), sets: 3, reps: '10-15' },
+  { id: 'db-overhead-extension', name: 'Dumbbell Overhead Tricep Extension', category: 'arms', equipment: 'Dumbbell', videoUrl: demoSearchUrl('dumbbell overhead tricep extension'), sets: 3, reps: '10-12' },
+  { id: 'single-arm-overhead-extension', name: 'Single-Arm Overhead Dumbbell Extension', category: 'arms', equipment: 'Dumbbell', videoUrl: demoSearchUrl('single arm overhead dumbbell tricep extension'), sets: 3, reps: '10-12' },
+  { id: 'tricep-kickback', name: 'Dumbbell Tricep Kickback', category: 'arms', equipment: 'Dumbbell', videoUrl: demoSearchUrl('dumbbell tricep kickback'), sets: 3, reps: '12-15' },
+  { id: 'bench-dip', name: 'Bench Dip', category: 'arms', equipment: 'Bodyweight', videoUrl: demoSearchUrl('bench dip'), sets: 3, reps: '10-15' },
+  { id: 'machine-dip', name: 'Seated Dip Machine', category: 'arms', equipment: 'Machine', videoUrl: demoSearchUrl('seated dip machine'), sets: 3, reps: '10-12' },
+
+  // Legs (added)
+  { id: 'hack-squat', name: 'Hack Squat', category: 'legs', equipment: 'Machine', videoUrl: demoSearchUrl('hack squat machine'), sets: 4, reps: '8-12' },
+  { id: 'smith-squat', name: 'Smith Machine Squat', category: 'legs', equipment: 'Smith Machine', videoUrl: demoSearchUrl('smith machine squat'), sets: 4, reps: '8-12' },
+  { id: 'reverse-lunge', name: 'Dumbbell Reverse Lunge', category: 'legs', equipment: 'Dumbbells', videoUrl: demoSearchUrl('dumbbell reverse lunge'), sets: 3, reps: '10-12' },
+  { id: 'seated-leg-curl', name: 'Seated Leg Curl', category: 'legs', equipment: 'Machine', videoUrl: demoSearchUrl('seated leg curl'), sets: 3, reps: '10-15' },
+  { id: 'nordic-curl', name: 'Nordic Hamstring Curl', category: 'legs', equipment: 'Bodyweight', videoUrl: demoSearchUrl('nordic hamstring curl'), sets: 3, reps: '4-8' },
+  { id: 'db-rdl', name: 'Dumbbell Romanian Deadlift', category: 'glutes', equipment: 'Dumbbells', videoUrl: demoSearchUrl('dumbbell romanian deadlift'), sets: 3, reps: '8-12' },
+  { id: 'single-leg-rdl', name: 'Single-Leg Romanian Deadlift', category: 'glutes', equipment: 'Dumbbell', videoUrl: demoSearchUrl('single leg romanian deadlift'), sets: 3, reps: '8-12' },
+  { id: 'seated-calf-raise', name: 'Seated Calf Raise', category: 'legs', equipment: 'Machine', videoUrl: demoSearchUrl('seated calf raise'), sets: 3, reps: '12-20' },
+  { id: 'single-leg-calf-raise', name: 'Single-Leg Calf Raise', category: 'legs', equipment: 'Bodyweight', videoUrl: demoSearchUrl('single leg calf raise'), sets: 3, reps: '12-20' },
+
+  // Glutes (added)
+  { id: 'hip-abduction', name: 'Hip Abduction Machine', category: 'glutes', equipment: 'Machine', videoUrl: demoSearchUrl('hip abduction machine'), sets: 3, reps: '12-20' },
+  { id: 'cable-pull-through', name: 'Cable Pull-Through', category: 'glutes', equipment: 'Cable Machine', videoUrl: demoSearchUrl('cable pull through'), sets: 3, reps: '12-15' },
+  { id: 'smith-hip-thrust', name: 'Smith Machine Hip Thrust', category: 'glutes', equipment: 'Smith Machine', videoUrl: demoSearchUrl('smith machine hip thrust'), sets: 3, reps: '8-12' },
+
+  // Core (added)
+  { id: 'hanging-knee-raise', name: 'Hanging Knee Raise', category: 'core', equipment: 'Pull-Up Bar', videoUrl: demoSearchUrl('hanging knee raise'), sets: 3, reps: '10-15' },
+  { id: 'reverse-crunch', name: 'Reverse Crunch', category: 'core', equipment: 'Bodyweight', videoUrl: demoSearchUrl('reverse crunch'), sets: 3, reps: '12-15' },
+  { id: 'decline-sit-up', name: 'Decline Sit-Up', category: 'core', equipment: 'Decline Bench', videoUrl: demoSearchUrl('decline sit up'), sets: 3, reps: '10-15' },
+  { id: 'cable-woodchopper', name: 'Cable Woodchopper', category: 'core', equipment: 'Cable Machine', videoUrl: demoSearchUrl('cable woodchopper'), sets: 3, reps: '10-12' },
+  { id: 'pallof-press', name: 'Pallof Press', category: 'core', equipment: 'Cable Machine', videoUrl: demoSearchUrl('pallof press'), sets: 3, reps: '10-12' },
+
+  // Cardio (added)
+  { id: 'incline-walk', name: 'Incline Treadmill Walk', category: 'cardio', equipment: 'Treadmill', videoUrl: demoSearchUrl('incline treadmill walk'), notes: '20-30 min brisk walk, incline 8-12%' },
+  { id: 'stair-climber', name: 'Stair Climber', category: 'cardio', equipment: 'Stair Climber', videoUrl: demoSearchUrl('stair climber machine'), notes: '15-20 min steady pace' },
+  { id: 'elliptical', name: 'Elliptical', category: 'cardio', equipment: 'Elliptical', videoUrl: demoSearchUrl('elliptical machine'), notes: '20-30 min moderate pace' },
 ];
 
 export function findExercise(id: string): Exercise | undefined {

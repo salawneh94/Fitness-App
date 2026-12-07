@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Clock, Footprints, Minus, Pencil, Plus, Trash2, Trophy, X, Zap } from 'lucide-react-native';
+import { BookOpen, ChevronRight, Clock, Footprints, Minus, Pencil, Plus, Trash2, Trophy, X, Zap } from 'lucide-react-native';
 import { Modal, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '@/store/useAppStore';
 import type { Exercise, ExerciseLogEntry, ScheduledWorkout, UnitSystem, Weekday, WorkoutLogEntry } from '@fittrack/shared';
 import {
+  EXERCISE_LIBRARY,
   MUSCLE_LABELS,
   muscleShare,
   colors,
@@ -24,6 +25,7 @@ import WorkoutDaySheet from '@/components/workout-day-sheet';
 import MuscleMap from '@/components/muscle-map';
 import GuidedWorkoutPlayer from '@/components/guided-workout-player';
 import ShortOnTime from '@/components/short-on-time';
+import ExerciseLibrary from '@/components/exercise-library';
 import { useTodaysWorkout } from '@/hooks/use-todays-workout';
 import TextField from '@/components/ui/text-field';
 import PressableScale from '@/components/ui/pressable-scale';
@@ -49,6 +51,7 @@ export default function WorkoutsScreen() {
   const [loggingDay, setLoggingDay] = useState<ScheduledWorkout | null>(null);
   const [playingWorkout, setPlayingWorkout] = useState<ScheduledWorkout | null>(null);
   const [loggingCardio, setLoggingCardio] = useState(false);
+  const [browsing, setBrowsing] = useState(false);
 
   const workoutForDay = (day: Weekday) => scheduledWorkouts.find((w) => w.day === day);
 
@@ -126,6 +129,26 @@ export default function WorkoutsScreen() {
         })()}
 
         {restInsight.shouldRest && <RestDayBanner consecutiveDays={restInsight.consecutiveTrainedDays} />}
+
+        <PressableScale
+          hapticStyle="selection"
+          accessibilityRole="button"
+          accessibilityLabel="Open exercise library"
+          onPress={() => setBrowsing(true)}
+          className="flex-row items-center gap-3 p-4 rounded-2xl border"
+          style={{ borderColor: colors.gridline, backgroundColor: colors.chartSurface }}
+        >
+          <BookOpen size={20} color={colors.brandPrimary} />
+          <View className="flex-1">
+            <Text className="text-sm font-semibold" style={{ color: colors.textPrimary }}>
+              Exercise library
+            </Text>
+            <Text className="text-xs" style={{ color: colors.textMuted }}>
+              {EXERCISE_LIBRARY.length} exercises by muscle and equipment, with demos
+            </Text>
+          </View>
+          <ChevronRight size={18} color={colors.textMuted} />
+        </PressableScale>
 
         <PressableScale
           hapticStyle="selection"
@@ -310,6 +333,7 @@ export default function WorkoutsScreen() {
         />
       )}
 
+      {browsing && <ExerciseLibrary onClose={() => setBrowsing(false)} />}
       {playingWorkout && (
         <GuidedWorkoutPlayer
           workout={playingWorkout}

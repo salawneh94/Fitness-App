@@ -29,3 +29,4 @@ export * from './diet';
 export * from './recipes';
 export * from './data/recipes';
 export * from './data/ingredients';
+export * from './exerciseBrowse';

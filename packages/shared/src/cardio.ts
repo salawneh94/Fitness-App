@@ -21,6 +21,8 @@ export function activityForExercise(exerciseId: string): CardioActivity {
   switch (exerciseId) {
     case 'running':
       return 'run';
+    case 'incline-walk':
+      return 'walk';
     case 'cycling':
       return 'cycle';
     case 'rowing-machine':
