@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { ArrowRight, CalendarCheck, Check, ChevronRight, Dumbbell, PlayCircle, Redo2, Sparkles } from 'lucide-react-native';
+import { ArrowRight, Wand2, CalendarCheck, Check, ChevronRight, Dumbbell, PlayCircle, Redo2, Sparkles } from 'lucide-react-native';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '@/store/useAppStore';
 import type { Exercise, ScheduledWorkout, UnitSystem, WeekDay } from '@fittrack/shared';
 import {
+  CUSTOM_PLAN_ID,
   PLAN_TEMPLATES,
   canMakeUpToday,
+  defaultTrainingPrefs,
   colors,
   foldMainLifts,
   nextFreeDay,
@@ -24,6 +26,7 @@ import {
 import Card from '@/components/ui/card';
 import ExerciseVideoModal from '@/components/exercise-video-modal';
 import GuidedWorkoutPlayer from '@/components/guided-workout-player';
+import PlanBuilder from '@/components/plan-builder';
 import PressableScale from '@/components/ui/pressable-scale';
 
 const fmtLoad = (kg: number, unit: UnitSystem) => `${Math.round(displayWeight(kg, unit) * 10) / 10} ${weightUnitLabel(unit)}`;
@@ -137,7 +140,7 @@ function YourPlanCard() {
             Your plan
           </Text>
           <Text className="text-lg font-bold" style={{ color: colors.textPrimary }}>
-            {template ? template.name : 'Your weekly schedule'}
+            {template ? template.name : profile.activePlan?.templateId === CUSTOM_PLAN_ID ? 'Your own plan' : 'Your weekly schedule'}
           </Text>
           <Text className="text-xs mt-0.5" style={{ color: colors.textMuted }}>
             {/* The split only when the name doesn't already say it ("Push / Pull / Legs" is both). */}
@@ -370,6 +373,8 @@ export default function PlansScreen() {
   const profile = useAppStore((s) => s.profile)!; // gated by root layout
   const schedule = useAppStore((s) => s.scheduledWorkouts);
   const applyPlan = useAppStore((s) => s.applyPlan);
+  const applyBuiltPlan = useAppStore((s) => s.applyBuiltPlan);
+  const [building, setBuilding] = useState(false);
   const recommendation = recommendPlan(profile);
   const activeId = profile.activePlan?.templateId ?? null;
   const hasSchedule = schedule.length > 0;
@@ -410,6 +415,37 @@ export default function PlansScreen() {
 
         {hasSchedule && <YourPlanCard />}
         <PlannedDeloads unit={profile.unitSystem} />
+
+        <PressableScale
+          hapticStyle="selection"
+          accessibilityRole="button"
+          accessibilityLabel="Build my plan"
+          onPress={() => setBuilding(true)}
+          className="flex-row items-center gap-3 p-4 rounded-2xl border"
+          style={{ backgroundColor: 'rgba(34,211,238,0.08)', borderColor: colors.brandPrimary }}
+        >
+          <Wand2 size={20} color={colors.brandPrimary} />
+          <View className="flex-1">
+            <Text className="text-sm font-semibold" style={{ color: colors.textPrimary }}>
+              {profile.trainingPrefs ? 'Rebuild my plan' : 'Build a plan around you'}
+            </Text>
+            <Text className="text-xs mt-0.5" style={{ color: colors.textSecondary }}>
+              Your days, gym or home, the kit you like, how often each muscle, and cardio.
+            </Text>
+          </View>
+          <ChevronRight size={18} color={colors.textMuted} />
+        </PressableScale>
+        {building && (
+          <PlanBuilder
+            initial={profile.trainingPrefs ?? defaultTrainingPrefs(profile)}
+            saveLabel={hasSchedule ? 'Replace my plan with this' : 'Use this plan'}
+            onClose={() => setBuilding(false)}
+            onSave={(prefs, days) => {
+              applyBuiltPlan(days, prefs);
+              setBuilding(false);
+            }}
+          />
+        )}
 
         <View className="mt-2">
           <Text className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: colors.textMuted }}>

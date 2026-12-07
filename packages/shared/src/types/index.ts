@@ -1,4 +1,5 @@
 import type { Allergen, Diet } from '../diet';
+import type { TrainingPrefs } from '../planBuilder';
 
 export type Sex = 'male' | 'female' | 'other';
 
@@ -33,6 +34,8 @@ export interface Profile {
   allergies?: Allergen[];
   /** Absent means the gym — what every profile before the question was set up for. */
   trainingStyle?: TrainingStyle;
+  /** The plan builder's last answers, so rebuilding starts from them. */
+  trainingPrefs?: TrainingPrefs;
 }
 
 export interface WeightEntry {

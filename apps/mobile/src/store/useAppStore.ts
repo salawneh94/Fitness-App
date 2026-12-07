@@ -9,6 +9,9 @@ import {
   isDeloadActive,
   todayISO,
   type BodyMeasurementEntry,
+  type BuiltDay,
+  type TrainingPrefs,
+  CUSTOM_PLAN_ID,
   type Deload,
   type SessionMove,
   type FoodEntry,
@@ -112,6 +115,8 @@ interface AppState {
   setScheduledWorkouts: (workouts: ScheduledWorkout[]) => void;
   /** Lay a plan template out as this week's schedule and start counting its weeks from today. */
   applyPlan: (template: WorkoutPlanTemplate) => void;
+  /** Lay out a plan from the plan builder, and remember the answers that made it. */
+  applyBuiltPlan: (days: BuiltDay[], prefs: TrainingPrefs) => void;
   addWorkoutLog: (entry: Omit<WorkoutLogEntry, 'id'>) => void;
   /** Correct a session after the fact — a mistyped weight shouldn't mean re-entering the lot. */
   updateWorkoutLog: (id: string, patch: Partial<Omit<WorkoutLogEntry, 'id'>>) => void;
@@ -362,6 +367,22 @@ export const useAppStore = create<AppState>()(
         const profile = get().profile;
         if (!profile) return;
         const next = { ...profile, activePlan: { templateId: template.id, startedOn: todayISO() } };
+        set({ profile: next });
+        const userId = currentUserId();
+        if (userId) push.profile(userId, next);
+      },
+
+      applyBuiltPlan: (days, prefs) => {
+        get().setScheduledWorkouts(days.map((d) => ({ id: uid(), day: d.day, name: d.name, exercises: d.exercises })));
+        const profile = get().profile;
+        if (!profile) return;
+        // 'custom' is no template: the Plans tab shows it as the user's own plan, without a block length.
+        const next = {
+          ...profile,
+          activePlan: { templateId: CUSTOM_PLAN_ID, startedOn: todayISO() },
+          trainingPrefs: prefs,
+          preferredDaysPerWeek: prefs.strengthDays.length,
+        };
         set({ profile: next });
         const userId = currentUserId();
         if (userId) push.profile(userId, next);

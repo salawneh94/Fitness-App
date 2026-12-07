@@ -20,7 +20,7 @@ export default async function ({ check, errors, shot }) {
     await page.getByRole('radio', { name: 'Calisthenics' }).click();
     await shot(page, 'signup');
     for (let i = 0; i < 3; i++) await next();
-    check('…and recommends a calisthenics plan', (await page.getByText(/We'll start you on Calisthenics/).count()) === 1);
+    check('…and recommends a calisthenics plan', (await page.getByText(/Or start on Calisthenics/).count()) === 1);
     await page.getByText('Start Tracking', { exact: true }).click();
     await app.settle(800);
     const s = await state();

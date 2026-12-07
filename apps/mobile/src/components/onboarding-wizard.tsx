@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { ArrowLeft, Minus, Plus, Check, Sparkles } from 'lucide-react-native';
+import { ArrowLeft, Minus, Plus, Check, Sparkles, Wand2 } from 'lucide-react-native';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppStore } from '@/store/useAppStore';
-import type { ActivityLevel, Allergen, Diet, Goal, Profile, Sex, TrainingStyle, UnitSystem } from '@fittrack/shared';
-import { ACTIVITY_LABELS, GOAL_LABELS, planDailyTargets, recommendPlan, colors } from '@fittrack/shared';
+import type { ActivityLevel, Allergen, BuiltDay, Diet, Goal, Profile, Sex, TrainingPrefs, TrainingStyle, UnitSystem } from '@fittrack/shared';
+import { ACTIVITY_LABELS, GOAL_LABELS, defaultTrainingPrefs, planDailyTargets, recommendPlan, colors } from '@fittrack/shared';
+import PlanBuilder from './plan-builder';
 import TargetPlanNote from './target-plan-note';
 import DietPicker from './diet-picker';
 import TrainingStylePicker from './training-style-picker';
@@ -39,7 +40,11 @@ interface WizardForm {
 export default function OnboardingWizard() {
   const setProfile = useAppStore((s) => s.setProfile);
   const applyPlan = useAppStore((s) => s.applyPlan);
+  const applyBuiltPlan = useAppStore((s) => s.applyBuiltPlan);
   const [step, setStep] = useState(0);
+  // A plan built in the plan builder from the last step, if they chose to; otherwise a ready-made one.
+  const [building, setBuilding] = useState(false);
+  const [built, setBuilt] = useState<{ prefs: TrainingPrefs; days: BuiltDay[] } | null>(null);
   const [form, setForm] = useState<WizardForm>({
     name: '',
     age: 28,
@@ -69,7 +74,9 @@ export default function OnboardingWizard() {
     // recommendPlan needs, so there's no reason to drop the user into an empty week and make
     // them go find the Plans tab. Only seed when the schedule is genuinely empty — a returning
     // user re-running onboarding shouldn't have their own plan overwritten.
-    if (useAppStore.getState().scheduledWorkouts.length === 0) {
+    if (built) {
+      applyBuiltPlan(built.days, built.prefs);
+    } else if (useAppStore.getState().scheduledWorkouts.length === 0) {
       const recommendation = recommendPlan(profile);
       if (recommendation) applyPlan(recommendation.template);
     }
@@ -153,8 +160,19 @@ export default function OnboardingWizard() {
               <DietPicker diet={form.diet} allergies={form.allergies} onDiet={(diet) => patch({ diet })} onAllergies={(allergies) => patch({ allergies })} />
             </View>
           )}
-          {step === 9 && <StepReview form={form} />}
+          {step === 9 && <StepReview form={form} built={built} onBuild={() => setBuilding(true)} />}
         </ScrollView>
+        {building && (
+          <PlanBuilder
+            initial={built?.prefs ?? defaultTrainingPrefs(form)}
+            saveLabel="Use this plan"
+            onClose={() => setBuilding(false)}
+            onSave={(prefs, days) => {
+              setBuilt({ prefs, days });
+              setBuilding(false);
+            }}
+          />
+        )}
 
         <PressableScale
           onPress={() => (step === STEP_COUNT - 1 ? finish() : setStep((s) => s + 1))}
@@ -417,7 +435,7 @@ function StepTarget({
   );
 }
 
-function StepReview({ form }: { form: WizardForm }) {
+function StepReview({ form, built, onBuild }: { form: WizardForm; built: { days: BuiltDay[] } | null; onBuild: () => void }) {
   const profile: Profile = { ...form, createdAt: new Date().toISOString() };
   const targets = planDailyTargets(profile);
   const recommendation = recommendPlan(profile);
@@ -448,7 +466,32 @@ function StepReview({ form }: { form: WizardForm }) {
       </View>
       <TargetPlanNote profile={profile} plan={targets} />
 
-      {recommendation && (
+      {built ? (
+        <View className="flex-row items-start gap-3 p-4 rounded-2xl border mt-4" style={{ backgroundColor: 'rgba(34,211,238,0.08)', borderColor: colors.brandPrimary }}>
+          <Sparkles size={18} color={colors.brandPrimary} style={{ marginTop: 2 }} />
+          <View className="flex-1">
+            <Text className="text-sm font-medium" style={{ color: colors.textPrimary }}>
+              Your own plan: {built.days.map((d) => d.day).join(', ')}
+            </Text>
+            <PressableScale hapticStyle="selection" accessibilityRole="button" onPress={onBuild}>
+              <Text className="text-xs mt-1" style={{ color: colors.brandPrimary }}>Change it</Text>
+            </PressableScale>
+          </View>
+        </View>
+      ) : (
+        <PressableScale hapticStyle="selection" accessibilityRole="button" accessibilityLabel="Build a plan around me" onPress={onBuild}
+          className="flex-row items-center gap-3 p-4 rounded-2xl border mt-4" style={{ borderColor: colors.gridline }}>
+          <Wand2 size={18} color={colors.brandPrimary} />
+          <View className="flex-1">
+            <Text className="text-sm font-medium" style={{ color: colors.textPrimary }}>Build a plan around me</Text>
+            <Text className="text-xs mt-0.5" style={{ color: colors.textSecondary }}>
+              2 minutes: your days, gym or home, favourite kit, muscles to focus on, cardio.
+            </Text>
+          </View>
+        </PressableScale>
+      )}
+
+      {!built && recommendation && (
         <View
           className="flex-row items-start gap-3 p-4 rounded-2xl border mt-4"
           style={{ backgroundColor: 'rgba(34,211,238,0.08)', borderColor: colors.brandPrimary }}
@@ -456,7 +499,7 @@ function StepReview({ form }: { form: WizardForm }) {
           <Sparkles size={18} color={colors.brandPrimary} style={{ marginTop: 2 }} />
           <View className="flex-1">
             <Text className="text-sm font-medium" style={{ color: colors.textPrimary }}>
-              We'll start you on {recommendation.template.name}
+              Or start on {recommendation.template.name}
             </Text>
             <Text className="text-xs mt-0.5" style={{ color: colors.textSecondary }}>
               {recommendation.reason} Swap it for any other plan from the Plans tab whenever you like.

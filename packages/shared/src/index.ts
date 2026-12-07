@@ -31,3 +31,4 @@ export * from './data/recipes';
 export * from './data/ingredients';
 export * from './exerciseBrowse';
 export * from './calisthenics';
+export * from './planBuilder';
