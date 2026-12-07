@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EXERCISE_LIBRARY } from './data/exercises';
-import { moveSeconds, warmupRoutine } from './warmupRoutine';
+import { cooldownRoutine, moveSeconds, warmupRoutine } from './warmupRoutine';
 
 const ex = (id: string, sets = 3) => ({ ...EXERCISE_LIBRARY.find((e) => e.id === id)!, sets });
 
@@ -43,5 +43,23 @@ describe('warmupRoutine', () => {
     expect(r.minutes).toBeLessThanOrEqual(8);
     expect(moveSeconds({ id: 'x', name: 'x', cue: '', targets: [], reps: 10, perSide: true })).toBe(60);
     expect(warmupRoutine([])).toBeNull();
+  });
+});
+
+describe('cooldownRoutine', () => {
+  it('static holds for the muscles trained, then breathing', () => {
+    const r = cooldownRoutine([ex('squat', 4), ex('rdl'), ex('leg-curl')])!;
+    expect(r.moves.at(-1)!.id).toBe('breathing');
+    expect(r.moves.slice(0, -1).every((m) => m.seconds && m.targets.some((t) => ['quads', 'glutes', 'hamstrings', 'lower_back', 'calves'].includes(t)))).toBe(true);
+    expect(r.moves.map((m) => m.id)).not.toContain('doorway-chest-stretch');
+  });
+  it('an upper day stretches the upper body', () => {
+    const r = cooldownRoutine([ex('bench-press', 4), ex('ohp'), ex('tricep-pushdown')])!;
+    expect(r.moves.map((m) => m.id)).toEqual(expect.arrayContaining(['doorway-chest-stretch', 'overhead-triceps']));
+    expect(r.minutes).toBeGreaterThanOrEqual(4);
+    expect(r.minutes).toBeLessThanOrEqual(8);
+  });
+  it('a held stretch per side takes twice its time', () => {
+    expect(moveSeconds({ id: 'x', name: 'x', cue: '', targets: [], seconds: 30, perSide: true })).toBe(60);
   });
 });

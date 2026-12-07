@@ -1,3 +1,4 @@
+import { countedSets } from './sets';
 import type { FoodEntry, Profile, ScheduledWorkout, WorkoutLogEntry } from './types';
 import type { PersonalRecord } from './records';
 import { recordsForLog } from './records';
@@ -87,7 +88,7 @@ export function weeklyRecap(input: RecapInput): WeeklyRecap {
   const overview = weekOverview(schedule, workoutLogs, weekEnd);
   const sessions = { done: overview.done, planned: overview.planned, extras: overview.extras };
   const weekLogs = workoutLogs.filter((l) => inWeek(l.date));
-  const sets = weekLogs.reduce((s, l) => s + (l.exerciseLogs ?? []).reduce((t, e) => t + e.sets.length, 0), 0);
+  const sets = weekLogs.reduce((s, l) => s + (l.exerciseLogs ?? []).reduce((t, e) => t + countedSets(e.sets).length, 0), 0);
   const records = weekLogs.flatMap((l) => recordsForLog(l, workoutLogs, unit));
 
   const thisCardio = cardioTotals(workoutLogs, weekStart, weekEnd);

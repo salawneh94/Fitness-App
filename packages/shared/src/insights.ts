@@ -1,3 +1,4 @@
+import { workingSets } from './sets';
 import type { FoodEntry, Profile, UnitSystem, WorkoutLogEntry } from './types';
 import { addDaysISO, planDailyTargets, SLEEP_GOAL_HOURS } from './calc';
 import { daysBetween, slopePerDay } from './trend';
@@ -147,8 +148,9 @@ function liftHistories(logs: WorkoutLogEntry[], from: string, to: string): LiftH
   for (const w of logs) {
     if (w.date < from || w.date > to) continue;
     for (const log of w.exerciseLogs ?? []) {
-      if (log.sets.length === 0) continue;
-      const top = log.sets.reduce((max, s) => Math.max(max, s.weightKg), 0);
+      const sets = workingSets(log.sets);
+      if (sets.length === 0) continue;
+      const top = sets.reduce((max, s) => Math.max(max, s.weightKg), 0);
       if (top <= 0) continue; // bodyweight work doesn't progress on load
       const entry = byExercise.get(log.exerciseId) ?? { id: log.exerciseId, name: log.exerciseName, sessions: [] };
       entry.sessions.push({ date: w.date, topWeightKg: top });

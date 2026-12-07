@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Flame, Pause, Play, PlayCircle, Plus, Repeat, SkipForward, X } from 'lucide-react-native';
+import { Check, ChevronLeft, ChevronRight, Flame, Link2, Pause, Play, PlayCircle, Plus, Repeat, SkipForward, TrendingDown, Unlink, X } from 'lucide-react-native';
 import { Modal, ScrollView, Text, View } from 'react-native';
-import type { CardioEntry, Exercise, ExerciseLogEntry, Feel, PersonalRecord, ScheduledWorkout, UnitSystem } from '@fittrack/shared';
+import type { CardioEntry, Exercise, ExerciseLogEntry, Feel, PersonalRecord, ScheduledWorkout, SetEntry, SetKind, UnitSystem } from '@fittrack/shared';
 import { colors, displayWeight, toKgFromDisplay, weightUnitLabel, tint } from '@fittrack/shared';
 import {
   EXERCISE_LIBRARY,
@@ -33,8 +33,17 @@ import WarmupPlayer from './warmup-player';
 import TextField from './ui/text-field';
 import PressableScale from '@/components/ui/pressable-scale';
 
-/** One tap on the rest screen: a quarter of a minute more, or less. */
+/** One tap on the rest banner: a quarter of a minute more, or less. */
 const REST_STEP = 15;
+/** Warm-up sets are light: a short breather between them is plenty. */
+const WARMUP_REST = 45;
+const SET_KINDS: { kind: SetKind; label: string }[] = [
+  { kind: 'warmup', label: 'Warm-up' },
+  { kind: 'working', label: 'Working' },
+  { kind: 'drop', label: 'Drop set' },
+];
+
+const workingCount = (sets: SetEntry[]) => sets.filter((s) => !s.kind).length;
 
 function formatClock(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60);
@@ -61,7 +70,7 @@ export default function GuidedWorkoutPlayer({
   onCancel: () => void;
 }) {
   const [exerciseIndex, setExerciseIndex] = useState(0);
-  const [setsByExercise, setSetsByExercise] = useState<Record<string, { weightKg: number; reps: number }[]>>({});
+  const [setsByExercise, setSetsByExercise] = useState<Record<string, SetEntry[]>>({});
   const [restSeconds, setRestSeconds] = useState<number | null>(null);
   const [restDuration, setRestDuration] = useState(90);
   const [resting, setResting] = useState(false);
@@ -86,8 +95,21 @@ export default function GuidedWorkoutPlayer({
   const routine = useMemo(() => warmupRoutine(exercises), [exercises]);
   const [warmingUp, setWarmingUp] = useState(false);
   const [warmedUp, setWarmedUp] = useState(false);
+  // Supersets: each exercise of a pair points at the other, and the pair sits side by side.
+  const [pairs, setPairs] = useState<Record<string, string>>({});
+  const [pairing, setPairing] = useState<'list' | 'library' | null>(null);
+  const [setKindDraft, setSetKindDraft] = useState<SetKind>('working');
+  /** What the current rest is after, and how long it was set for (for the bar). */
+  const [restAfter, setRestAfter] = useState<'set' | 'warmup'>('set');
+  const [restTotal, setRestTotal] = useState(90);
   const exercise = exercises[exerciseIndex];
-  const isLast = exerciseIndex === exercises.length - 1;
+  const partnerId = pairs[exercise.id];
+  const partnerIndex = partnerId ? exercises.findIndex((e) => e.id === partnerId) : -1;
+  const partner = partnerIndex >= 0 ? exercises[partnerIndex] : undefined;
+  /** First of a superset pair: "next" goes past both. */
+  const pairFirst = partnerIndex === exerciseIndex + 1;
+  const afterIndex = pairFirst ? exerciseIndex + 2 : exerciseIndex + 1;
+  const isLast = afterIndex >= exercises.length;
 
   const workoutLogs = useAppStore((s) => s.workoutLogs);
   const deload = useAppStore((s) => s.deloads.find((d) => d.exerciseId === exercise.id));
@@ -130,6 +152,15 @@ export default function GuidedWorkoutPlayer({
   const fmt = (kg: number) => Math.round(displayWeight(kg, unit) * 10) / 10;
 
   const setsForExercise = setsByExercise[exercise.id] ?? [];
+  const plannedSets = exercise.sets ?? 0;
+  const doneWorking = workingCount(setsForExercise);
+  const upNext =
+    doneWorking < plannedSets
+      ? `Up next: set ${doneWorking + 1} of ${plannedSets} · ${exercise.name}`
+      : isLast
+        ? 'All sets done — finish when you’re ready'
+        : `Up next: ${exercises[afterIndex].name}`;
+  const warmupsDone = setsForExercise.filter((x) => x.kind === 'warmup').length;
   const isCardio = exercise.category === 'cardio';
   const cardioLogged = cardioByExercise[exercise.id];
   const lastCardio = useMemo(() => {
@@ -178,6 +209,7 @@ export default function GuidedWorkoutPlayer({
   const plannedRest = exercise.restSec ?? defaultRestSec(exercise);
   useEffect(() => {
     setRestDuration(plannedRest);
+    setSetKindDraft('working');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exercise.id]);
 
@@ -233,21 +265,74 @@ export default function GuidedWorkoutPlayer({
     if (draftWeight === '' && draftReps === '') return;
     const weightKg = draftWeight === '' ? 0 : toKgFromDisplay(Number(draftWeight), unit);
     const reps = draftReps === '' ? 0 : Number(draftReps);
-    setSetsByExercise((prev) => ({
-      ...prev,
-      [exercise.id]: [...(prev[exercise.id] ?? []), { weightKg, reps }],
-    }));
     // The drafts are deliberately left alone rather than cleared: the next set is nearly always
     // the same weight, so emptying the fields would just ask them to retype what they entered
     // twenty seconds ago.
-    setRestSeconds(restDuration);
+    record(setKindDraft === 'working' ? { weightKg, reps } : { weightKg, reps, kind: setKindDraft });
+  }
+
+  function startRest(seconds: number, after: 'set' | 'warmup') {
+    setRestAfter(after);
+    setRestTotal(seconds);
+    setRestSeconds(seconds);
     setResting(true);
+  }
+
+  /**
+   * Log a set and decide what comes next. A warm-up set gets a short breather. In a superset the
+   * first exercise goes straight on to the second with no rest, and the second rests and then goes
+   * back to the first — until the first has all its sets.
+   */
+  function record(entry: SetEntry) {
+    setSetsByExercise((prev) => ({ ...prev, [exercise.id]: [...(prev[exercise.id] ?? []), entry] }));
+    if (entry.kind === 'warmup') return startRest(Math.min(WARMUP_REST, restDuration), 'warmup');
+    if (partner) {
+      if (pairFirst) {
+        setResting(false);
+        setRestSeconds(null);
+        setExerciseIndex(partnerIndex);
+        return;
+      }
+      const firstDone = workingCount(setsByExercise[partner.id] ?? []);
+      if (firstDone < (partner.sets ?? 0)) setExerciseIndex(partnerIndex);
+      return startRest(partner.restSec ?? defaultRestSec(partner), 'set');
+    }
+    startRest(restDuration, 'set');
+  }
+
+  /** Straight from the rest into a drop set: lighter by about a fifth, same exercise. */
+  function dropSetNow() {
+    const last = setsForExercise.at(-1);
+    setResting(false);
+    setRestSeconds(null);
+    setSetKindDraft('drop');
+    if (last && last.weightKg > 0) setDraftWeight(String(fmt(Math.round((last.weightKg * 0.8) / 2.5) * 2.5)));
+  }
+
+  /** Pair this exercise with another: it moves to sit right after this one. */
+  function supersetWith(other: Exercise) {
+    setExercises((prev) => {
+      const rest = prev.filter((e, i) => i !== exerciseIndex && e.id !== other.id);
+      const at = rest.findIndex((_, i) => i >= exerciseIndex);
+      const insertAt = at === -1 ? rest.length : exerciseIndex;
+      rest.splice(insertAt, 0, exercise, other.sets ? other : { ...other, sets: exercise.sets ?? 3 });
+      return rest;
+    });
+    setPairs((p) => ({ ...p, [exercise.id]: other.id, [other.id]: exercise.id }));
+    setPairing(null);
+  }
+  function unpair() {
+    setPairs((p) => {
+      const { [exercise.id]: _a, [partnerId]: _b, ...rest } = p;
+      return rest;
+    });
   }
 
   /** Add (or with a negative step, take off) rest — on the clock now and for the next sets. */
   function adjustRest(delta: number) {
     setRestSeconds((left) => Math.max(0, (left ?? 0) + delta));
-    setRestDuration((d) => Math.max(REST_STEP, d + delta));
+    setRestTotal((t) => Math.max(REST_STEP, t + delta));
+    if (restAfter === 'set') setRestDuration((d) => Math.max(REST_STEP, d + delta));
   }
 
   /** Warm-up done: the workout's clock starts now, not when the warm-up did. */
@@ -267,7 +352,7 @@ export default function GuidedWorkoutPlayer({
       setRunning(false);
       setShowFinish(true);
     } else {
-      setExerciseIndex((i) => Math.min(exercises.length - 1, i + 1));
+      setExerciseIndex(Math.min(exercises.length - 1, afterIndex));
     }
   }
 
@@ -280,7 +365,7 @@ export default function GuidedWorkoutPlayer({
   if (showFinish) {
     const exerciseLogs: ExerciseLogEntry[] = exercises
       .filter((ex) => (setsByExercise[ex.id] ?? []).length > 0)
-      .map((ex) => ({ exerciseId: ex.id, exerciseName: ex.name, sets: setsByExercise[ex.id] }));
+      .map((ex) => ({ exerciseId: ex.id, exerciseName: ex.name, sets: setsByExercise[ex.id], ...(pairs[ex.id] ? { supersetWith: pairs[ex.id] } : {}) }));
     const cardio = exercises.map((e) => cardioByExercise[e.id]).filter((c): c is CardioEntry => c !== undefined);
     const distanceKm = cardio.reduce((s, c) => s + (c.distanceKm ?? 0), 0);
     return (
@@ -322,41 +407,7 @@ export default function GuidedWorkoutPlayer({
           </View>
         </View>
 
-        <View className="flex-1 items-center justify-center px-6">
-          {resting ? (
-            <>
-              <Text className="text-sm uppercase tracking-wide text-white/50 mb-3">Rest</Text>
-              <Text accessibilityLabel={`Rest left: ${formatClock(restSeconds ?? 0)}`} className="text-6xl font-bold text-white mb-4" style={{ fontVariant: ['tabular-nums'] }}>
-                {formatClock(restSeconds ?? 0)}
-              </Text>
-              <View className="w-48 h-1.5 rounded-full overflow-hidden bg-white/10 mb-3">
-                <View className="h-full rounded-full" style={{ backgroundColor: colors.brandPrimary, width: `${Math.min(100, ((restSeconds ?? 0) / restDuration) * 100)}%` }} />
-              </View>
-              <Text accessibilityLabel="Rest length" className="text-sm text-white/60 mb-6">
-                {restDuration === plannedRest
-                  ? `${formatClock(plannedRest)} rest planned`
-                  : `${formatClock(restDuration)} rest · ${restDuration > plannedRest ? '+' : '−'}${Math.abs(restDuration - plannedRest)}s on the planned ${formatClock(plannedRest)}`}
-              </Text>
-              <View className="flex-row gap-3 mb-8">
-                <PressableScale hapticStyle="selection" accessibilityRole="button" accessibilityLabel={`${REST_STEP} seconds less rest`} onPress={() => adjustRest(-REST_STEP)}
-                  className="px-5 py-2.5 rounded-full border border-white/20">
-                  <Text className="text-base font-semibold text-white">−{REST_STEP}s</Text>
-                </PressableScale>
-                <PressableScale hapticStyle="selection" accessibilityRole="button" accessibilityLabel={`${REST_STEP} seconds more rest`} onPress={() => adjustRest(REST_STEP)}
-                  className="px-5 py-2.5 rounded-full" style={{ backgroundColor: tint(0.2) }}>
-                  <Text className="text-base font-semibold" style={{ color: colors.brandPrimary }}>+{REST_STEP}s</Text>
-                </PressableScale>
-              </View>
-              <View className="flex-row items-center gap-4">
-                <PressableScale accessibilityLabel={running ? 'Pause timer' : 'Resume timer'} accessibilityRole="button" onPress={() => setRunning((r) => !r)} className="w-14 h-14 rounded-full bg-white/10 items-center justify-center">
-                  {running ? <Pause size={22} color="white" /> : <Play size={22} color="white" />}
-                </PressableScale>
-                <PressableScale accessibilityLabel="Skip rest" accessibilityRole="button" onPress={() => setResting(false)} className="w-14 h-14 rounded-full items-center justify-center" style={{ backgroundColor: colors.brandPrimaryDark }}>
-                  <SkipForward size={22} color="white" />
-                </PressableScale>
-              </View>
-            </>
-          ) : (
+        <ScrollView className="flex-1" contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 16 }} keyboardShouldPersistTaps="handled">
             <View className="items-center w-full">
               {offerWarmup && (
                 <PressableScale accessibilityRole="button" accessibilityLabel={`Warm up first, about ${routine.minutes} min`} onPress={() => setWarmingUp(true)}
@@ -365,7 +416,7 @@ export default function GuidedWorkoutPlayer({
                     <Flame size={18} color={colors.brandPrimary} />
                   </View>
                   <View className="flex-1">
-                    <Text className="text-sm font-semibold text-white">Warm up first · ~{routine.minutes} min</Text>
+                    <Text className="text-sm font-semibold text-white">Dynamic warm-up · ~{routine.minutes} min</Text>
                     <Text className="text-xs text-white/60">{routine.reason}</Text>
                   </View>
                   <ChevronRight size={16} color="rgba(255,255,255,0.5)" />
@@ -399,6 +450,12 @@ export default function GuidedWorkoutPlayer({
                     <Text className="text-sm text-white/70">Swap exercise</Text>
                   </PressableScale>
                 )}
+                {!partner && !isCardio && (
+                  <PressableScale accessibilityRole="button" accessibilityLabel={`Superset ${exercise.name}`} onPress={() => setPairing('list')} className="flex-row items-center gap-1.5">
+                    <Link2 size={15} color="rgba(255,255,255,0.7)" />
+                    <Text className="text-sm text-white/70">Superset</Text>
+                  </PressableScale>
+                )}
               </View>
               {swapping && (
                 <ExercisePicker
@@ -414,6 +471,55 @@ export default function GuidedWorkoutPlayer({
                 />
               )}
               {showVideo && <ExerciseVideoModal exercise={exercise} onClose={() => setShowVideo(false)} />}
+
+              {partner && (
+                <View className="flex-row items-center gap-2 px-3 py-2 rounded-full mb-6" style={{ backgroundColor: tint(0.12) }} accessibilityLabel={`Superset with ${partner.name}`}>
+                  <Link2 size={14} color={colors.brandPrimary} />
+                  <Text className="text-xs text-white">
+                    Superset {pairFirst ? '1 of 2' : '2 of 2'} · {pairFirst ? `then ${partner.name}, no rest` : `with ${partner.name}, then rest`}
+                  </Text>
+                  <PressableScale accessibilityRole="button" accessibilityLabel="Undo superset" onPress={unpair} className="ml-1">
+                    <Unlink size={14} color="rgba(255,255,255,0.6)" />
+                  </PressableScale>
+                </View>
+              )}
+              {pairing === 'list' && (
+                <Modal visible transparent animationType="fade" onRequestClose={() => setPairing(null)}>
+                  <View className="flex-1 justify-end" style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}>
+                    <View className="rounded-t-3xl p-5 pb-10 gap-2" style={{ backgroundColor: colors.surfaceSolid }}>
+                      <Text className="text-lg font-bold" style={{ color: colors.textPrimary }}>Superset {exercise.name} with…</Text>
+                      <Text className="text-xs mb-2" style={{ color: colors.textMuted }}>
+                        Back to back with no rest between, then rest after the pair. Opposing muscles (chest and back, biceps and triceps) pair best.
+                      </Text>
+                      {exercises
+                        .filter((e) => e.id !== exercise.id && e.category !== 'cardio' && !pairs[e.id] && (setsByExercise[e.id] ?? []).length === 0)
+                        .map((e) => (
+                          <PressableScale key={e.id} accessibilityRole="button" accessibilityLabel={`Pair with ${e.name}`} onPress={() => supersetWith(e)}
+                            className="flex-row items-center justify-between px-4 py-3 rounded-2xl" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
+                            <Text className="text-sm" style={{ color: colors.textPrimary }}>{e.name}</Text>
+                            <Text className="text-xs" style={{ color: colors.textMuted }}>in this workout</Text>
+                          </PressableScale>
+                        ))}
+                      <PressableScale accessibilityRole="button" onPress={() => setPairing('library')} className="px-4 py-3 rounded-2xl border" style={{ borderColor: colors.gridline }}>
+                        <Text className="text-sm font-medium" style={{ color: colors.brandPrimary }}>Choose from the library…</Text>
+                      </PressableScale>
+                      <PressableScale accessibilityRole="button" onPress={() => setPairing(null)} className="items-center py-3">
+                        <Text className="text-sm" style={{ color: colors.textMuted }}>Cancel</Text>
+                      </PressableScale>
+                    </View>
+                  </View>
+                </Modal>
+              )}
+              {pairing === 'library' && (
+                <ExercisePicker
+                  title={`Superset ${exercise.name} with`}
+                  like={exercise}
+                  exclude={exercises.map((e) => e.id)}
+                  actions={[{ key: 'pair', label: 'Superset with this' }]}
+                  onClose={() => setPairing(null)}
+                  onPick={(e) => supersetWith(e)}
+                />
+              )}
 
               {isCardio ? (
                 cardioLogged ? (
@@ -463,18 +569,32 @@ export default function GuidedWorkoutPlayer({
                 )
               ) : (
               <>
-              {setsForExercise.length > 0 && (
-                <View className="flex-row flex-wrap justify-center gap-2 mb-6">
-                  {setsForExercise.map((s, i) => (
-                    <View key={i} className="flex-row items-center gap-1 bg-white/10 rounded-full px-3 py-1.5">
-                      <Check size={12} color={colors.brandPrimary} />
-                      <Text className="text-xs text-white">
-                        {timed
-                          ? `${s.reps} s`
-                          : s.weightKg > 0
-                            ? `${Math.round(displayWeight(s.weightKg, unit) * 10) / 10} ${weightUnitLabel(unit)} × ${s.reps}`
-                            : `${s.reps} reps`}
-                      </Text>
+              {/* What's done and what's left: logged sets, then a slot for each planned set to go. */}
+              {(setsForExercise.length > 0 || plannedSets > 0) && (
+                <View className="flex-row flex-wrap justify-center gap-2 mb-6" accessibilityLabel={`${doneWorking} of ${plannedSets} working sets done`}>
+                  {(() => {
+                    let n = 0;
+                    return setsForExercise.map((x, i) => {
+                      const tag = x.kind === 'warmup' ? 'W' : x.kind === 'drop' ? 'D' : String(++n);
+                      return (
+                        <View key={i} className="flex-row items-center gap-1.5 rounded-full px-3 py-1.5"
+                          style={{ backgroundColor: x.kind === 'warmup' ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.1)' }}
+                          accessibilityLabel={`${x.kind === 'warmup' ? 'Warm-up set' : x.kind === 'drop' ? 'Drop set' : `Set ${n}`}`}>
+                          <Text className="text-[10px] font-bold" style={{ color: x.kind === 'drop' ? colors.statusWarning : x.kind === 'warmup' ? 'rgba(255,255,255,0.45)' : colors.brandPrimary }}>{tag}</Text>
+                          <Text className="text-xs" style={{ color: x.kind === 'warmup' ? 'rgba(255,255,255,0.6)' : 'white' }}>
+                            {timed
+                              ? `${x.reps} s`
+                              : x.weightKg > 0
+                                ? `${Math.round(displayWeight(x.weightKg, unit) * 10) / 10} ${weightUnitLabel(unit)} × ${x.reps}`
+                                : `${x.reps} reps`}
+                          </Text>
+                        </View>
+                      );
+                    });
+                  })()}
+                  {Array.from({ length: Math.max(0, plannedSets - doneWorking) }, (_, i) => (
+                    <View key={`todo${i}`} className="rounded-full px-3 py-1.5 border border-dashed border-white/20">
+                      <Text className="text-xs text-white/40">Set {doneWorking + i + 1}</Text>
                     </View>
                   ))}
                 </View>
@@ -561,19 +681,44 @@ export default function GuidedWorkoutPlayer({
                 </View>
               )}
 
-              {/* Lighter sets to work up to the first working set — not logged, they don't count. */}
-              {warmups.length > 0 && setsForExercise.length === 0 && (
+              {/* Lighter sets to work up to the first working set. Tap one when it's done: it's logged as a
+                  warm-up, which counts towards nothing — not volume, records or next time's weight. */}
+              {warmups.length > 0 && doneWorking === 0 && (
                 <View className="items-center mb-5 px-4" accessibilityLabel={`Warm up: ${warmups.map((w) => `${fmt(w.weightKg)} ${weightUnitLabel(unit)} × ${w.reps}`).join(', ')}`}>
-                  <Text className="text-[11px] uppercase tracking-wide text-white/40 mb-1.5">Warm up first</Text>
+                  <Text className="text-[11px] uppercase tracking-wide text-white/40 mb-1.5">Warm-up sets · tap when done</Text>
                   <View className="flex-row flex-wrap justify-center gap-1.5">
-                    {warmups.map((w, i) => (
-                      <View key={i} className="rounded-full px-2.5 py-1 border border-white/15">
-                        <Text className="text-xs text-white/70">
-                          {fmt(w.weightKg)} {weightUnitLabel(unit)} × {w.reps}
-                        </Text>
-                      </View>
-                    ))}
+                    {warmups.map((w, i) => {
+                      const done = i < warmupsDone;
+                      return (
+                        <PressableScale key={i} hapticStyle="selection" accessibilityRole="button" disabled={done}
+                          accessibilityLabel={`Log warm-up set ${fmt(w.weightKg)} ${weightUnitLabel(unit)} × ${w.reps}`}
+                          onPress={() => record({ weightKg: w.weightKg, reps: w.reps, kind: 'warmup' })}
+                          className="flex-row items-center gap-1 rounded-full px-2.5 py-1 border"
+                          style={{ borderColor: done ? tint(0.5) : 'rgba(255,255,255,0.15)', backgroundColor: done ? tint(0.12) : 'transparent' }}>
+                          {done && <Check size={11} color={colors.brandPrimary} />}
+                          <Text className="text-xs" style={{ color: done ? colors.brandPrimary : 'rgba(255,255,255,0.7)' }}>
+                            {fmt(w.weightKg)} {weightUnitLabel(unit)} × {w.reps}
+                          </Text>
+                        </PressableScale>
+                      );
+                    })}
                   </View>
+                </View>
+              )}
+
+              {/* What the next set is: most are working sets; a warm-up or a drop set is one tap. */}
+              {!timed && (
+                <View className="flex-row gap-1.5 mb-3" accessibilityRole="radiogroup" accessibilityLabel="Set type">
+                  {SET_KINDS.map(({ kind, label }) => {
+                    const on = setKindDraft === kind;
+                    return (
+                      <PressableScale key={kind} hapticStyle="selection" accessibilityRole="radio" aria-checked={on} accessibilityLabel={`${label} set type`}
+                        onPress={() => setSetKindDraft(kind)} className="px-3 py-1.5 rounded-full border"
+                        style={{ borderColor: on ? colors.brandPrimary : 'rgba(255,255,255,0.15)', backgroundColor: on ? tint(0.16) : 'transparent' }}>
+                        <Text className="text-xs font-medium" style={{ color: on ? colors.brandPrimary : 'rgba(255,255,255,0.6)' }}>{label}</Text>
+                      </PressableScale>
+                    );
+                  })}
                 </View>
               )}
 
@@ -607,10 +752,61 @@ export default function GuidedWorkoutPlayer({
               </>
               )}
             </View>
-          )}
-        </View>
+        </ScrollView>
 
-        <View className="flex-row items-center justify-between px-6 pt-6 pb-8 gap-3">
+        {/* Rest sits underneath, so the sets done and still to do stay in view. */}
+        {resting && (
+          <View className="mx-4 rounded-3xl p-4 gap-3" style={{ backgroundColor: colors.surfaceSolid, borderWidth: 1, borderColor: tint(0.3) }} accessibilityLabel="Rest">
+            <View className="flex-row items-center gap-3">
+              <View className="flex-1">
+                <Text className="text-[11px] uppercase tracking-wide" style={{ color: colors.textMuted }}>Rest</Text>
+                <Text accessibilityLabel={`Rest left: ${formatClock(restSeconds ?? 0)}`} className="text-4xl font-bold" style={{ color: colors.textPrimary, fontVariant: ['tabular-nums'] }}>
+                  {formatClock(restSeconds ?? 0)}
+                </Text>
+              </View>
+              <PressableScale hapticStyle="selection" accessibilityRole="button" accessibilityLabel={`${REST_STEP} seconds less rest`} onPress={() => adjustRest(-REST_STEP)}
+                className="px-3 py-2 rounded-full border" style={{ borderColor: colors.gridline }}>
+                <Text className="text-sm font-semibold" style={{ color: colors.textPrimary }}>−{REST_STEP}s</Text>
+              </PressableScale>
+              <PressableScale hapticStyle="selection" accessibilityRole="button" accessibilityLabel={`${REST_STEP} seconds more rest`} onPress={() => adjustRest(REST_STEP)}
+                className="px-3 py-2 rounded-full" style={{ backgroundColor: tint(0.2) }}>
+                <Text className="text-sm font-semibold" style={{ color: colors.brandPrimary }}>+{REST_STEP}s</Text>
+              </PressableScale>
+              <PressableScale accessibilityLabel={running ? 'Pause timer' : 'Resume timer'} accessibilityRole="button" onPress={() => setRunning((r) => !r)} className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>
+                {running ? <Pause size={18} color={colors.textPrimary} /> : <Play size={18} color={colors.textPrimary} />}
+              </PressableScale>
+              <PressableScale accessibilityLabel="Skip rest" accessibilityRole="button" onPress={() => setResting(false)} className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: colors.brandPrimaryDark }}>
+                <SkipForward size={18} color="white" />
+              </PressableScale>
+            </View>
+            <View className="h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>
+              <View className="h-full rounded-full" style={{ backgroundColor: colors.brandPrimary, width: `${Math.min(100, ((restSeconds ?? 0) / restTotal) * 100)}%` }} />
+            </View>
+            <View className="flex-row items-center justify-between gap-2">
+              <View className="flex-1">
+                <Text accessibilityLabel="Rest length" className="text-xs" style={{ color: colors.textMuted }}>
+                  {restAfter === 'warmup'
+                    ? 'Short rest after a warm-up set'
+                    : restDuration === plannedRest
+                      ? `${formatClock(plannedRest)} rest planned`
+                      : `${formatClock(restDuration)} rest · ${restDuration > plannedRest ? '+' : '−'}${Math.abs(restDuration - plannedRest)}s on the planned ${formatClock(plannedRest)}`}
+                </Text>
+                <Text accessibilityLabel="Up next" className="text-sm font-medium" style={{ color: colors.textPrimary }} numberOfLines={2}>
+                  {upNext}
+                </Text>
+              </View>
+              {!partner && restAfter === 'set' && setsForExercise.at(-1) && !setsForExercise.at(-1)!.kind && setsForExercise.at(-1)!.weightKg > 0 && (
+                <PressableScale hapticStyle="selection" accessibilityRole="button" accessibilityLabel="Drop set now" onPress={dropSetNow}
+                  className="flex-row items-center gap-1.5 px-3 py-2 rounded-full border" style={{ borderColor: colors.gridline }}>
+                  <TrendingDown size={14} color={colors.textSecondary} />
+                  <Text className="text-xs font-medium" style={{ color: colors.textSecondary }}>Drop set</Text>
+                </PressableScale>
+              )}
+            </View>
+          </View>
+        )}
+
+        <View className="flex-row items-center justify-between px-6 pt-4 pb-8 gap-3">
           <PressableScale
             onPress={goPrev}
             disabled={exerciseIndex === 0}

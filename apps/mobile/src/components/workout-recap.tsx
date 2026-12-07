@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, Share2, Sparkles, Trophy } from 'lucide-react-native';
+import { AlertCircle, CheckCircle2, ChevronRight, Share2, Sparkles, Trophy, Wind } from 'lucide-react-native';
 import { Animated, Modal, ScrollView, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import type { Exercise, ExerciseLogEntry, Feel, PersonalRecord, ScheduledWorkout } from '@fittrack/shared';
+import type { Exercise, ExerciseLogEntry, Feel, PersonalRecord, ScheduledWorkout, SetEntry } from '@fittrack/shared';
 import {
   FEELS,
   MUSCLE_LABELS,
   colors,
   compareToLast,
+  cooldownRoutine,
+  countedSets,
   feelFactors,
   feelPattern,
   lifetimeMilestone,
@@ -21,6 +23,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { useAdaptiveTargets } from '@/hooks/use-adaptive-targets';
 import { shareView } from '@/lib/share-card';
 import Confetti from './confetti';
+import WarmupPlayer from './warmup-player';
 import MuscleMap from './muscle-map';
 import TextField from './ui/text-field';
 import PressableScale from './ui/pressable-scale';
@@ -66,7 +69,7 @@ export default function WorkoutRecap({
   workout: ScheduledWorkout;
   exercises: Exercise[];
   exerciseLogs: ExerciseLogEntry[];
-  setsByExercise: Record<string, { weightKg: number; reps: number }[]>;
+  setsByExercise: Record<string, SetEntry[]>;
   durationMin: number;
   records: PersonalRecord[];
   distanceLabel: string | null;
@@ -83,11 +86,14 @@ export default function WorkoutRecap({
   const [feel, setFeel] = useState<Feel | undefined>();
   const [shareNote, setShareNote] = useState<string | null>(null);
   const card = useRef<View>(null);
+  const cooldown = useMemo(() => cooldownRoutine(exercises.filter((e) => countedSets(setsByExercise[e.id] ?? []).length > 0 || e.category === 'cardio')), [exercises, setsByExercise]);
+  const [stretching, setStretching] = useState(false);
+  const [stretched, setStretched] = useState(false);
 
   const today = todayISO();
   const bodyweight = profile.weightKg;
-  const worked = exercises.map((e) => ({ exercise: e, sets: (setsByExercise[e.id] ?? []).length }));
-  const totalSets = Object.values(setsByExercise).reduce((s, sets) => s + sets.length, 0);
+  const worked = exercises.map((e) => ({ exercise: e, sets: countedSets(setsByExercise[e.id] ?? []).length }));
+  const totalSets = Object.values(setsByExercise).reduce((s, sets) => s + countedSets(sets).length, 0);
   const volume = useMemo(() => sessionVolume(exerciseLogs, bodyweight), [exerciseLogs, bodyweight]);
   const equivalent = volumeEquivalent(volume);
   const milestone = useMemo(() => {
@@ -202,6 +208,24 @@ export default function WorkoutRecap({
           <Text className="text-sm font-semibold text-white">Share</Text>
         </PressableScale>
         {shareNote && <Text className="text-xs text-white/60 -mt-2">{shareNote}</Text>}
+
+        {cooldown && (
+          <PressableScale accessibilityRole="button" accessibilityLabel={stretched ? 'Cool-down done' : `Cool down, about ${cooldown.minutes} min of stretching`} disabled={stretched}
+            onPress={() => setStretching(true)} className="w-full flex-row items-center gap-3 p-4 rounded-2xl" style={{ maxWidth: 380, backgroundColor: 'rgba(255,255,255,0.06)' }}>
+            <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: tint(0.18) }}>
+              {stretched ? <CheckCircle2 size={18} color={colors.statusGood} /> : <Wind size={18} color={colors.brandPrimary} />}
+            </View>
+            <View className="flex-1">
+              <Text className="text-sm font-semibold text-white">{stretched ? 'Stretched — nice' : `Cool down · ~${cooldown.minutes} min stretch`}</Text>
+              {!stretched && <Text className="text-xs text-white/60">{cooldown.reason}</Text>}
+            </View>
+            {!stretched && <ChevronRight size={16} color="rgba(255,255,255,0.5)" />}
+          </PressableScale>
+        )}
+        {stretching && cooldown && (
+          <WarmupPlayer routine={cooldown} title="Cool-down" doneLabel="Done" stage={(i) => (i === cooldown.moves.length - 1 ? 'Wind down' : 'Static stretch')}
+            onDone={() => { setStretching(false); setStretched(true); }} onClose={() => setStretching(false)} />
+        )}
 
         {milestone && (
           <View className="w-full flex-row items-center gap-3 p-4 rounded-2xl" style={{ maxWidth: 380, backgroundColor: tint(0.14) }} accessibilityLabel={`Milestone: ${milestone.text}`}>

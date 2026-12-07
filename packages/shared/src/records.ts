@@ -1,3 +1,4 @@
+import { workingSets } from './sets';
 import type { ExerciseLogEntry, SetEntry, UnitSystem, WorkoutLogEntry } from './types';
 import { estimate1RM } from './calc';
 import { displayWeight, weightUnitLabel } from './units';
@@ -28,7 +29,7 @@ function load(kg: number, unit: UnitSystem): string {
 }
 
 function setsFor(history: WorkoutLogEntry[], exerciseId: string): SetEntry[] {
-  return history.flatMap((w) => w.exerciseLogs?.filter((e) => e.exerciseId === exerciseId).flatMap((e) => e.sets) ?? []);
+  return history.flatMap((w) => w.exerciseLogs?.filter((e) => e.exerciseId === exerciseId).flatMap((e) => workingSets(e.sets)) ?? []);
 }
 
 function bestEstimate(sets: SetEntry[]): { e1rm: number; set: SetEntry } | null {
@@ -65,7 +66,7 @@ function maxRepsAt(sets: SetEntry[], weightKg: number): number {
 export function findPersonalRecords(session: ExerciseLogEntry[], history: WorkoutLogEntry[], unit: UnitSystem): PersonalRecord[] {
   const records: PersonalRecord[] = [];
   for (const ex of session) {
-    const sets = ex.sets.filter((s) => s.reps > 0);
+    const sets = workingSets(ex.sets).filter((s) => s.reps > 0);
     if (sets.length === 0) continue;
     const before = setsFor(history, ex.exerciseId).filter((s) => s.reps > 0);
     if (before.length === 0) continue;

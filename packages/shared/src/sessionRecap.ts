@@ -1,3 +1,4 @@
+import { countedSets } from './sets';
 import type { ExerciseLogEntry, FoodEntry, SleepEntry, WorkoutLogEntry } from './types';
 import { findExercise } from './data/exercises';
 import { equipmentKind } from './exerciseBrowse';
@@ -31,7 +32,7 @@ export function sessionVolume(logs: ExerciseLogEntry[] | undefined, bodyweightKg
     const ex = findExercise(log.exerciseId);
     if (ex && (ex.category === 'cardio' || isTimedHold(ex))) continue;
     const bodyweight = ex ? equipmentKind(ex.equipment) === 'bodyweight' : false;
-    for (const s of log.sets) {
+    for (const s of countedSets(log.sets)) {
       const load = s.weightKg + (bodyweight ? bodyweightKg * (BODYWEIGHT_SHARE[log.exerciseId] ?? DEFAULT_BODYWEIGHT_SHARE) : 0);
       total += load * s.reps;
     }
@@ -106,7 +107,7 @@ export function compareToLast(
     .filter((w) => w.workoutName === session.workoutName && w.date <= session.date && (w.exerciseLogs?.length ?? 0) > 0)
     .sort((a, b) => b.date.localeCompare(a.date))[0];
   if (!last) return null;
-  const reps = (logs?: ExerciseLogEntry[]) => (logs ?? []).reduce((t, l) => t + l.sets.reduce((u, s) => u + s.reps, 0), 0);
+  const reps = (logs?: ExerciseLogEntry[]) => (logs ?? []).reduce((t, l) => t + countedSets(l.sets).reduce((u, s) => u + s.reps, 0), 0);
   const before = sessionVolume(last.exerciseLogs, bodyweightKg);
   const now = sessionVolume(session.exerciseLogs, bodyweightKg);
   return {

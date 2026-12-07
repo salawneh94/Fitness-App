@@ -1,3 +1,4 @@
+import { workingSets } from './sets';
 import type { Exercise, ExerciseLogEntry, SetEntry, WorkoutLogEntry } from './types';
 
 /**
@@ -65,8 +66,11 @@ export interface LastPerformance {
 export function lastPerformance(logs: WorkoutLogEntry[], exerciseId: string): LastPerformance | null {
   let best: LastPerformance | null = null;
   for (const workout of logs) {
-    const log = workout.exerciseLogs?.find((e) => e.exerciseId === exerciseId && e.sets.length > 0);
-    if (!log) continue;
+    const found = workout.exerciseLogs?.find((e) => e.exerciseId === exerciseId && workingSets(e.sets).length > 0);
+    if (!found) continue;
+    // Judged on straight working sets: a warm-up of 10 at half weight or a drop set to failure
+    // says nothing about whether the working weight is owned.
+    const log = { ...found, sets: workingSets(found.sets) };
     if (!best || workout.date > best.date) best = { date: workout.date, log };
   }
   return best;
@@ -174,7 +178,8 @@ export function suggestNextLoad(
     .sort((a, b) => b.date.localeCompare(a.date));
   let sessionsAtWeight = 0;
   for (const workout of sameWeightSessions) {
-    const log = workout.exerciseLogs!.find((e) => e.exerciseId === performance.log.exerciseId)!;
+    const found = workout.exerciseLogs!.find((e) => e.exerciseId === performance.log.exerciseId)!;
+    const log = { ...found, sets: workingSets(found.sets) };
     if (log.sets.length === 0 || topWeight(log.sets) !== weight) break;
     sessionsAtWeight += 1;
   }

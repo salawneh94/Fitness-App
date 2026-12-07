@@ -55,9 +55,27 @@ export interface WarmupRoutine {
   reason: string;
 }
 
+/** The moves that best cover the weighted muscles, each pick discounting what it covered. */
+function pickMoves(library: WarmupMove[], weight: Map<Muscle, number>, count: number): WarmupMove[] {
+  const w = new Map(weight);
+  const moves: WarmupMove[] = [];
+  const pool = [...library];
+  while (moves.length < count && pool.length) {
+    const scored = pool.map((m) => ({ m, s: m.targets.reduce((t, x) => t + (w.get(x) ?? 0), 0) / Math.sqrt(m.targets.length) }));
+    scored.sort((a, b) => b.s - a.s || a.m.id.localeCompare(b.m.id));
+    const best = scored[0];
+    if (best.s <= 0) break;
+    moves.push(best.m);
+    pool.splice(pool.indexOf(best.m), 1);
+    // What's been covered counts for less next time round, so the moves spread out.
+    for (const x of best.m.targets) if (w.has(x)) w.set(x, w.get(x)! * 0.35);
+  }
+  return moves;
+}
+
 /** Seconds a move takes: its time, or its reps at about three seconds each. */
 export function moveSeconds(m: WarmupMove): number {
-  return m.seconds ?? (m.reps ?? 0) * 3 * (m.perSide ? 2 : 1);
+  return (m.seconds ?? (m.reps ?? 0) * 3) * (m.perSide ? 2 : 1);
 }
 
 const LEGS: Muscle[] = ['quads', 'hamstrings', 'glutes', 'calves'];
@@ -76,18 +94,7 @@ export function warmupRoutine(exercises: Pick<Exercise, 'id' | 'name' | 'categor
     share.length ? share.map((s) => [s.muscle, s.percent]) : LEGS.map((m) => [m, 25]),
   );
 
-  const moves: WarmupMove[] = [];
-  const pool = [...WARMUP_MOVES];
-  while (moves.length < count && pool.length) {
-    const scored = pool.map((m) => ({ m, s: m.targets.reduce((t, x) => t + (weight.get(x) ?? 0), 0) / Math.sqrt(m.targets.length) }));
-    scored.sort((a, b) => b.s - a.s || a.m.id.localeCompare(b.m.id));
-    const best = scored[0];
-    if (best.s <= 0) break;
-    moves.push(best.m);
-    pool.splice(pool.indexOf(best.m), 1);
-    // What's been warmed up counts for less next time round, so the moves spread out.
-    for (const x of best.m.targets) if (weight.has(x)) weight.set(x, weight.get(x)! * 0.35);
-  }
+  const moves = pickMoves(WARMUP_MOVES, weight, count);
 
   const all = [RAISE, ...moves];
   const top = (share.length ? share.map((s) => s.muscle) : LEGS).slice(0, 3).map((m) => MUSCLE_LABELS[m]);
@@ -99,4 +106,42 @@ export function warmupRoutine(exercises: Pick<Exercise, 'id' | 'name' | 'categor
       ? `You start with ${firstLift.name}. Warm muscles and joints take heavy weight better.`
       : `Gets the ${focus.toLowerCase()} moving before the first set.`;
   return { moves: all, minutes: Math.max(1, Math.round(all.reduce((t, m) => t + moveSeconds(m) + 10, 0) / 60)), focus: focus.charAt(0).toUpperCase() + focus.slice(1).toLowerCase(), reason };
+}
+
+/** Static stretches for after: held, not bounced, each for a muscle or two. */
+export const STRETCHES: WarmupMove[] = [
+  { id: 'doorway-chest-stretch', name: 'Doorway chest stretch', cue: 'Forearm on a door frame at shoulder height; step through until the chest opens. Breathe slowly.', targets: ['chest', 'shoulders'], seconds: 30, perSide: true },
+  { id: 'cross-body-shoulder', name: 'Cross-body shoulder stretch', cue: 'Pull one arm across the chest with the other, just above the elbow. Shoulders down.', targets: ['shoulders', 'upper_back'], seconds: 30, perSide: true },
+  { id: 'overhead-triceps', name: 'Overhead triceps stretch', cue: 'Hand down between the shoulder blades; ease the elbow back with the other hand.', targets: ['triceps', 'lats'], seconds: 30, perSide: true },
+  { id: 'wall-biceps', name: 'Wall biceps stretch', cue: 'Palm flat on a wall behind you at shoulder height, thumb up; turn the body away.', targets: ['biceps', 'forearms', 'chest'], seconds: 30, perSide: true },
+  { id: 'wrist-flexor', name: 'Forearm stretch', cue: 'Arm straight, palm up; gently pull the fingers back with the other hand.', targets: ['forearms'], seconds: 20, perSide: true },
+  { id: 'childs-pose', name: 'Child’s pose', cue: 'Knees wide, sit back onto the heels and reach the arms long in front. Let the back relax.', targets: ['lats', 'lower_back', 'upper_back'], seconds: 45 },
+  { id: 'side-lean', name: 'Standing side bend', cue: 'One arm overhead, lean over to the other side; feel it along the ribs.', targets: ['lats', 'obliques'], seconds: 30, perSide: true },
+  { id: 'cobra', name: 'Cobra', cue: 'Lying face down, press the chest up on straight arms, hips staying on the floor.', targets: ['abs', 'lower_back'], seconds: 30 },
+  { id: 'knees-to-chest', name: 'Knees to chest', cue: 'On your back, hug both knees in and let the lower back round into the floor.', targets: ['lower_back', 'glutes'], seconds: 30 },
+  { id: 'figure-four', name: 'Figure-four stretch', cue: 'On your back, ankle over the opposite knee; pull that thigh towards you.', targets: ['glutes'], seconds: 30, perSide: true },
+  { id: 'couch-stretch', name: 'Kneeling hip-flexor stretch', cue: 'Half-kneeling, squeeze the back glute and shift the hips forward. Tall chest.', targets: ['quads', 'glutes'], seconds: 30, perSide: true },
+  { id: 'standing-quad', name: 'Standing quad stretch', cue: 'Hold one ankle behind you, knees together, hips pushed slightly forward.', targets: ['quads'], seconds: 30, perSide: true },
+  { id: 'seated-hamstring', name: 'Seated hamstring stretch', cue: 'One leg straight, the other foot against its thigh; hinge forward from the hips.', targets: ['hamstrings', 'lower_back'], seconds: 30, perSide: true },
+  { id: 'wall-calf', name: 'Wall calf stretch', cue: 'Hands on a wall, one leg back and straight, heel pressed down.', targets: ['calves'], seconds: 30, perSide: true },
+];
+
+/**
+ * A short cool-down for a session: static stretches for the muscles it trained most, weighted the
+ * same way as the warm-up, finishing with a minute of slow breathing. Null for an empty session.
+ */
+export function cooldownRoutine(exercises: Pick<Exercise, 'id' | 'category' | 'sets'>[], count = 5): WarmupRoutine | null {
+  if (exercises.length === 0) return null;
+  const share = muscleShare(exercises.map((e) => ({ exercise: e, sets: e.sets ?? 3 })));
+  const weight = new Map<Muscle, number>(share.length ? share.map((s) => [s.muscle, s.percent]) : LEGS.map((m) => [m, 25]));
+  const breathe: WarmupMove = { id: 'breathing', name: 'Slow breathing', cue: 'Lie flat, one hand on the belly. In for four, out for six. Let the heart rate come down.', targets: [], seconds: 60 };
+  const moves = [...pickMoves(STRETCHES, weight, count), breathe];
+  const top = (share.length ? share.map((s) => s.muscle) : LEGS).slice(0, 3).map((m) => MUSCLE_LABELS[m].toLowerCase());
+  const focus = top.length > 1 ? `${top.slice(0, -1).join(', ')} and ${top.at(-1)}` : top[0];
+  return {
+    moves,
+    minutes: Math.max(1, Math.round(moves.reduce((t, m) => t + moveSeconds(m) + 10, 0) / 60)),
+    focus: focus.charAt(0).toUpperCase() + focus.slice(1),
+    reason: `Stretches for the ${focus} while they're warm, then a minute to bring the heart rate down.`,
+  };
 }

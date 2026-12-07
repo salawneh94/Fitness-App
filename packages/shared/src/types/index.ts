@@ -138,15 +138,25 @@ export interface ScheduledWorkout {
   exercises: Exercise[];
 }
 
+/**
+ * What a set was for. Working sets are the default and carry no `kind`. Warm-up sets are logged
+ * but count for nothing — not volume, records or the next suggestion. Drop sets are real work,
+ * done straight after a set with less weight, so they count as volume but don't steer progression.
+ */
+export type SetKind = 'warmup' | 'working' | 'drop';
+
 export interface SetEntry {
   weightKg: number;
   reps: number;
+  kind?: 'warmup' | 'drop';
 }
 
 export interface ExerciseLogEntry {
   exerciseId: string;
   exerciseName: string;
   sets: SetEntry[];
+  /** The exercise it was supersetted with, done back to back. */
+  supersetWith?: string;
 }
 
 export type CardioActivity = 'run' | 'walk' | 'cycle' | 'row' | 'swim' | 'other';
