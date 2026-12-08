@@ -71,6 +71,7 @@ export default async function ({ check, errors, shot }) {
   await page.getByLabel('Log set').click();
   await app.settle(300);
   check('after the second, rest — and back to the first', (await restShown()) && (await page.getByText(/^Superset 1 of 2/).count()) === 1 && (await upNext()) === 'Up next: set 2 of 4 · Barbell Row', await upNext());
+  check('…with the first exercise’s own numbers back in the boxes', (await kg.inputValue()) === '50' && (await reps.inputValue()) === '10', `${await kg.inputValue()} × ${await reps.inputValue()}`);
   await shot(page, 'superset');
   await page.getByLabel('Skip rest').click();
   check('after a pair, "next" is the finish: both are done together', (await page.getByText('Finish Workout', { exact: true }).count()) === 1);

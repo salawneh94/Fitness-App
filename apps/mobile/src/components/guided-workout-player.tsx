@@ -189,6 +189,14 @@ export default function GuidedWorkoutPlayer({
   // numbers forward instead, because set two is nearly always the same weight as set one rather
   // than whatever was suggested before the session started.
   useEffect(() => {
+    // Coming back to an exercise part-way through — a superset swapping back, or Prev — picks up
+    // its own last set, not whatever the other exercise left in the boxes.
+    const last = setsForExercise.filter((x) => x.kind !== 'warmup').at(-1);
+    if (last) {
+      setDraftWeight(last.weightKg > 0 ? String(fmt(last.weightKg)) : '');
+      setDraftReps(String(last.reps));
+      return;
+    }
     if (setsForExercise.length > 0) return;
     if (!suggestion) {
       setDraftWeight('');
