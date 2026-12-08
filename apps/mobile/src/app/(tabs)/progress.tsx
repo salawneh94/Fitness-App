@@ -34,6 +34,7 @@ import CalorieTrendChart from '@/components/charts/calorie-trend-chart';
 import MeasurementsCard from '@/components/measurements-card';
 import CardioCard from '@/components/cardio-card';
 import RecapCard from '@/components/recap-card';
+import { WrappedMonths } from '@/components/wrapped-entry';
 import { useWeeklyRecap } from '@/hooks/use-weekly-recap';
 import PhotoCompareSlider from '@/components/photo-compare-slider';
 import { deletePhotoFile, getPhotoUri, savePhotoFromUri } from '@/lib/photo-store';
@@ -98,6 +99,8 @@ export default function ProgressScreen() {
         </View>
 
         <InsightsCard title="What your data says" />
+
+        <WrappedMonths />
 
         <View className="flex-row flex-wrap gap-3">
           <View style={{ width: '47%' }}>

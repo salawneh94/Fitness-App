@@ -106,6 +106,23 @@ function Figure({ side, intensity, background, height, fade }: { side: Side; int
   );
 }
 
+/** Front and back, lit from muscle shares directly — for a month's or a week's totals. */
+export function BodyFigures({ shares, background, height = 200 }: { shares: { muscle: Muscle; percent: number }[]; background: string; height?: number }) {
+  const fade = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(fade, { toValue: 1, duration: 900, delay: 250, useNativeDriver: true }).start();
+  }, [fade]);
+  const top = Math.max(1, ...shares.map((s) => s.percent));
+  const intensity: Partial<Record<Muscle, number>> = {};
+  for (const s of shares) intensity[s.muscle] = 0.3 + 0.7 * (s.percent / top);
+  return (
+    <View className="flex-row justify-center gap-4" accessible={false}>
+      <Figure side="front" intensity={intensity} background={background} height={height} fade={fade} />
+      <Figure side="back" intensity={intensity} background={background} height={height} fade={fade} />
+    </View>
+  );
+}
+
 /**
  * What a session trains, drawn on a body: front and back, each muscle lit in proportion to its
  * share of the work, with the percentages listed under it. Tap a muscle in the list to see just

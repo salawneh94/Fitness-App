@@ -35,3 +35,4 @@ export * from './planBuilder';
 export * from './sessionRecap';
 export * from './warmupRoutine';
 export * from './sets';
+export * from './monthlyWrapped';
