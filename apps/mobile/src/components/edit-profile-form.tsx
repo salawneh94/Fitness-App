@@ -22,6 +22,7 @@ import { SyncStatusLine } from '@/components/sync-status';
 import ReminderCard from './reminder-card';
 import DietPicker from './diet-picker';
 import AppearancePicker from './appearance-picker';
+import HealthConnectCard from './health-connect-card';
 import TrainingStylePicker from './training-style-picker';
 
 const GOALS: Goal[] = ['lose_fat', 'build_muscle', 'maintain', 'improve_endurance', 'general_health'];
@@ -159,6 +160,8 @@ export default function EditProfileForm() {
         </Text>
 
         <View className="gap-6">
+          <HealthConnectCard />
+
           <Card title="Appearance">
             <AppearancePicker />
           </Card>

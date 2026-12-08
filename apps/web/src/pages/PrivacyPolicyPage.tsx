@@ -44,6 +44,18 @@ export default function PrivacyPolicyPage() {
           <p>We do not currently collect analytics, advertising identifiers, or usage-tracking data of any kind.</p>
         </Section>
 
+        <Section title="Apple Health and Health Connect">
+          <p>If you choose to connect Apple Health (iPhone) or Health Connect (Android), the app reads your
+            steps, sleep, body weight, and cardio workouts (such as runs, walks, rides, and swims, with their
+            duration and distance) so you don't have to enter them by hand. Connecting is optional and can be
+            turned off at any time in the app, or in Apple Health / Health Connect settings.</p>
+          <p>The app only reads this data; it never writes to Apple Health or Health Connect. What it reads is
+            stored with the rest of your logs in your account, so it appears on your other devices, and is
+            deleted with your account.</p>
+          <p>Health data is used only to show your progress and personalise your training and nutrition in the
+            app. It is never used for advertising or marketing, never sold, and never shared with data brokers.</p>
+        </Section>
+
         <Section title="How we use your information">
           <p>
             Everything above is used for exactly one purpose: running the app for you — calculating your daily

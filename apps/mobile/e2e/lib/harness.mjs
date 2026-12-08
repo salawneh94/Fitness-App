@@ -315,13 +315,15 @@ export const closeBrowser = () => browser?.close();
  * `user` is who is already signed in (their session is planted before the app boots); pass null to
  * start at the sign-in screen. Returns the page plus readers for what the app has persisted.
  */
-export async function openApp({ backend = createBackend(), user = backend.users[0], errors = [], context, wait = true, now, plant } = {}) {
+export async function openApp({ backend = createBackend(), user = backend.users[0], errors = [], context, wait = true, now, plant, init } = {}) {
   const ctx = context ?? (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }));
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   await backend.attach(page);
   // Pin "today" for anything that depends on the weekday. Timers keep running; only the date holds.
   if (now) await page.clock.setFixedTime(now);
+  // `init` runs in the page before the app boots: [fn, arg] — e.g. a stand-in for a native API.
+  if (init) await page.addInitScript(init[0], init[1]);
   // `plant` puts values in the browser's storage before the app first boots — e.g. data saved by
   // an older version of the app.
   if (plant) {
