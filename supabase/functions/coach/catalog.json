@@ -1,0 +1,1004 @@
+[
+ {
+  "id": "bench-press",
+  "name": "Barbell Bench Press",
+  "category": "chest",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "incline-db-press",
+  "name": "Incline Dumbbell Press",
+  "category": "chest",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "push-up",
+  "name": "Push-Up",
+  "category": "chest",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "dips",
+  "name": "Chest Dips",
+  "category": "chest",
+  "equipment": "Dip Bars"
+ },
+ {
+  "id": "cable-fly",
+  "name": "Cable Fly",
+  "category": "chest",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "decline-bench-press",
+  "name": "Decline Barbell Bench Press",
+  "category": "chest",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "decline-db-press",
+  "name": "Decline Dumbbell Press",
+  "category": "chest",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "pec-deck-fly",
+  "name": "Pec Deck Machine Fly",
+  "category": "chest",
+  "equipment": "Machine"
+ },
+ {
+  "id": "deadlift",
+  "name": "Conventional Deadlift",
+  "category": "back",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "pull-up",
+  "name": "Pull-Up",
+  "category": "back",
+  "equipment": "Pull-up Bar"
+ },
+ {
+  "id": "barbell-row",
+  "name": "Barbell Row",
+  "category": "back",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "lat-pulldown",
+  "name": "Lat Pulldown",
+  "category": "back",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "t-bar-row",
+  "name": "T-Bar Row",
+  "category": "back",
+  "equipment": "Barbell/T-Bar Machine"
+ },
+ {
+  "id": "single-arm-db-row",
+  "name": "Single-Arm Dumbbell Row",
+  "category": "back",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "chest-supported-row",
+  "name": "Chest-Supported Row",
+  "category": "back",
+  "equipment": "Dumbbells/Machine"
+ },
+ {
+  "id": "rack-pull",
+  "name": "Rack Pull",
+  "category": "back",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "ohp",
+  "name": "Overhead Press",
+  "category": "shoulders",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "lateral-raise",
+  "name": "Dumbbell Lateral Raise",
+  "category": "shoulders",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "face-pull",
+  "name": "Face Pull",
+  "category": "shoulders",
+  "equipment": "Cable/Band"
+ },
+ {
+  "id": "arnold-press",
+  "name": "Arnold Press",
+  "category": "shoulders",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "front-raise",
+  "name": "Dumbbell Front Raise",
+  "category": "shoulders",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "shrugs",
+  "name": "Barbell Shrug",
+  "category": "shoulders",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "barbell-curl",
+  "name": "Barbell Bicep Curl",
+  "category": "arms",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "tricep-pushdown",
+  "name": "Tricep Pushdown",
+  "category": "arms",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "hammer-curl",
+  "name": "Hammer Curl",
+  "category": "arms",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "skull-crusher",
+  "name": "Skull Crusher",
+  "category": "arms",
+  "equipment": "Barbell/EZ-Bar"
+ },
+ {
+  "id": "preacher-curl",
+  "name": "Preacher Curl",
+  "category": "arms",
+  "equipment": "Barbell/EZ-Bar"
+ },
+ {
+  "id": "close-grip-bench-press",
+  "name": "Close-Grip Bench Press",
+  "category": "arms",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "squat",
+  "name": "Barbell Back Squat",
+  "category": "legs",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "leg-press",
+  "name": "Leg Press",
+  "category": "legs",
+  "equipment": "Machine"
+ },
+ {
+  "id": "lunge",
+  "name": "Walking Lunge",
+  "category": "legs",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "leg-curl",
+  "name": "Lying Leg Curl",
+  "category": "legs",
+  "equipment": "Machine"
+ },
+ {
+  "id": "calf-raise",
+  "name": "Standing Calf Raise",
+  "category": "legs",
+  "equipment": "Machine"
+ },
+ {
+  "id": "front-squat",
+  "name": "Front Squat",
+  "category": "legs",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "bulgarian-split-squat",
+  "name": "Bulgarian Split Squat",
+  "category": "legs",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "goblet-squat",
+  "name": "Goblet Squat",
+  "category": "legs",
+  "equipment": "Kettlebell/Dumbbell"
+ },
+ {
+  "id": "step-up",
+  "name": "Dumbbell Step-Up",
+  "category": "legs",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "leg-extension",
+  "name": "Leg Extension",
+  "category": "legs",
+  "equipment": "Machine"
+ },
+ {
+  "id": "hip-thrust",
+  "name": "Barbell Hip Thrust",
+  "category": "glutes",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "rdl",
+  "name": "Romanian Deadlift",
+  "category": "glutes",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "cable-kickback",
+  "name": "Cable Glute Kickback",
+  "category": "glutes",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "glute-bridge",
+  "name": "Glute Bridge",
+  "category": "glutes",
+  "equipment": "Bodyweight/Barbell"
+ },
+ {
+  "id": "sumo-deadlift",
+  "name": "Sumo Deadlift",
+  "category": "glutes",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "plank",
+  "name": "Plank",
+  "category": "core",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "side-plank",
+  "name": "Side Plank",
+  "category": "core",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "hanging-leg-raise",
+  "name": "Hanging Leg Raise",
+  "category": "core",
+  "equipment": "Pull-up Bar"
+ },
+ {
+  "id": "russian-twist",
+  "name": "Russian Twist",
+  "category": "core",
+  "equipment": "Bodyweight/Plate"
+ },
+ {
+  "id": "cable-crunch",
+  "name": "Cable Crunch",
+  "category": "core",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "bicycle-crunch",
+  "name": "Bicycle Crunch",
+  "category": "core",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "dead-bug",
+  "name": "Dead Bug",
+  "category": "core",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "ab-wheel-rollout",
+  "name": "Ab Wheel Rollout",
+  "category": "core",
+  "equipment": "Ab Wheel"
+ },
+ {
+  "id": "running",
+  "name": "Steady-State Running",
+  "category": "cardio",
+  "equipment": "None"
+ },
+ {
+  "id": "jump-rope",
+  "name": "Jump Rope",
+  "category": "cardio",
+  "equipment": "Jump Rope"
+ },
+ {
+  "id": "rowing-machine",
+  "name": "Rowing Machine",
+  "category": "cardio",
+  "equipment": "Rowing Machine"
+ },
+ {
+  "id": "cycling",
+  "name": "Stationary Bike",
+  "category": "cardio",
+  "equipment": "Stationary Bike"
+ },
+ {
+  "id": "burpee",
+  "name": "Burpee",
+  "category": "full_body",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "kettlebell-swing",
+  "name": "Kettlebell Swing",
+  "category": "full_body",
+  "equipment": "Kettlebell"
+ },
+ {
+  "id": "mountain-climber",
+  "name": "Mountain Climber",
+  "category": "full_body",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "jumping-jack",
+  "name": "Jumping Jacks",
+  "category": "full_body",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "thruster",
+  "name": "Dumbbell Thruster",
+  "category": "full_body",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "deficit-push-up",
+  "name": "Deficit Push-Up",
+  "category": "chest",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "incline-push-up",
+  "name": "Incline Push-Up",
+  "category": "chest",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "incline-bench-press",
+  "name": "Incline Barbell Bench Press",
+  "category": "chest",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "db-bench-press",
+  "name": "Dumbbell Bench Press",
+  "category": "chest",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "machine-chest-press",
+  "name": "Machine Chest Press",
+  "category": "chest",
+  "equipment": "Machine"
+ },
+ {
+  "id": "assisted-dips",
+  "name": "Assisted Dip (Machine)",
+  "category": "chest",
+  "equipment": "Assisted Dip Machine"
+ },
+ {
+  "id": "high-to-low-cable-fly",
+  "name": "High-to-Low Cable Fly",
+  "category": "chest",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "low-to-high-cable-fly",
+  "name": "Low-to-High Cable Fly",
+  "category": "chest",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "db-fly",
+  "name": "Dumbbell Fly",
+  "category": "chest",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "seated-cable-row",
+  "name": "Seated Cable Row",
+  "category": "back",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "single-arm-cable-row",
+  "name": "Single-Arm Cable Row",
+  "category": "back",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "machine-row",
+  "name": "Machine Row",
+  "category": "back",
+  "equipment": "Machine"
+ },
+ {
+  "id": "chin-up",
+  "name": "Chin-Up",
+  "category": "back",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "assisted-pull-up",
+  "name": "Assisted Pull-Up (Machine)",
+  "category": "back",
+  "equipment": "Assisted Pull-Up Machine"
+ },
+ {
+  "id": "close-grip-lat-pulldown",
+  "name": "Close-Grip Lat Pulldown",
+  "category": "back",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "single-arm-lat-pulldown",
+  "name": "Single-Arm Lat Pulldown",
+  "category": "back",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "straight-arm-pulldown",
+  "name": "Straight-Arm Pulldown",
+  "category": "back",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "back-extension-machine",
+  "name": "Back Extension Machine",
+  "category": "back",
+  "equipment": "Machine"
+ },
+ {
+  "id": "back-extension-45",
+  "name": "45° Back Extension",
+  "category": "back",
+  "equipment": "Hyperextension Bench"
+ },
+ {
+  "id": "good-morning",
+  "name": "Good Morning",
+  "category": "back",
+  "equipment": "Barbell"
+ },
+ {
+  "id": "superman",
+  "name": "Superman Raise",
+  "category": "back",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "db-shoulder-press",
+  "name": "Seated Dumbbell Shoulder Press",
+  "category": "shoulders",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "machine-shoulder-press",
+  "name": "Machine Shoulder Press",
+  "category": "shoulders",
+  "equipment": "Machine"
+ },
+ {
+  "id": "cable-lateral-raise",
+  "name": "Cable Lateral Raise",
+  "category": "shoulders",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "machine-lateral-raise",
+  "name": "Machine Lateral Raise",
+  "category": "shoulders",
+  "equipment": "Machine"
+ },
+ {
+  "id": "rear-delt-cable-fly",
+  "name": "Rear Delt Cable Fly",
+  "category": "shoulders",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "reverse-pec-deck",
+  "name": "Reverse Pec Deck",
+  "category": "shoulders",
+  "equipment": "Machine"
+ },
+ {
+  "id": "rear-delt-db-fly",
+  "name": "Bent-Over Rear Delt Fly",
+  "category": "shoulders",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "db-shrug",
+  "name": "Dumbbell Shrug",
+  "category": "shoulders",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "db-curl",
+  "name": "Dumbbell Bicep Curl",
+  "category": "arms",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "ez-bar-curl",
+  "name": "EZ-Bar Curl",
+  "category": "arms",
+  "equipment": "EZ-Bar"
+ },
+ {
+  "id": "incline-db-curl",
+  "name": "Incline Dumbbell Curl",
+  "category": "arms",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "cable-curl",
+  "name": "Cable Bicep Curl",
+  "category": "arms",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "bayesian-cable-curl",
+  "name": "Bayesian Cable Curl",
+  "category": "arms",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "machine-curl",
+  "name": "Machine Bicep Curl",
+  "category": "arms",
+  "equipment": "Machine"
+ },
+ {
+  "id": "concentration-curl",
+  "name": "Concentration Curl",
+  "category": "arms",
+  "equipment": "Dumbbell"
+ },
+ {
+  "id": "wrist-curl",
+  "name": "Dumbbell Wrist Curl",
+  "category": "arms",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "reverse-wrist-curl",
+  "name": "Reverse Wrist Curl",
+  "category": "arms",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "reverse-curl",
+  "name": "Reverse-Grip EZ-Bar Curl",
+  "category": "arms",
+  "equipment": "EZ-Bar"
+ },
+ {
+  "id": "farmers-carry",
+  "name": "Farmer's Carry",
+  "category": "full_body",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "dead-hang",
+  "name": "Dead Hang",
+  "category": "arms",
+  "equipment": "Pull-Up Bar"
+ },
+ {
+  "id": "rope-pushdown",
+  "name": "Rope Pushdown",
+  "category": "arms",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "single-arm-pushdown",
+  "name": "Single-Arm Cable Pushdown",
+  "category": "arms",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "overhead-cable-extension",
+  "name": "Overhead Cable Tricep Extension",
+  "category": "arms",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "db-overhead-extension",
+  "name": "Dumbbell Overhead Tricep Extension",
+  "category": "arms",
+  "equipment": "Dumbbell"
+ },
+ {
+  "id": "single-arm-overhead-extension",
+  "name": "Single-Arm Overhead Dumbbell Extension",
+  "category": "arms",
+  "equipment": "Dumbbell"
+ },
+ {
+  "id": "tricep-kickback",
+  "name": "Dumbbell Tricep Kickback",
+  "category": "arms",
+  "equipment": "Dumbbell"
+ },
+ {
+  "id": "bench-dip",
+  "name": "Bench Dip",
+  "category": "arms",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "machine-dip",
+  "name": "Seated Dip Machine",
+  "category": "arms",
+  "equipment": "Machine"
+ },
+ {
+  "id": "hack-squat",
+  "name": "Hack Squat",
+  "category": "legs",
+  "equipment": "Machine"
+ },
+ {
+  "id": "smith-squat",
+  "name": "Smith Machine Squat",
+  "category": "legs",
+  "equipment": "Smith Machine"
+ },
+ {
+  "id": "reverse-lunge",
+  "name": "Dumbbell Reverse Lunge",
+  "category": "legs",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "seated-leg-curl",
+  "name": "Seated Leg Curl",
+  "category": "legs",
+  "equipment": "Machine"
+ },
+ {
+  "id": "nordic-curl",
+  "name": "Nordic Hamstring Curl",
+  "category": "legs",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "db-rdl",
+  "name": "Dumbbell Romanian Deadlift",
+  "category": "glutes",
+  "equipment": "Dumbbells"
+ },
+ {
+  "id": "single-leg-rdl",
+  "name": "Single-Leg Romanian Deadlift",
+  "category": "glutes",
+  "equipment": "Dumbbell"
+ },
+ {
+  "id": "seated-calf-raise",
+  "name": "Seated Calf Raise",
+  "category": "legs",
+  "equipment": "Machine"
+ },
+ {
+  "id": "single-leg-calf-raise",
+  "name": "Single-Leg Calf Raise",
+  "category": "legs",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "hip-abduction",
+  "name": "Hip Abduction Machine",
+  "category": "glutes",
+  "equipment": "Machine"
+ },
+ {
+  "id": "cable-pull-through",
+  "name": "Cable Pull-Through",
+  "category": "glutes",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "smith-hip-thrust",
+  "name": "Smith Machine Hip Thrust",
+  "category": "glutes",
+  "equipment": "Smith Machine"
+ },
+ {
+  "id": "hanging-knee-raise",
+  "name": "Hanging Knee Raise",
+  "category": "core",
+  "equipment": "Pull-Up Bar"
+ },
+ {
+  "id": "reverse-crunch",
+  "name": "Reverse Crunch",
+  "category": "core",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "decline-sit-up",
+  "name": "Decline Sit-Up",
+  "category": "core",
+  "equipment": "Decline Bench"
+ },
+ {
+  "id": "cable-woodchopper",
+  "name": "Cable Woodchopper",
+  "category": "core",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "pallof-press",
+  "name": "Pallof Press",
+  "category": "core",
+  "equipment": "Cable Machine"
+ },
+ {
+  "id": "incline-walk",
+  "name": "Incline Treadmill Walk",
+  "category": "cardio",
+  "equipment": "Treadmill"
+ },
+ {
+  "id": "stair-climber",
+  "name": "Stair Climber",
+  "category": "cardio",
+  "equipment": "Stair Climber"
+ },
+ {
+  "id": "elliptical",
+  "name": "Elliptical",
+  "category": "cardio",
+  "equipment": "Elliptical"
+ },
+ {
+  "id": "wall-push-up",
+  "name": "Wall Push-Up",
+  "category": "chest",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "knee-push-up",
+  "name": "Knee Push-Up",
+  "category": "chest",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "diamond-push-up",
+  "name": "Diamond Push-Up",
+  "category": "chest",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "archer-push-up",
+  "name": "Archer Push-Up",
+  "category": "chest",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "pseudo-planche-push-up",
+  "name": "Pseudo Planche Push-Up",
+  "category": "chest",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "one-arm-push-up",
+  "name": "One-Arm Push-Up",
+  "category": "chest",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "negative-dip",
+  "name": "Negative Dip",
+  "category": "chest",
+  "equipment": "Parallel Bars"
+ },
+ {
+  "id": "straight-bar-dip",
+  "name": "Straight Bar Dip",
+  "category": "chest",
+  "equipment": "Pull-Up Bar"
+ },
+ {
+  "id": "ring-dip",
+  "name": "Ring Dip",
+  "category": "chest",
+  "equipment": "Rings"
+ },
+ {
+  "id": "scapular-pull-up",
+  "name": "Scapular Pull-Up",
+  "category": "back",
+  "equipment": "Pull-Up Bar"
+ },
+ {
+  "id": "australian-row",
+  "name": "Australian Row (Inverted Row)",
+  "category": "back",
+  "equipment": "Low Bar"
+ },
+ {
+  "id": "negative-pull-up",
+  "name": "Negative Pull-Up",
+  "category": "back",
+  "equipment": "Pull-Up Bar"
+ },
+ {
+  "id": "chest-to-bar-pull-up",
+  "name": "Chest-to-Bar Pull-Up",
+  "category": "back",
+  "equipment": "Pull-Up Bar"
+ },
+ {
+  "id": "archer-pull-up",
+  "name": "Archer Pull-Up",
+  "category": "back",
+  "equipment": "Pull-Up Bar"
+ },
+ {
+  "id": "negative-muscle-up",
+  "name": "Negative Muscle-Up",
+  "category": "back",
+  "equipment": "Pull-Up Bar"
+ },
+ {
+  "id": "muscle-up",
+  "name": "Muscle-Up",
+  "category": "back",
+  "equipment": "Pull-Up Bar"
+ },
+ {
+  "id": "tuck-front-lever",
+  "name": "Tuck Front Lever",
+  "category": "back",
+  "equipment": "Pull-Up Bar"
+ },
+ {
+  "id": "adv-tuck-front-lever",
+  "name": "Advanced Tuck Front Lever",
+  "category": "back",
+  "equipment": "Pull-Up Bar"
+ },
+ {
+  "id": "front-lever",
+  "name": "Front Lever",
+  "category": "back",
+  "equipment": "Pull-Up Bar"
+ },
+ {
+  "id": "pike-push-up",
+  "name": "Pike Push-Up",
+  "category": "shoulders",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "elevated-pike-push-up",
+  "name": "Elevated Pike Push-Up",
+  "category": "shoulders",
+  "equipment": "Box"
+ },
+ {
+  "id": "wall-handstand-hold",
+  "name": "Wall Handstand Hold",
+  "category": "shoulders",
+  "equipment": "Wall"
+ },
+ {
+  "id": "wall-handstand-push-up",
+  "name": "Wall Handstand Push-Up",
+  "category": "shoulders",
+  "equipment": "Wall"
+ },
+ {
+  "id": "freestanding-handstand",
+  "name": "Freestanding Handstand",
+  "category": "shoulders",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "planche-lean",
+  "name": "Planche Lean",
+  "category": "shoulders",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "tuck-planche",
+  "name": "Tuck Planche",
+  "category": "shoulders",
+  "equipment": "Parallel Bars"
+ },
+ {
+  "id": "air-squat",
+  "name": "Bodyweight Squat",
+  "category": "legs",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "split-squat",
+  "name": "Bodyweight Split Squat",
+  "category": "legs",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "assisted-pistol-squat",
+  "name": "Assisted Pistol Squat",
+  "category": "legs",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "pistol-squat",
+  "name": "Pistol Squat",
+  "category": "legs",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "shrimp-squat",
+  "name": "Shrimp Squat",
+  "category": "legs",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "jump-squat",
+  "name": "Jump Squat",
+  "category": "legs",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "single-leg-glute-bridge",
+  "name": "Single-Leg Glute Bridge",
+  "category": "glutes",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "hollow-body-hold",
+  "name": "Hollow Body Hold",
+  "category": "core",
+  "equipment": "Bodyweight"
+ },
+ {
+  "id": "tuck-l-sit",
+  "name": "Tuck L-Sit",
+  "category": "core",
+  "equipment": "Parallel Bars"
+ },
+ {
+  "id": "l-sit",
+  "name": "L-Sit",
+  "category": "core",
+  "equipment": "Parallel Bars"
+ },
+ {
+  "id": "toes-to-bar",
+  "name": "Toes-to-Bar",
+  "category": "core",
+  "equipment": "Pull-Up Bar"
+ },
+ {
+  "id": "dragon-flag",
+  "name": "Dragon Flag",
+  "category": "core",
+  "equipment": "Bench"
+ }
+]

@@ -37,3 +37,5 @@ export * from './warmupRoutine';
 export * from './sets';
 export * from './monthlyWrapped';
 export * from './healthSync';
+export * from './coachActions';
+export * from './coachContext';

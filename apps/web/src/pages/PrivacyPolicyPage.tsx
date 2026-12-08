@@ -81,6 +81,12 @@ export default function PrivacyPolicyPage() {
           <p><strong>Open Food Facts</strong> — when you scan a barcode, the barcode number is sent to Open Food
             Facts's public product database to look up nutrition info. No account or profile information is sent
             with that request.</p>
+          <p><strong>Anthropic</strong> — the AI coach. Only when you use the coach, your messages and a summary
+            of the data it needs to answer (profile, targets, training plan, the last two weeks of workouts, and
+            recent food, sleep, steps and weight) are sent to Anthropic's API to write the reply. Your name, email
+            address and account ID are not sent. Anthropic does not use this data to train its models, and
+            retains it only for a limited period under its commercial terms. The conversation itself is kept on
+            your device.</p>
           <p><strong>Apple / Google</strong> — app distribution and in-app purchase processing, governed by their
             own privacy policies.</p>
         </Section>

@@ -31,6 +31,7 @@ import PressableScale from '@/components/ui/pressable-scale';
 import UsualMealRow from '@/components/usual-meal';
 import NextStepCard, { useNextStep } from '@/components/next-step-card';
 import { WrappedTeaser } from '@/components/wrapped-entry';
+import CoachEntry from '@/components/coach-entry';
 import UndoToast from '@/components/ui/undo-toast';
 
 export default function OverviewScreen() {
@@ -183,6 +184,8 @@ export default function OverviewScreen() {
         <WrappedTeaser />
 
         <NextStepCard step={step} profile={profile} onUsualLogged={(entries, label) => setLoggedUsual({ entries, label })} />
+
+        <CoachEntry />
 
         <Card>
           <View className="flex-row flex-wrap gap-x-8 gap-y-3">

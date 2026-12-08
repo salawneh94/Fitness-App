@@ -30,7 +30,7 @@ export default async function ({ check, errors, shot }) {
     check('applying lays the plan out across the week', JSON.stringify(s.scheduledWorkouts.map((w) => `${w.day} ${w.name}`).sort()) === JSON.stringify(['Mon Full Body A', 'Sat Full Body C', 'Wed Full Body B']),
       JSON.stringify(s.scheduledWorkouts.map((w) => `${w.day} ${w.name}`)));
     check('…and starts counting its weeks from today', s.profile.activePlan?.templateId === 'full-body' && s.profile.activePlan?.startedOn === THU, JSON.stringify(s.profile.activePlan));
-    check('the tab now shows the plan being followed', (await page.getByText('Your plan').count()) === 1 && (await page.getByText('Week 1 of 8').count()) === 1);
+    check('the tab now shows the plan being followed', (await page.getByText('Your plan', { exact: true }).count()) === 1 && (await page.getByText('Week 1 of 8').count()) === 1);
     const profile = backend.find('profiles', (r) => r.id === UID);
     check('the plan is saved to the account', profile?.plan_template_id === 'full-body' && profile?.plan_started_on === THU && backend.rows('scheduled_workouts').length === 3);
     await shot(page, 'applied');
