@@ -7,6 +7,7 @@ import { CALISTHENICS_AREAS, CALISTHENICS_EXTRAS, EQUIPMENT_KINDS, EXERCISE_LIBR
 import { useAppStore } from '@/store/useAppStore';
 import ExerciseVideoModal from './exercise-video-modal';
 import MuscleMap from './muscle-map';
+import FormGuide from './form-guide';
 import TextField from './ui/text-field';
 import PressableScale from './ui/pressable-scale';
 
@@ -256,6 +257,10 @@ function ExerciseDetail({ exercise, onClose, onDemo, onOpen }: { exercise: Exerc
               Watch how it's done
             </Text>
           </PressableScale>
+
+          <View className="p-4 rounded-2xl" style={{ backgroundColor: colors.chartSurface }}>
+            <FormGuide exerciseId={exercise.id} />
+          </View>
 
           {place && (
             <View className="p-4 rounded-2xl gap-2" style={{ backgroundColor: colors.chartSurface }} accessibilityLabel={`${place.progression.name} progression, level ${place.level} of ${place.of}`}>

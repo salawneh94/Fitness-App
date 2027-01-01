@@ -442,7 +442,7 @@ export default function GuidedWorkoutPlayer({
                 <PressableScale onPress={() => setShowVideo(true)} className="flex-row items-center gap-1.5">
                   <PlayCircle size={16} color={colors.brandPrimary} />
                   <Text className="text-sm" style={{ color: colors.brandPrimary }}>
-                    Watch demo
+                    How to do it
                   </Text>
                 </PressableScale>
                 {/* Only before the first set: swapping half-way through would split one

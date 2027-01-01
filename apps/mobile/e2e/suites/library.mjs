@@ -47,6 +47,7 @@ export default async function ({ check, errors, shot }) {
   await page.getByLabel('Open Single-Arm Cable Pushdown').click();
   await app.settle(400);
   check('an exercise opens with the muscles it works', (await page.getByText('Works', { exact: true }).count()) === 1 && (await page.getByRole('radio', { name: 'Triceps 100%' }).count()) === 1);
+  check('…how to do it, in words', (await page.getByText(/^Hold a single handle on a high pulley/).count()) === 1);
   check('…and its demo', (await page.getByLabel('Watch Single-Arm Cable Pushdown demo').count()) >= 1);
   await shot(page, 'detail');
   await page.getByLabel('Add to Monday: Pull').click();

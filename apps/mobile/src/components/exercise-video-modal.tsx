@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink, Pause, Play, X } from 'lucide-react-native';
-import { Linking, Modal, Text, View } from 'react-native';
+import { Linking, Modal, ScrollView, Text, View } from 'react-native';
 import WebView from 'react-native-webview';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import type { Exercise } from '@fittrack/shared';
 import { colors } from '@fittrack/shared';
 import { useExerciseVideoUrl } from '@/lib/exercise-videos';
 import PressableScale from '@/components/ui/pressable-scale';
+import FormGuide from './form-guide';
 
 /**
- * How an exercise is done.
+ * How an exercise is done: the demo, and under it the form cues in words — which need no signal,
+ * and are all there is for an exercise with no video.
  *
  * The app's own clip when there is one — a short, silent loop, played in place and cached so it
  * works at the gym without signal — otherwise the YouTube demo, as before. If the clip can't be
@@ -23,7 +25,7 @@ export default function ExerciseVideoModal({ exercise, onClose }: { exercise: Ex
   return (
     <Modal visible animationType="fade" transparent onRequestClose={onClose}>
       <View className="flex-1 items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}>
-        <View className="rounded-2xl p-4 w-full" style={{ backgroundColor: colors.chartSurface, maxWidth: 480 }}>
+        <View className="rounded-2xl p-4 w-full" style={{ backgroundColor: colors.chartSurface, maxWidth: 480, maxHeight: '90%' }}>
           <View className="flex-row items-center justify-between mb-3">
             <View className="flex-1 min-w-0 mr-2">
               <Text className="font-semibold" style={{ color: colors.textPrimary }} numberOfLines={1}>
@@ -38,6 +40,7 @@ export default function ExerciseVideoModal({ exercise, onClose }: { exercise: Ex
             </PressableScale>
           </View>
 
+          <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 16 }}>
           {useOwn ? (
             <OwnClip url={ownUrl} name={exercise.name} onFail={() => setOwnFailed(true)} />
           ) : exercise.videoId ? (
@@ -48,23 +51,19 @@ export default function ExerciseVideoModal({ exercise, onClose }: { exercise: Ex
                 style={{ flex: 1, backgroundColor: 'black' }}
               />
             </View>
-          ) : (
-            <View className="rounded-xl p-6 items-center" style={{ backgroundColor: colors.background }}>
-              <Text className="text-sm text-center" style={{ color: colors.textSecondary }}>
-                No verified in-app video yet for this exercise — search YouTube instead.
-              </Text>
-            </View>
-          )}
+          ) : null}
+          <FormGuide exerciseId={exercise.id} />
 
           <PressableScale
             onPress={() => exercise.videoUrl && Linking.openURL(exercise.videoUrl)}
-            className="flex-row items-center justify-center gap-1.5 mt-3 py-2"
+            className="flex-row items-center justify-center gap-1.5 py-2"
           >
             <ExternalLink size={14} color={colors.brandPrimary} />
             <Text className="text-sm" style={{ color: colors.brandPrimary }}>
               {useOwn || exercise.videoId ? 'More videos on YouTube' : 'Search YouTube'}
             </Text>
           </PressableScale>
+          </ScrollView>
         </View>
       </View>
     </Modal>

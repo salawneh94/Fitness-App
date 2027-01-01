@@ -23,7 +23,7 @@ export default async function ({ check, errors, shot }) {
   await app.tab('Workouts');
   await page.getByText('Start workout', { exact: true }).first().click();
   await app.settle();
-  await page.getByText('Watch demo', { exact: true }).click();
+  await page.getByText('How to do it', { exact: true }).click();
   await app.settle(1500);
   const video = page.locator('video');
   check('an exercise with its own clip plays it in the app', (await video.count()) === 1);
@@ -34,13 +34,15 @@ export default async function ({ check, errors, shot }) {
   await page.getByLabel('Pause Barbell Bench Press demo').click();
   await app.settle(300);
   check('tapping pauses it', (await video.evaluate((v) => v.paused)) && (await page.getByLabel('Play Barbell Bench Press demo').count()) === 1);
+  check('the form cues are under the clip: set up, do it, avoid', (await page.getByText(/^Lie with your eyes under the bar/).count()) === 1 && (await page.getByText(/^Lower the bar to your mid-chest/).count()) === 1 && (await page.getByText(/^Bouncing the bar off your chest/).count()) === 1);
+  check('…with a safety note on a lift that can pin you', (await page.getByLabel('Safety note').count()) === 1 && (await page.getByText(/^Use a spotter or safety bars/).count()) === 1);
   check('YouTube stays one tap away', (await page.getByText('More videos on YouTube').count()) === 1);
   await page.getByLabel('Close').last().click();
   await app.settle(600); // let the fade-out finish
 
   await page.getByText('Next Exercise', { exact: true }).click();
   await app.settle(200);
-  await page.getByText('Watch demo', { exact: true }).click();
+  await page.getByText('How to do it', { exact: true }).click();
   await app.settle(2000);
   check('a clip that can’t load falls back to the YouTube demo', (await page.locator('video').count()) === 0 && (await youtube()) === 1);
   await page.getByLabel('Close').last().click();
@@ -49,8 +51,10 @@ export default async function ({ check, errors, shot }) {
 
   await page.getByText('Next Exercise', { exact: true }).click();
   await app.settle(200);
-  await page.getByText('Watch demo', { exact: true }).click();
+  await page.getByText('How to do it', { exact: true }).click();
   await app.settle(500);
+  check('an exercise with no clip still says how it’s done', (await page.getByText(/^Hold the bar just outside your knees/).count()) === 1);
+  await shot(page, 'cues-only');
   check('an exercise with no clip uses YouTube, as before', (await page.locator('video').count()) === 0 && (await youtube()) === 1);
   await app.close();
 }
