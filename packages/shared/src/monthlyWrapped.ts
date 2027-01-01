@@ -39,8 +39,8 @@ export interface MonthlyWrapped {
   favouriteDay: string | null;
   /** Longest run of consecutive days with a session. */
   longestStreakDays: number;
-  /** Weeks of the month (Mon–Sun, touching the month) with at least one session, out of how many. */
-  activeWeeks: { active: number; of: number };
+  /** Weeks of the month (Mon–Sun, touching the month) with at least one session, out of how many — and which. */
+  activeWeeks: { active: number; of: number; trained: boolean[] };
   volumeKg: number;
   equivalent: Equivalent | null;
   /** Every muscle trained, biggest share first; topMuscles is the first three. */
@@ -115,7 +115,7 @@ export function monthlyWrapped(input: WrappedInput): MonthlyWrapped | null {
   const monday = addDaysISO(`${month}-01`, -((first.getDay() + 6) % 7));
   const weeks: string[] = [];
   for (let w = monday; inMonth(w, month) || w < `${month}-01`; w = addDaysISO(w, 7)) weeks.push(w);
-  const activeWeeks = weeks.filter((w) => days.some((d) => d >= w && d <= addDaysISO(w, 6))).length;
+  const trained = weeks.map((w) => days.some((d) => d >= w && d <= addDaysISO(w, 6)));
 
   // Lifting.
   const volumeKg = sessions.reduce((t, s) => t + sessionVolume(s.exerciseLogs, bodyweightKg), 0);
@@ -191,7 +191,7 @@ export function monthlyWrapped(input: WrappedInput): MonthlyWrapped | null {
     minutes: sessions.reduce((t, s) => t + s.durationMin, 0),
     favouriteDay,
     longestStreakDays: longest,
-    activeWeeks: { active: activeWeeks, of: weeks.length },
+    activeWeeks: { active: trained.filter(Boolean).length, of: weeks.length, trained },
     volumeKg, equivalent: volumeEquivalent(volumeKg), muscles, topMuscles, personalBests, biggestGain,
     cardio, feel, nutrition, steps, sleep, weight, vsLastMonth,
   };

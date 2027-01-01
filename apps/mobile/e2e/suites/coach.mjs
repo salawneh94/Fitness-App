@@ -1,6 +1,7 @@
 // The AI coach. The coach server is stood in for here, so this checks the app's side: what it
 // sends (the person's data, their words, the history exactly as it came back), the proposed
 // changes it shows and applies, and what it says when the coach can't answer.
+import { readFileSync } from 'node:fs';
 import { EX, createBackend, openApp, profileRow } from '../lib/harness.mjs';
 
 const THINKING = { type: 'thinking', thinking: '', signature: 'sig-abc' };
@@ -26,15 +27,33 @@ export default async function ({ check, errors, shot }) {
     { status: 200, body: { stop_reason: 'end_turn', remaining: 298, content: [{ type: 'text', text: "Done — see how it feels on Monday." }] } },
     { status: 429, body: { error: 'quota', limit: 300 } },
     { status: 200, body: { stop_reason: 'refusal', content: [] } },
+    { status: 403, body: { error: 'subscription' } },
+    { status: 413, body: { error: 'too_long' } },
+    { status: 200, wait: 1500, body: { stop_reason: 'end_turn', remaining: 297, content: [{ type: 'text', text: 'A late answer' }] } },
+    { status: 200, body: { stop_reason: 'end_turn', remaining: 296, content: [{ type: 'text', text: 'Good to go.' }] } },
   ];
   await page.route('**/functions/v1/coach', async (route) => {
     requests.push(JSON.parse(route.request().postData() ?? '{}'));
     const r = replies.shift();
+    if (r.wait) await new Promise((ok) => setTimeout(ok, r.wait));
     await route.fulfill({ status: r.status, contentType: 'application/json', body: JSON.stringify(r.body) });
   });
 
   await page.getByLabel('Ask your coach').click();
   await app.settle(600);
+  // ===== Nothing is sent without a yes ==============================================================
+  check('first it asks: who gets the data, and what', (await page.getByText('Share your data with the AI coach?', { exact: true }).count()) === 1
+    && (await page.getByText(/run by Anthropic, an outside company/).count()) === 1 && (await page.getByText(/any from Apple Health or Health Connect/).count()) === 1);
+  check('…with nowhere to type until then', (await page.getByLabel('Message to coach').count()) === 0);
+  await shot(page, 'consent');
+  await page.getByText('Not now', { exact: true }).click();
+  await app.settle(500);
+  await page.getByLabel('Ask your coach').click();
+  await app.settle(500);
+  check('"Not now" closes it, and it asks again next time', (await page.getByText('Agree and start', { exact: true }).count()) === 1);
+  await page.getByText('Agree and start', { exact: true }).click();
+  await app.settle(400);
+  check('nothing was sent before agreeing', requests.length === 0);
   check('the coach opens with questions to start from', (await page.getByText('How is my training going this month?', { exact: true }).count()) === 1);
   await shot(page, 'empty');
 
@@ -87,4 +106,51 @@ export default async function ({ check, errors, shot }) {
   await page.getByLabel('New conversation').click();
   await app.settle(300);
   check('a new conversation starts fresh', (await page.getByText('How is my training going this month?', { exact: true }).count()) === 1 && (await page.getByText('Thanks!', { exact: true }).count()) === 0);
+
+  // ===== Not subscribed, and a chat with no room left ===============================================
+  const problem = async () => ((await page.getByLabel('Coach problem').textContent().catch(() => '')) ?? '');
+  const send = async (text, ms = 800) => {
+    await input.fill(text);
+    await page.getByLabel('Send to coach').click();
+    await app.settle(ms);
+  };
+  await send('Am I subscribed?');
+  check('without a subscription, it says that', (await problem()).startsWith('The coach comes with a subscription'), await problem());
+  await send('A long story');
+  check('a full chat says so, not "check your connection"', (await page.getByLabel('Chat full').count()) === 1 && (await page.getByText(/your message comes with you/).count()) === 1);
+  await shot(page, 'full');
+  await page.getByText('Start a new chat', { exact: true }).click();
+  await app.settle(300);
+  check('…and a new one keeps what was typed', (await input.inputValue()) === 'A long story');
+
+  // The app's own count has to match the server's, or it finds out the hard way.
+  const limit = (file) => Number(readFileSync(new URL(file, import.meta.url), 'utf8').match(/MAX_(?:TURNS|MESSAGES) = (\d+)/)[1]);
+  check('the app and the server agree on how long a chat can be', limit('../../src/lib/coach.ts') === limit('../../../../supabase/functions/coach/access.ts'));
+
+  // ===== A reply that comes too late ================================================================
+  await send('Slow question', 300);
+  await page.getByLabel('New conversation').click();
+  await app.settle(2200);
+  check('a reply to a cleared conversation doesn’t bring it back', (await saved()) === 0 && (await page.getByText('A late answer').count()) === 0);
+
+  // ===== Changing your mind, and signing out =========================================================
+  await send('Ready?');
+  check('the chat still works after all that', (await page.getByText('Good to go.', { exact: true }).count()) === 1);
+  const asked = requests.length;
+  await page.getByText('Stop sharing my data', { exact: true }).click();
+  await app.settle(400);
+  check('"Stop sharing" clears the chat and asks before anything else is sent', (await saved()) === 0 && (await page.getByText('Agree and start', { exact: true }).count()) === 1 && requests.length === asked);
+  await page.getByText('Agree and start', { exact: true }).click();
+  replies.push({ status: 200, body: { stop_reason: 'end_turn', remaining: 295, content: [{ type: 'text', text: 'Noted.' }] } });
+  await app.settle(300);
+  await send('Something private');
+  check('a private chat is on the phone', (await saved()) === 2);
+  await page.getByLabel('Close coach').click();
+  await app.settle(500);
+  await app.tab('Profile');
+  await page.getByText('Sign out', { exact: true }).click();
+  await page.getByText('Yes, sign out', { exact: true }).click();
+  await app.settle(1500);
+  const left = await page.evaluate(() => localStorage.getItem('coach-conversation') ?? '');
+  check('signing out takes it, and the permission, off the phone', !left.includes('Something private') && !left.includes('"consented":true'), left.slice(0, 200));
 }

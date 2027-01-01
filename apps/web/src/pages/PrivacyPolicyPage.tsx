@@ -53,7 +53,8 @@ export default function PrivacyPolicyPage() {
             stored with the rest of your logs in your account, so it appears on your other devices, and is
             deleted with your account.</p>
           <p>Health data is used only to show your progress and personalise your training and nutrition in the
-            app. It is never used for advertising or marketing, never sold, and never shared with data brokers.</p>
+            app. It is never used for advertising or marketing, never sold, and never shared with data brokers.
+            It leaves our own systems only if you give permission for the AI coach (see Anthropic, below).</p>
         </Section>
 
         <Section title="How we use your information">
@@ -81,12 +82,13 @@ export default function PrivacyPolicyPage() {
           <p><strong>Open Food Facts</strong> — when you scan a barcode, the barcode number is sent to Open Food
             Facts's public product database to look up nutrition info. No account or profile information is sent
             with that request.</p>
-          <p><strong>Anthropic</strong> — the AI coach. Only when you use the coach, your messages and a summary
+          <p><strong>Anthropic</strong> — the AI coach. The app asks for your permission first, and you can
+            withdraw it at any time from the coach chat. Only when you then use the coach, your messages and a summary
             of the data it needs to answer (profile, targets, training plan, the last two weeks of workouts, and
-            recent food, sleep, steps and weight) are sent to Anthropic's API to write the reply. Your name, email
+            recent food, sleep, steps and weight, including any read from Apple Health or Health Connect) are sent to Anthropic's API to write the reply. Your name, email
             address and account ID are not sent. Anthropic does not use this data to train its models, and
             retains it only for a limited period under its commercial terms. The conversation itself is kept on
-            your device.</p>
+            your device, and removed from it when you sign out.</p>
           <p><strong>Apple / Google</strong> — app distribution and in-app purchase processing, governed by their
             own privacy policies.</p>
         </Section>

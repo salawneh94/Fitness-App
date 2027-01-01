@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, KeyboardAvoidingView, Modal, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowUp, Check, RotateCcw, Sparkles, X } from 'lucide-react-native';
+import { ArrowUp, Check, RotateCcw, ShieldCheck, Sparkles, X } from 'lucide-react-native';
 import { coachContext, colors, describeCoachAction, parseCoachAction, tint, todayISO } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useAdaptiveTargets } from '@/hooks/use-adaptive-targets';
-import { answerAction, isText, isToolUse, sendToCoach, useCoach, type ToolUseBlock } from '@/lib/coach';
+import { answerAction, isFull, isText, isToolUse, sendToCoach, useCoach, withdrawConsent, type ToolUseBlock } from '@/lib/coach';
 import PressableScale from './ui/pressable-scale';
 
 const STARTERS = [
@@ -99,16 +99,59 @@ function ActionCard({ block, live }: { block: ToolUseBlock; live: boolean }) {
   );
 }
 
+const SHARED = [
+  'What you type to the coach',
+  'Your profile: age, sex, height, weight, goal, diet, allergies and what you wrote about your goals',
+  'Your targets, your plan, and the last two weeks of workouts and how they felt',
+  'Recent food totals, sleep, steps and weight, including any from Apple Health or Health Connect',
+];
+
+/** Before anything is sent: what goes, to whom, and a clear yes or no. */
+function Consent({ onDecline }: { onDecline: () => void }) {
+  return (
+    <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, gap: 14 }}>
+      <View className="w-12 h-12 rounded-full items-center justify-center" style={{ backgroundColor: tint(0.16) }}>
+        <ShieldCheck size={24} color={colors.brandPrimary} />
+      </View>
+      <Text className="text-2xl font-bold" style={{ color: colors.textPrimary }}>Share your data with the AI coach?</Text>
+      <Text className="text-[15px]" style={{ color: colors.textSecondary, lineHeight: 22 }}>
+        The coach is an AI run by Anthropic, an outside company. To answer you, the app sends Anthropic:
+      </Text>
+      <View className="gap-2">
+        {SHARED.map((s) => (
+          <View key={s} className="flex-row gap-2">
+            <Text style={{ color: colors.brandPrimary, lineHeight: 22 }}>•</Text>
+            <Text className="flex-1 text-[15px]" style={{ color: colors.textPrimary, lineHeight: 22 }}>{s}</Text>
+          </View>
+        ))}
+      </View>
+      <Text className="text-[15px]" style={{ color: colors.textSecondary, lineHeight: 22 }}>
+        The app doesn't add your name, email or account. It's only sent when you message the coach, and you can stop at any time from the chat. Everything else in the app works without it.
+      </Text>
+      <PressableScale hapticStyle="success" accessibilityRole="button" onPress={() => useCoach.setState({ consented: true })}
+        className="items-center py-3.5 rounded-full mt-2" style={{ backgroundColor: colors.brandPrimaryDark }}>
+        <Text className="text-base font-semibold text-white">Agree and start</Text>
+      </PressableScale>
+      <PressableScale accessibilityRole="button" onPress={onDecline} className="items-center py-3.5 rounded-full border" style={{ borderColor: colors.gridline }}>
+        <Text className="text-base" style={{ color: colors.textSecondary }}>Not now</Text>
+      </PressableScale>
+    </ScrollView>
+  );
+}
+
 /**
  * The AI coach: a chat that knows the person's plan, training, food, sleep and weight, and can
  * propose changes to the plan that they apply with a tap.
  */
 export default function CoachChat({ onClose }: { onClose: () => void }) {
   const userId = useAuthStore((s) => s.session?.user.id ?? null);
-  const { turns, remaining, userId: owner, reset } = useCoach();
+  const { turns, remaining, userId: owner, consented, reset } = useCoach();
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [tooLong, setTooLong] = useState(false);
+  // Full by count, or the server said so (a few very long messages can fill it sooner).
+  const full = !sending && (tooLong || isFull(turns));
   const scroll = useRef<ScrollView>(null);
 
   // A conversation belongs to one account.
@@ -138,9 +181,16 @@ export default function CoachChat({ onClose }: { onClose: () => void }) {
     const result = await sendToCoach(t, context);
     setSending(false);
     if (!result.ok) {
-      setProblem(result.message);
+      if (result.full) setTooLong(true);
+      else setProblem(result.message);
       setDraft(t);
     }
+  }
+
+  function startOver() {
+    setProblem(null);
+    setTooLong(false);
+    reset(userId);
   }
 
   useEffect(() => {
@@ -161,7 +211,7 @@ export default function CoachChat({ onClose }: { onClose: () => void }) {
               <Text className="text-xs text-white/85">{remaining !== null ? `${remaining} messages left this month` : 'Knows your plan, training and food'}</Text>
             </View>
             {turns.length > 0 && (
-              <PressableScale accessibilityRole="button" accessibilityLabel="New conversation" onPress={() => reset(userId)} className="p-2">
+              <PressableScale accessibilityRole="button" accessibilityLabel="New conversation" onPress={startOver} className="p-2">
                 <RotateCcw size={19} color="#fff" />
               </PressableScale>
             )}
@@ -171,6 +221,8 @@ export default function CoachChat({ onClose }: { onClose: () => void }) {
           </View>
         </LinearGradient>
 
+        {!consented || owner !== userId ? <Consent onDecline={onClose} /> : (
+        <>
         <ScrollView ref={scroll} className="flex-1" contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
           {turns.length === 0 && (
             <View className="gap-3 pt-4">
@@ -215,6 +267,16 @@ export default function CoachChat({ onClose }: { onClose: () => void }) {
         </ScrollView>
 
         <View className="px-3 pt-2 pb-7 gap-1.5" style={{ borderTopWidth: 1, borderColor: colors.gridline }}>
+          {full ? (
+            <View className="items-center gap-2.5 py-1" accessibilityLabel="Chat full">
+              <Text className="text-sm text-center" style={{ color: colors.textSecondary }}>
+                This chat is full. Start a new one to carry on{draft.trim() ? ' — your message comes with you' : ''}.
+              </Text>
+              <PressableScale accessibilityRole="button" onPress={startOver} className="self-stretch items-center py-3 rounded-full" style={{ backgroundColor: colors.brandPrimaryDark }}>
+                <Text className="text-sm font-semibold text-white">Start a new chat</Text>
+              </PressableScale>
+            </View>
+          ) : (
           <View className="flex-row items-end gap-2">
             <TextInput
               value={draft}
@@ -231,8 +293,14 @@ export default function CoachChat({ onClose }: { onClose: () => void }) {
               <ArrowUp size={20} color="#fff" />
             </PressableScale>
           </View>
+          )}
           <Text className="text-[11px] text-center" style={{ color: colors.textMuted }}>AI coach — it can make mistakes, and it isn't medical advice.</Text>
+          <PressableScale accessibilityRole="button" onPress={() => { withdrawConsent(); startOver(); }} className="self-center py-1">
+            <Text className="text-[11px] underline" style={{ color: colors.textMuted }}>Stop sharing my data</Text>
+          </PressableScale>
         </View>
+        </>
+        )}
       </KeyboardAvoidingView>
     </Modal>
   );

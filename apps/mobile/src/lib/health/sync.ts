@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { describeMerge, mergeHealth } from '@fittrack/shared';
 import { useAppStore } from '@/store/useAppStore';
+import { onSignOut, useAuthStore } from '@/store/useAuthStore';
 import { getHealthProvider } from './provider';
 
 /** Days read on the first sync, and on every one after — enough to cover a week away. */
@@ -28,6 +29,12 @@ export const useHealthLink = create<{
   }),
 );
 
+// The health data is the phone owner's; the next account to sign in here may be someone else's.
+// They connect again themselves if it's theirs.
+onSignOut('after', () => {
+  useHealthLink.setState({ connected: false, lastSyncAt: null, lastResult: null });
+});
+
 let running: Promise<string> | null = null;
 
 /** Read the health store and add what's new to the app. Returns what was added, in words. */
@@ -37,7 +44,10 @@ export function syncHealth(): Promise<string> {
       const provider = getHealthProvider();
       if (!provider) return 'Not available on this device.';
       const link = useHealthLink.getState();
+      const account = useAuthStore.getState().session?.user.id;
       const snap = await provider.read(link.lastSyncAt ? SYNC_DAYS : FIRST_SYNC_DAYS);
+      // Signed out (or switched account) while the phone was being read: this isn't theirs to get.
+      if (useAuthStore.getState().session?.user.id !== account) return 'Signed out before the sync finished.';
       const app = useAppStore.getState();
       const merge = mergeHealth({ steps: app.stepsHistory, sleep: app.sleepHistory, weights: app.weightHistory, workouts: app.workoutLogs }, snap);
       for (const s of merge.steps) app.updateSteps(s.steps, s.date);

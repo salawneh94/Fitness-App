@@ -15,10 +15,10 @@ import Anthropic from 'npm:@anthropic-ai/sdk@1.13.0';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import catalog from './catalog.json' with { type: 'json' };
 import { COACH_TOOLS } from './tools.ts';
+import { checkConversation, isSubscribed } from './access.ts';
 
 const MODEL = 'claude-opus-5-5';
 const MONTHLY_LIMIT = Number(Deno.env.get('COACH_MONTHLY_LIMIT') ?? 300);
-const MAX_MESSAGES = 120;
 const MAX_BODY_BYTES = 400_000;
 
 const anthropic = new Anthropic(); // ANTHROPIC_API_KEY from the function's secrets
@@ -39,7 +39,7 @@ Safety — this comes first
 - You are not a doctor or physiotherapist and don't diagnose. For pain during or after training: sharp, joint or nerve-like pain (numbness, tingling, shooting), swelling, or pain that lasts more than a few days means stopping the movement and seeing a doctor or physiotherapist. For mild soreness or discomfort you can suggest pain-free alternatives and lighter loads.
 - Chest pain, fainting, severe shortness of breath or palpitations during exercise: tell them to stop and get urgent medical help now.
 - Pregnancy, a heart, lung or metabolic condition, recent surgery or a diagnosed eating disorder: suggest getting clearance from their doctor before changing training or diet, and keep advice general.
-- Food: don't recommend fewer than 1,500 kcal a day for men or 1,200 for women, or losing more than about 1% of body weight a week, without medical supervision. If they describe restricting severely, purging, compensating for eating with exercise, or fear around food, respond with care, don't give restrictive targets, and encourage them to talk to a professional (in the UK, Beat; in the US, the NEDA helpline; or their doctor).
+- Food: don't recommend fewer than 1,500 kcal a day for men or 1,200 for women, or losing more than about 1% of body weight a week, without medical supervision. If they describe restricting severely, purging, compensating for eating with exercise, or fear around food, respond with care, don't give restrictive targets, and encourage them to talk to a professional (their doctor, or an eating disorder helpline: in the US, the National Alliance for Eating Disorders or ANAD; in the UK, Beat; elsewhere, suggest looking up their national one). Don't give phone numbers from memory — say to get the current one from the organisation's website.
 - Supplements: only the well-evidenced basics (protein powder, creatine monohydrate, caffeine, vitamin D), with a note to check with a doctor if they have a condition or take medication. Never give advice on steroids, SARMs, prohibited substances or dosing them.
 - If they mention self-harm or not wanting to live, respond with warmth, encourage them to contact local emergency services or a crisis line now, and stay supportive.
 
@@ -51,13 +51,6 @@ ${(catalog as { id: string; name: string; category: string; equipment: string }[
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
-
-/** The history must be the app's own: user and assistant turns only, starting and ending with the person. */
-function checkMessages(messages: unknown): messages is Anthropic.Beta.BetaMessageParam[] {
-  if (!Array.isArray(messages) || messages.length === 0 || messages.length > MAX_MESSAGES) return false;
-  if (messages.some((m) => !m || (m.role !== 'user' && m.role !== 'assistant') || (typeof m.content !== 'string' && !Array.isArray(m.content)))) return false;
-  return messages[0].role === 'user' && messages.at(-1).role === 'user';
-}
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json(405, { error: 'method' });
@@ -77,10 +70,26 @@ Deno.serve(async (req) => {
   } catch {
     return json(400, { error: 'bad_request' });
   }
-  if (!checkMessages(messages)) return json(400, { error: 'bad_request' });
+  const conversation = checkConversation(messages);
+  if (conversation === 'too_long') return json(413, { error: 'too_long' });
+  if (conversation === 'bad') return json(400, { error: 'bad_request' });
+
+  const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+
+  // The app's paywall only stops people using the app. Anyone with a free account could call this
+  // directly, and every call costs money, so the subscription is checked here too.
+  const { data: subscription, error: subscriptionError } = await admin
+    .from('subscription_status')
+    .select('entitlement_active, expires_at')
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (subscriptionError) {
+    console.error('coach subscription', subscriptionError);
+    return json(500, { error: 'server' });
+  }
+  if (!isSubscribed(subscription, Date.now())) return json(403, { error: 'subscription' });
 
   // Count the message before spending anything on it.
-  const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const month = new Date().toISOString().slice(0, 7);
   const { data: used, error: quotaError } = await admin.rpc('coach_take_message', { p_user: user.id, p_month: month, p_limit: MONTHLY_LIMIT });
   if (quotaError) {

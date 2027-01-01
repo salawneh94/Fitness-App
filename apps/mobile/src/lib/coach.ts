@@ -5,6 +5,7 @@ import { FunctionsHttpError } from '@supabase/supabase-js';
 import { applyCoachAction, describeCoachAction, parseCoachAction } from '@fittrack/shared';
 import { supabase } from './supabase';
 import { useAppStore } from '@/store/useAppStore';
+import { onSignOut } from '@/store/useAuthStore';
 
 /**
  * Content blocks as the API returns them. The app reads text and tool calls; every other block
@@ -26,6 +27,9 @@ interface CoachState {
   /** What became of each proposed change, by tool call id. */
   actions: Record<string, ActionStatus>;
   remaining: number | null;
+  /** They've said their data may be sent to the AI service. Nothing is sent before that. */
+  consented: boolean;
+  /** Start over. Changing account takes the permission with it. */
   reset: (userId: string | null) => void;
 }
 
@@ -37,11 +41,34 @@ export const useCoach = create<CoachState>()(
       lastContext: null,
       actions: {},
       remaining: null,
-      reset: (userId) => set({ userId, turns: [], lastContext: null, actions: {} }),
+      consented: false,
+      reset: (userId) =>
+        set((s) => ({
+          userId,
+          turns: [],
+          lastContext: null,
+          actions: {},
+          ...(s.userId !== userId && { remaining: null, consented: false }),
+        })),
     }),
     { name: 'coach-conversation', storage: createJSONStorage(() => AsyncStorage), partialize: ({ reset: _r, ...rest }) => rest },
   ),
 );
+
+// What was said to the coach is private: it leaves the phone with the account.
+onSignOut('after', () => {
+  useCoach.setState({ userId: null, turns: [], lastContext: null, actions: {}, remaining: null, consented: false });
+});
+
+/** Take the permission back: nothing more is sent, and the conversation goes from this phone. */
+export function withdrawConsent() {
+  useCoach.setState({ turns: [], lastContext: null, actions: {}, consented: false });
+}
+
+/** Longest conversation the server takes (supabase/functions/coach/access.ts). */
+export const MAX_TURNS = 120;
+/** No room for another message: it's time for a new conversation. */
+export const isFull = (turns: Turn[]) => turns.length + 1 > MAX_TURNS;
 
 export const isText = (b: Block): b is Block & TextBlock => b.type === 'text' && typeof b.text === 'string';
 export const isToolUse = (b: Block): b is Block & ToolUseBlock => b.type === 'tool_use' && typeof b.id === 'string';
@@ -71,7 +98,9 @@ export function answerAction(block: ToolUseBlock, apply: boolean): ActionStatus 
   return status;
 }
 
-export type SendResult = { ok: true } | { ok: false; message: string };
+export type SendResult = { ok: true } | { ok: false; message: string; full?: boolean };
+
+const FULL: SendResult = { ok: false, full: true, message: 'This chat is full. Start a new one and your message comes with you.' };
 
 /**
  * Send a message: answers to any open proposals first (as the API requires), then the person's
@@ -79,6 +108,8 @@ export type SendResult = { ok: true } | { ok: false; message: string };
  */
 export async function sendToCoach(text: string, context: string): Promise<SendResult> {
   const s = useCoach.getState();
+  if (!s.consented) return { ok: false, message: 'The coach needs your OK to see your data first.' };
+  if (isFull(s.turns)) return FULL;
   const content: Block[] = openToolCalls(s.turns).map((t) => ({
     type: 'tool_result',
     tool_use_id: t.id,
@@ -91,12 +122,19 @@ export async function sendToCoach(text: string, context: string): Promise<SendRe
   useCoach.setState({ turns, lastContext: context });
 
   const { data, error } = await supabase.functions.invoke('coach', { body: { messages: turns } });
+  // Signed out, or a new conversation started, while the coach was answering: this reply has no
+  // conversation to go in, and putting it back would bring the cleared one with it.
+  if (useCoach.getState().turns !== turns) return { ok: true };
   const undo = () => useCoach.setState({ turns: s.turns, lastContext: s.lastContext });
   if (error) {
     undo();
     const status = error instanceof FunctionsHttpError ? (error.context as Response).status : 0;
+    if (status === 413) return FULL;
+    if (status === 403) return { ok: false, message: "The coach comes with a subscription, and yours isn't showing as active yet. If you've just subscribed, try again in a minute." };
     if (status === 429) return { ok: false, message: "You've used this month's coach messages. They reset on the 1st." };
     if (status === 503) return { ok: false, message: 'The coach is busy right now. Try again in a minute.' };
+    if (status === 400) return { ok: false, message: 'Something went wrong with this chat. Try again, or start a new one.' };
+    if (status) return { ok: false, message: "The coach isn't working right now. Try again later." };
     return { ok: false, message: "Couldn't reach the coach. Check your connection and try again." };
   }
   const reply = data as { content: Block[]; stop_reason: string; remaining?: number };

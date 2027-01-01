@@ -55,6 +55,7 @@ export default async function ({ check, errors, shot }) {
   await next();
   seen.push(await slide());
   check('the longest streak', (await page.getByLabel('Longest streak 2 days').count()) === 1);
+  check('the weeks trained are the ones lit, not just the first few', (await page.getByLabel('Week 1: no sessions').count()) === 1 && (await page.getByLabel('Week 2: trained').count()) === 1 && (await page.getByLabel('Week 6: no sessions').count()) === 1);
   await next();
   seen.push(await slide());
   check('total lifted', (await page.getByLabel(/^[\d.]+ kg lifted$/).count()) === 1);

@@ -30,7 +30,7 @@ describe('monthlyWrapped', () => {
     expect(w.longestStreakDays).toBe(3);
     expect(w.favouriteDay).toBe('Monday');
     // Nov 2026 starts on a Sunday: weeks of Oct 26, Nov 2, 9, 16, 23, 30 — trained in three.
-    expect(w.activeWeeks).toEqual({ active: 3, of: 6 });
+    expect(w.activeWeeks).toEqual({ active: 3, of: 6, trained: [false, true, true, true, false, false] });
   });
 
   it('weight lifted, its equivalent, and the muscles', () => {

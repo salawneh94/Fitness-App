@@ -207,8 +207,8 @@ export default function WrappedStory({
             <View className="gap-2">
               <Body>Trained in {w.activeWeeks.active} of {w.activeWeeks.of} weeks</Body>
               <View className="flex-row gap-2">
-                {Array.from({ length: w.activeWeeks.of }, (_, i) => (
-                  <View key={i} className="flex-1"><Pop delay={700 + i * 120}><View style={{ height: 44, borderRadius: 12, backgroundColor: i < w.activeWeeks.active ? '#fff' : 'rgba(255,255,255,0.18)' }} /></Pop></View>
+                {w.activeWeeks.trained.map((trained, i) => (
+                  <View key={i} className="flex-1" accessibilityLabel={`Week ${i + 1}: ${trained ? 'trained' : 'no sessions'}`}><Pop delay={700 + i * 120}><View style={{ height: 44, borderRadius: 12, backgroundColor: trained ? '#fff' : 'rgba(255,255,255,0.18)' }} /></Pop></View>
                 ))}
               </View>
             </View>

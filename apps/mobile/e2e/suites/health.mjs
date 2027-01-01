@@ -59,4 +59,14 @@ export default async function ({ check, errors, shot }) {
   await page.getByLabel('Disconnect Apple Health').click();
   await app.settle(300);
   check('disconnecting stops it, keeping what came in', (await page.getByLabel('Connect Apple Health').count()) === 1 && (await app.state()).workoutLogs.some((w) => w.id === RUN));
+
+  // The next person to sign in on this phone mustn't get this one's health data.
+  await page.getByLabel('Connect Apple Health').click();
+  await app.settle(800);
+  const link = async () => page.evaluate(() => JSON.parse(localStorage.getItem('health-link') ?? '{}').state ?? {});
+  check('connected again', (await link()).connected === true);
+  await page.getByText('Sign out', { exact: true }).click();
+  await page.getByText('Yes, sign out', { exact: true }).click();
+  await app.settle(1500);
+  check('signing out disconnects the phone’s health data', (await link()).connected === false && (await link()).lastSyncAt === null);
 }
