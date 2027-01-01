@@ -12,22 +12,22 @@ export default async function ({ check, errors, shot }) {
   const pick = (name) => page.getByRole('radio', { name: `${name} theme` });
 
   await app.tab('Workouts');
-  check('the app starts in Classic', (await litFill()).includes(LIT.classic));
+  check('the app starts in Ember', (await litFill()).includes(LIT.ember));
   await app.tab('Profile');
-  check('Profile offers three looks, Classic chosen', (await pick('Classic').getAttribute('aria-checked')) === 'true' && (await pick('Ember').count()) === 1 && (await pick('Aurora').count()) === 1);
-  await pick('Ember').click();
+  check('Profile offers three looks, Ember chosen', (await pick('Ember').getAttribute('aria-checked')) === 'true' && (await pick('Classic').count()) === 1 && (await pick('Aurora').count()) === 1);
+  await pick('Classic').click();
   await app.settle(800);
   await app.tab('Workouts');
   await app.settle(800);
   let fills = await litFill();
-  check('choosing Ember recolours the other screens at once', fills.includes(LIT.ember) && !fills.includes(LIT.classic), JSON.stringify(fills));
-  await shot(page, 'ember');
+  check('choosing Classic recolours the other screens at once', fills.includes(LIT.classic) && !fills.includes(LIT.ember), JSON.stringify(fills));
+  await shot(page, 'classic');
 
   await page.reload();
   await app.settle(2000);
   await app.tab('Workouts');
   await app.settle(800);
-  check('…and is remembered', (await litFill()).includes(LIT.ember));
+  check('…and is remembered', (await litFill()).includes(LIT.classic));
 
   await app.tab('Profile');
   await pick('Aurora').click();
@@ -35,14 +35,15 @@ export default async function ({ check, errors, shot }) {
   await app.tab('Workouts');
   await app.settle(800);
   fills = await litFill();
-  check('Aurora too', fills.includes(LIT.aurora) && !fills.includes(LIT.ember), JSON.stringify(fills));
+  check('Aurora too', fills.includes(LIT.aurora) && !fills.includes(LIT.classic), JSON.stringify(fills));
   await shot(page, 'aurora');
   await app.tab('Profile');
-  await pick('Classic').click();
+  await pick('Ember').click();
   await app.settle(800);
   await app.tab('Workouts');
   await app.settle(800);
-  check('and back to Classic', (await litFill()).includes(LIT.classic));
+  check('and back to Ember', (await litFill()).includes(LIT.ember));
+  await shot(page, 'ember');
   check('nothing broke on the way', errors.length === 0, JSON.stringify(errors).slice(0, 400));
   await app.close();
 }

@@ -33,7 +33,7 @@ export default async function ({ check, errors, shot }) {
   await shot(page, 'day');
   // The body map: tapping a muscle shows just that one.
   // Scoped to the day sheet's map: the tab's "Today" map is still in the page behind it.
-  const lit = () => page.locator('[aria-label^="This workout trains:"] path[fill="#22d3ee"]').count();
+  const lit = () => page.locator('[aria-label^="This workout trains:"] path[fill="#ff7a3d"]').count();
   const chestChip = page.getByRole('radio', { name: 'Chest 25%' }).last();
   const allLit = await lit();
   await chestChip.click();

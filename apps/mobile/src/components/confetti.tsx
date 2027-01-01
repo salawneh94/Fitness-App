@@ -2,7 +2,8 @@ import { colors } from '@fittrack/shared';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
-const COLORS = [colors.brandPrimary, '#fbbf24', '#3987e5', '#1baf7a', '#eb6834'];
+/** Read when it bursts, so it follows the theme. */
+const palette = () => [colors.brandPrimary, colors.brandSecondary, '#fbbf24', '#3987e5', '#1baf7a'];
 const FALL_DISTANCE = 400;
 
 interface Piece {
@@ -13,9 +14,10 @@ interface Piece {
 }
 
 function makePieces(count: number): Piece[] {
+  const shades = palette();
   return Array.from({ length: count }, () => ({
     left: Math.random() * 100,
-    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    color: shades[Math.floor(Math.random() * shades.length)],
     delay: Math.random() * 300,
     duration: 1600 + Math.random() * 800,
   }));

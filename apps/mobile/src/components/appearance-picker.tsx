@@ -5,7 +5,7 @@ import { THEMES, THEME_LABELS, colors, tint } from '@fittrack/shared';
 import { useAppearance } from '@/lib/appearance';
 import PressableScale from './ui/pressable-scale';
 
-const ORDER: ThemeName[] = ['classic', 'ember', 'aurora'];
+const ORDER: ThemeName[] = ['ember', 'aurora', 'classic'];
 
 /** Classic, Ember or Aurora: applies at once, to every screen, on this device. */
 export default function AppearancePicker() {

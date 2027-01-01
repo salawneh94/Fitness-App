@@ -7,7 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "lockedin",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0a0e17",
+    "backgroundColor": "#0e0b0a",
     "ios": {
       "bundleIdentifier": "com.fittrack.app",
       "supportsTablet": false
@@ -15,7 +15,7 @@
     "android": {
       "package": "com.fittrack.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0a0e17",
+        "backgroundColor": "#0e0b0a",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -38,7 +38,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0a0e17",
+          "backgroundColor": "#0e0b0a",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
@@ -59,7 +59,7 @@
       [
         "expo-notifications",
         {
-          "color": "#22d3ee",
+          "color": "#ff7a3d",
           "defaultChannel": "streak-reminder"
         }
       ],

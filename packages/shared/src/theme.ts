@@ -99,6 +99,9 @@ const aurora: ThemeColors = {
 
 export const THEMES: Record<ThemeName, ThemeColors> = { classic, ember, aurora };
 
+/** What someone sees until they choose. Changing it? Redraw the icons too: scripts/build-icons.mjs. */
+export const DEFAULT_THEME: ThemeName = 'ember';
+
 export const THEME_LABELS: Record<ThemeName, { label: string; note: string }> = {
   classic: { label: 'Classic', note: 'Navy and electric cyan.' },
   ember: { label: 'Ember', note: 'Warm black and fire — loud and hyped.' },
@@ -110,9 +113,9 @@ export const THEME_LABELS: Record<ThemeName, { label: string; note: string }> = 
  * render time picks up the theme — the app re-renders the tree when it changes. Values captured
  * once at import (a module-level `const X = colors.y`) would miss a switch: read colors in render.
  */
-export const colors: ThemeColors = { ...classic };
+export const colors: ThemeColors = { ...THEMES[DEFAULT_THEME] };
 
-let current: ThemeName = 'classic';
+let current: ThemeName = DEFAULT_THEME;
 
 export function applyTheme(name: ThemeName): boolean {
   if (name === current || !THEMES[name]) return false;
