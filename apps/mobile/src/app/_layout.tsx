@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import Logo from '@/components/ui/logo';
 import { ActivityIndicator, AppState, Text, View } from 'react-native';
 import { applyTheme, colors } from '@fittrack/shared';
 import { useAppearance } from '@/lib/appearance';
@@ -130,9 +131,7 @@ export default function RootLayout() {
       // A bare spinner on a black field is indistinguishable from a hung app. Showing the
       // wordmark makes the wait feel like the app starting rather than nothing happening.
       <View className="flex-1 items-center justify-center gap-5" style={{ backgroundColor: colors.background }}>
-        <Text className="text-3xl font-bold" style={{ color: colors.textPrimary, letterSpacing: -0.8 }}>
-          Locked <Text style={{ color: colors.brandPrimary }}>In</Text>
-        </Text>
+        <Logo />
         <ActivityIndicator color={colors.brandPrimary} />
       </View>
     );

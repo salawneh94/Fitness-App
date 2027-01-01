@@ -10,6 +10,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { shareView } from '@/lib/share-card';
 import Card from './ui/card';
 import Confetti from './confetti';
+import { LogoSignature } from './ui/logo';
 import PressableScale from './ui/pressable-scale';
 
 const GOLD = ['#fde68a', '#f59e0b', '#b45309'] as const;
@@ -47,12 +48,15 @@ export function BadgeModal({ badge: a, fresh = false, onClose }: { badge: Achiev
         {fresh && <Confetti />}
         <View className="w-full gap-3" style={{ maxWidth: 360 }}>
           <View ref={card} collapsable={false} className="rounded-3xl items-center gap-3 px-6 py-8" style={{ backgroundColor: colors.surfaceSolid }} accessibilityLabel={`Badge: ${a11y(a)}`}>
-            {a.earnedOn && <Text className="text-xs font-extrabold" style={{ color: '#f59e0b', letterSpacing: 2 }}>{fresh ? 'NEW BADGE' : 'LOCKED IN'}</Text>}
+            {fresh && <Text className="text-xs font-extrabold" style={{ color: '#f59e0b', letterSpacing: 2 }}>NEW BADGE</Text>}
             <Medal a={a} size={124} />
             <Text className="text-2xl font-extrabold text-center" style={{ color: colors.textPrimary }}>{a.title}</Text>
             <Text className="text-[15px] text-center" style={{ color: colors.textSecondary, lineHeight: 22 }}>{a.how}</Text>
             {a.earnedOn ? (
-              <Text className="text-sm font-semibold" style={{ color: '#f59e0b' }}>{earnedText(a.earnedOn)}</Text>
+              <>
+                <Text className="text-sm font-semibold" style={{ color: '#f59e0b' }}>{earnedText(a.earnedOn)}</Text>
+                <View className="mt-2"><LogoSignature white={false} color={colors.textMuted} /></View>
+              </>
             ) : (
               <View className="self-stretch gap-1.5 mt-1">
                 <Bar value={a.progress} />

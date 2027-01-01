@@ -26,6 +26,7 @@ import Confetti from './confetti';
 import WarmupPlayer from './warmup-player';
 import MuscleMap from './muscle-map';
 import TextField from './ui/text-field';
+import { LogoSignature } from './ui/logo';
 import PressableScale from './ui/pressable-scale';
 
 /** The emoji of the equivalent, popping in one after another: ten cows, one at a time. */
@@ -137,7 +138,7 @@ export default function WorkoutRecap({
         <View ref={card} collapsable={false} className="w-full rounded-3xl overflow-hidden" style={{ maxWidth: 380, backgroundColor: colors.surfaceSolid }} accessibilityLabel="Workout card">
           <LinearGradient colors={[colors.gradientStart, colors.gradientEnd]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingHorizontal: 20, paddingVertical: 16 }}>
             <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-extrabold tracking-widest text-white">LOCKED IN</Text>
+              <LogoSignature />
               <Text className="text-xs text-white/80">{fmtDay(today)}</Text>
             </View>
             <Text className="text-2xl font-bold text-white mt-1">{workout.name}</Text>

@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '@fittrack/shared';
 import { useAuthStore } from '@/store/useAuthStore';
+import Logo from './ui/logo';
 import TextField from './ui/text-field';
 import PressableScale from '@/components/ui/pressable-scale';
 
@@ -100,6 +101,9 @@ export default function AuthScreen() {
     <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <ScrollView className="flex-1 px-6" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps="handled">
+          <View className="mb-10">
+            <Logo size={96} />
+          </View>
           <Text className="text-2xl font-bold mb-1" style={{ color: colors.textPrimary }}>
             {TITLES[mode].title}
           </Text>

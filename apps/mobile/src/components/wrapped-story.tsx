@@ -6,6 +6,7 @@ import type { MonthlyWrapped, UnitSystem } from '@fittrack/shared';
 import { FEELS, displayWeight, parseISODate, weightUnitLabel } from '@fittrack/shared';
 import CountUp from './ui/count-up';
 import { BodyFigures } from './muscle-map';
+import { LogoSignature } from './ui/logo';
 import PressableScale from './ui/pressable-scale';
 import { shareView } from '@/lib/share-card';
 
@@ -391,7 +392,7 @@ export default function WrappedStory({
           <View ref={card} collapsable={false} className="w-full rounded-[32px] overflow-hidden" style={{ maxWidth: 360 }} accessibilityLabel="Wrapped card">
             <LinearGradient colors={['#7C3AED', '#DB2777', '#F59E0B']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 22, gap: 16 }}>
               <View className="flex-row justify-between items-center">
-                <Text className="text-xs font-extrabold text-white" style={{ letterSpacing: 2 }}>LOCKED IN</Text>
+                <LogoSignature />
                 <Text className="text-xs font-bold text-white/90">{w.label.toUpperCase()}</Text>
               </View>
               <View className="flex-row items-center gap-3">
