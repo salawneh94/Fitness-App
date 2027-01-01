@@ -96,7 +96,7 @@ export default function WorkoutsScreen() {
                     {today.name}
                   </Text>
                   <Text className="text-xs" style={{ color: colors.textMuted }}>
-                    {today.exercises.length} exercises · {sets} sets
+                    {today.exercises.length} {today.exercises.length === 1 ? 'exercise' : 'exercises'} · {sets} {sets === 1 ? 'set' : 'sets'}
                   </Text>
                   {todays.note && (
                     <Text className="text-xs mt-1" style={{ color: colors.brandPrimary }}>

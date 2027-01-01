@@ -3,6 +3,7 @@ import { StyleSheet, Text } from 'react-native';
 import { LayoutDashboard, Apple, Dumbbell, ListChecks, TrendingUp, UserRound } from 'lucide-react-native';
 import { colors } from '@fittrack/shared';
 import { HealthAutoSync } from '@/components/health-connect-card';
+import { NewBadgeBanner } from '@/components/achievement-views';
 
 export default function TabsLayout() {
   return (
@@ -66,6 +67,7 @@ export default function TabsLayout() {
         options={{ title: 'Profile', tabBarIcon: ({ color, size }) => <UserRound color={color} size={size} /> }}
       />
     </Tabs>
+    <NewBadgeBanner />
     </>
   );
 }

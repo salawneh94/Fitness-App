@@ -86,7 +86,7 @@ export default async function ({ check, errors, shot }) {
     await app.tab('Progress');
     const body = await app.page.locator('body').innerText();
     check('on Progress it is called what it was, without a list of zeros', (await app.page.getByRole('heading', { name: 'A quiet week' }).count()) === 1
-      && body.includes('Nothing was logged this week.') && !body.includes('0 of 3'));
+      && body.includes('Nothing was logged this week.') && !/\b0 of 3\b/.test(body));
     await app.close();
   }
 }
