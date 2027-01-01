@@ -9,6 +9,7 @@ import type { Exercise, ScheduledWorkout, UnitSystem, WeekDay } from '@fittrack/
 import { CUSTOM_PLAN_ID, PLAN_TEMPLATES, canMakeUpToday, defaultTrainingPrefs, colors, foldMainLifts, nextFreeDay, displayWeight, findExercise, isCustomised, isDeloadActive, planBlock, recommendPlan, todayISO, weekOverview, weightUnitLabel, tint } from '@fittrack/shared';
 import Card from '@/components/ui/card';
 import ExerciseVideoModal from '@/components/exercise-video-modal';
+import { checkInForLog } from '@/lib/check-in';
 import GuidedWorkoutPlayer from '@/components/guided-workout-player';
 import PlanBuilder from '@/components/plan-builder';
 import PressableScale from '@/components/ui/pressable-scale';
@@ -300,6 +301,7 @@ function YourPlanCard() {
               exerciseLogs,
               cardio: cardio.length > 0 ? cardio : undefined,
               feel,
+              readiness: checkInForLog(false),
             });
             setPlaying(null);
           }}

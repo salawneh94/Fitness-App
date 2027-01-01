@@ -63,9 +63,11 @@ export default function WorkoutRecap({
   durationMin,
   records,
   distanceLabel,
+  light,
   onSave,
   onBack,
 }: {
+  light: boolean;
   workout: ScheduledWorkout;
   exercises: Exercise[];
   exerciseLogs: ExerciseLogEntry[];
@@ -101,8 +103,8 @@ export default function WorkoutRecap({
     return lifetimeMilestone(before, before + volume);
   }, [workoutLogs, bodyweight, volume]);
   const comparison = useMemo(
-    () => compareToLast({ workoutName: workout.name, date: today, durationMin, exerciseLogs }, workoutLogs, bodyweight),
-    [workout.name, today, durationMin, exerciseLogs, workoutLogs, bodyweight],
+    () => compareToLast({ workoutName: workout.name, date: today, durationMin, exerciseLogs, light }, workoutLogs, bodyweight),
+    [workout.name, today, durationMin, exerciseLogs, workoutLogs, bodyweight, light],
   );
   const factors = useMemo(
     () => feelFactors({ date: today, exerciseLogs, personalBests: records.length, comparison, history: workoutLogs, sleep, food, targets }),

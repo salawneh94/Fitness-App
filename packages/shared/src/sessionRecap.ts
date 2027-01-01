@@ -3,8 +3,9 @@ import type { ExerciseLogEntry, FoodEntry, SleepEntry, WorkoutLogEntry } from '.
 import { findExercise } from './data/exercises';
 import { equipmentKind } from './exerciseBrowse';
 import { isTimedHold } from './calisthenics';
-import { musclesFor, MUSCLE_LABELS, type Muscle } from './muscles';
+import { musclesFor, type Muscle } from './muscles';
 import { addDaysISO } from './calc';
+import { recoveryMap } from './recovery';
 
 // --- Volume -------------------------------------------------------------------------------------------
 
@@ -99,12 +100,13 @@ export interface Comparison {
 
 /** This session against the last one with the same name, before it. Null for a first time. */
 export function compareToLast(
-  session: { workoutName: string; date: string; durationMin: number; exerciseLogs?: ExerciseLogEntry[] },
+  session: { workoutName: string; date: string; durationMin: number; exerciseLogs?: ExerciseLogEntry[]; light?: boolean },
   history: WorkoutLogEntry[],
   bodyweightKg: number,
 ): Comparison | null {
+  if (session.light) return null; // less than last time was the idea
   const last = history
-    .filter((w) => w.workoutName === session.workoutName && w.date <= session.date && (w.exerciseLogs?.length ?? 0) > 0)
+    .filter((w) => !w.readiness?.light && w.workoutName === session.workoutName && w.date <= session.date && (w.exerciseLogs?.length ?? 0) > 0)
     .sort((a, b) => b.date.localeCompare(a.date))[0];
   if (!last) return null;
   const reps = (logs?: ExerciseLogEntry[]) => (logs ?? []).reduce((t, l) => t + countedSets(l.sets).reduce((u, s) => u + s.reps, 0), 0);
@@ -191,15 +193,14 @@ export function feelFactors(c: FeelContext): Factor[] {
     else if (gap >= 1) f.push({ tone: 'good', text: `${gap} rest ${gap === 1 ? 'day' : 'days'} before this` });
   }
 
-  // Muscles worked again within two days haven't recovered: say which, and when they were last hit.
+  // Muscles trained before they'd recovered, by the same estimate as the recovery map.
   const now = musclesOf(c.exerciseLogs);
-  for (const back of [1, 2]) {
-    const day = addDaysISO(c.date, -back);
-    const overlap = [...musclesOf(c.history.filter((w) => w.date === day).flatMap((w) => w.exerciseLogs ?? []))].filter((m) => now.has(m));
-    if (!overlap.length) continue;
-    const names = overlap.slice(0, 2).map((m) => MUSCLE_LABELS[m].toLowerCase());
-    f.push({ tone: 'bad', text: `${capitalise(names.join(' and '))} ${overlap.length === 1 ? 'was' : 'were'} still recovering from ${back === 1 ? 'yesterday' : '2 days ago'}` });
-    break;
+  const tired = recoveryMap(c.history.filter((w) => w.date < c.date), c.sleep, c.date).filter((r) => r.status !== 'ready' && now.has(r.muscle));
+  if (tired.length) {
+    const date = tired.map((r) => r.lastTrained!.date).sort().pop()!;
+    const same = tired.filter((r) => r.lastTrained!.date === date).slice(0, 2);
+    const back = Math.round((Date.parse(c.date) - Date.parse(date)) / 86_400_000);
+    f.push({ tone: 'bad', text: `${capitalise(same.map((r) => r.label.toLowerCase()).join(' and '))} ${same.length === 1 && !/s$/.test(same[0].label) ? 'was' : 'were'} still recovering from ${back === 1 ? 'yesterday' : `${back} days ago`}` });
   }
   return f;
 }
@@ -229,6 +230,7 @@ export function feelPattern(rated: { log: WorkoutLogEntry; feel: number }[], sle
       }),
       say: 'after 7+ hours of sleep',
     },
+    { s: split((log) => (log.readiness ? log.readiness.score >= 7 : null)), say: 'when you check in at 7 or more' },
     {
       s: split((log) => {
         const ate = food.filter((e) => e.date === addDaysISO(log.date, -1));

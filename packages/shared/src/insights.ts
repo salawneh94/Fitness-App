@@ -146,7 +146,7 @@ interface LiftHistory {
 function liftHistories(logs: WorkoutLogEntry[], from: string, to: string): LiftHistory[] {
   const byExercise = new Map<string, LiftHistory>();
   for (const w of logs) {
-    if (w.date < from || w.date > to) continue;
+    if (w.date < from || w.date > to || w.readiness?.light) continue;
     for (const log of w.exerciseLogs ?? []) {
       const sets = workingSets(log.sets);
       if (sets.length === 0) continue;

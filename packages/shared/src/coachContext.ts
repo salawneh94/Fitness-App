@@ -1,6 +1,7 @@
 import type { DailyTargets, FoodEntry, Profile, ScheduledWorkout, SleepEntry, StepsEntry, WeightEntry, WorkoutLogEntry } from './types';
 import { GOAL_LABELS, ACTIVITY_LABELS, addDaysISO, parseISODate } from './calc';
 import { workingSets } from './sets';
+import { readyWhen, recoveryMap } from './recovery';
 
 export interface CoachContextInput {
   today: string;
@@ -59,6 +60,9 @@ export function coachContext(c: CoachContextInput): string {
     const cardio = (w.cardio ?? []).map((x) => `${x.activity} ${x.durationMin} min${x.distanceKm ? ` ${x.distanceKm} km` : ''}`);
     lines.push(`- ${w.date} ${w.workoutName}, ${w.durationMin} min${w.feel ? `, felt ${w.feel}/5` : ''}: ${[...lifts, ...cardio].join('; ') || '—'}`);
   }
+
+  const tired = recoveryMap(c.workouts, c.sleep, c.today).filter((r) => r.status !== 'ready');
+  if (tired.length) lines.push(`Still recovering (estimate): ${tired.map((r) => `${r.label.toLowerCase()} (${readyWhen(r, c.today)})`).join(', ')}.`);
 
   const week = addDaysISO(c.today, -7);
   const days = new Map<string, { kcal: number; protein: number }>();

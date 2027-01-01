@@ -179,6 +179,8 @@ export interface WorkoutLogEntry {
   cardio?: CardioEntry[];
   /** How it felt, 1 (rough) to 5 (on fire), from the end-of-workout recap. */
   feel?: number;
+  /** The check-in before it, when there was one. `light`: taken easier on purpose, so progress isn't judged on it. */
+  readiness?: { score: number; sleep: 1 | 2 | 3; soreness: 1 | 2 | 3; energy: 1 | 2 | 3; light: boolean };
 }
 
 export interface WorkoutPlanTemplate {

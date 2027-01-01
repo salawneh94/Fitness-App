@@ -286,6 +286,7 @@ function workoutLogToRow(userId: string, log: WorkoutLogEntry) {
     exercise_logs: log.exerciseLogs ?? null,
     cardio: log.cardio && log.cardio.length > 0 ? log.cardio : null,
     feel: log.feel ?? null,
+    readiness: log.readiness ?? null,
   };
 }
 
@@ -300,6 +301,7 @@ function workoutLogFromRow(row: Record<string, any>): WorkoutLogEntry {
     exerciseLogs: row.exercise_logs ?? undefined,
     cardio: row.cardio ?? undefined,
     feel: typeof row.feel === 'number' && row.feel >= 1 && row.feel <= 5 ? row.feel : undefined,
+    readiness: typeof row.readiness?.score === 'number' ? row.readiness : undefined,
   };
 }
 

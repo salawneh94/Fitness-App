@@ -14,6 +14,7 @@ import {
   deloadWeight,
   findPersonalRecords,
   lastPerformance,
+  lighterLoad,
   defaultRestSec,
   parseRepRange,
   suggestNextLoad,
@@ -54,9 +55,12 @@ function formatClock(totalSeconds: number): string {
 export default function GuidedWorkoutPlayer({
   workout,
   unit,
+  light = false,
   onFinish,
   onCancel,
 }: {
+  /** Taken easier on purpose: suggests about 10% under last time. */
+  light?: boolean;
   workout: ScheduledWorkout;
   unit: UnitSystem;
   onFinish: (
@@ -116,8 +120,9 @@ export default function GuidedWorkoutPlayer({
   const startDeload = useAppStore((s) => s.startDeload);
   const suggestion = useMemo(() => {
     const previous = lastPerformance(workoutLogs, exercise.id);
-    return previous ? suggestNextLoad(previous, exercise, workoutLogs, deload) : null;
-  }, [workoutLogs, exercise, deload]);
+    const next = previous ? suggestNextLoad(previous, exercise, workoutLogs, deload) : null;
+    return next && light ? lighterLoad(next, exercise.equipment) : next;
+  }, [workoutLogs, exercise, deload, light]);
 
   // Calisthenics moves up a variation instead of adding weight: diamond push-ups once 20 push-ups
   // on every set are owned. Holds (L-sit, handstand) are logged in seconds, in the reps field.
@@ -378,6 +383,7 @@ export default function GuidedWorkoutPlayer({
     const distanceKm = cardio.reduce((s, c) => s + (c.distanceKm ?? 0), 0);
     return (
       <WorkoutRecap
+        light={light}
         exerciseLogs={exerciseLogs}
         durationMin={Math.max(1, Math.round(elapsedSec / 60))}
         setsByExercise={setsByExercise}
@@ -401,7 +407,7 @@ export default function GuidedWorkoutPlayer({
             <X size={20} color="white" />
           </PressableScale>
           <Text className="text-sm font-medium text-white/70">
-            Exercise {exerciseIndex + 1} / {exercises.length}
+            {light ? 'Lighter session · ' : 'Exercise '}{exerciseIndex + 1} / {exercises.length}
           </Text>
           <Text className="text-sm font-medium text-white/70">{formatClock(elapsedSec)}</Text>
         </View>
@@ -610,7 +616,7 @@ export default function GuidedWorkoutPlayer({
 
               {/* The one question anyone has walking up to a bar. Every set, rep and kilo needed
                   to answer it was already being logged and only ever fed a chart. */}
-              {stepTo && step && setsForExercise.length === 0 && (
+              {stepTo && step && !light && setsForExercise.length === 0 && (
                 <View className="items-center mb-5 px-4" accessibilityLabel={`Ready to move up to ${stepTo.name}`}>
                   <Text className="text-xs text-white/50 mb-1">You hit {step.earned} last time</Text>
                   <Text className="text-sm font-semibold mb-2" style={{ color: colors.brandPrimary }}>
@@ -636,7 +642,7 @@ export default function GuidedWorkoutPlayer({
                 </View>
               )}
 
-              {suggestion && !stepTo && setsForExercise.length === 0 && (
+              {suggestion && (!stepTo || light) && setsForExercise.length === 0 && (
                 <View className="items-center mb-5 px-4">
                   <Text className="text-xs text-white/50 mb-1">
                     Last time:{' '}
@@ -647,6 +653,10 @@ export default function GuidedWorkoutPlayer({
                   <Text className="text-sm font-semibold" style={{ color: colors.brandPrimary }}>
                     {suggestion.action === 'increase_weight'
                       ? `Try ${fmt(suggestion.weightKg)} ${weightUnitLabel(unit)} × ${suggestion.targetReps}`
+                      : suggestion.action === 'light'
+                        ? suggestion.weightKg > 0
+                          ? `Lighter today: ${fmt(suggestion.weightKg)} ${weightUnitLabel(unit)} × ${suggestion.targetReps}`
+                          : `Easy today: ${suggestion.targetReps} reps, no more`
                       : suggestion.action === 'deload'
                         ? `Deload: ${fmt(suggestion.weightKg)} ${weightUnitLabel(unit)} × ${suggestion.targetReps}`
                         : suggestion.action === 'add_reps'

@@ -16,6 +16,7 @@ import { useSyncQueue } from '@/lib/sync-queue';
 // Loaded at launch for their sign-out cleanup, which has to run even if their screens never opened.
 import '@/lib/coach';
 import '@/lib/health/sync';
+import '@/lib/check-in';
 import { initCrashReporting } from '@/lib/crash-reporting';
 import { useReminderStore } from '@/store/useReminderStore';
 import OnboardingWizard from '@/components/onboarding-wizard';

@@ -89,7 +89,7 @@ describe('feelFactors', () => {
       sleep: [{ date: D, hours: 5 }],
       food: [food('2026-12-07', 900, 40), food('2026-12-07', 600, 30)],
       history: [
-        session('x', '2026-12-07', 'Push', [lift('incline-db-press', sets(25, 10))]),
+        session('x', '2026-12-07', 'Push', [lift('incline-db-press', sets(25, 10, 10, 10, 9))]),
         session('y', '2026-12-06', 'Legs', [lift('squat', sets(100, 5))]),
       ],
     });

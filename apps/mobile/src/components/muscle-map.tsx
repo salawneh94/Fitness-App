@@ -55,13 +55,15 @@ const MUSCLE_PATHS: Record<Side, Partial<Record<Muscle, string>>> = {
 /** Arms are drawn apart from the torso; everything else is fused into one silhouette underneath. */
 const LIMBS = new Set<Muscle>(['biceps', 'triceps', 'forearms']);
 
-function Half({ side, intensity, background, layer }: { side: Side; intensity: Partial<Record<Muscle, number>>; background: string; layer: 'base' | 'lit' }) {
+type Paint = Partial<Record<Muscle, string>>;
+
+function Half({ side, intensity, background, layer, paint }: { side: Side; intensity: Partial<Record<Muscle, number>>; background: string; layer: 'base' | 'lit'; paint?: Paint }) {
   const muscles = Object.entries(MUSCLE_PATHS[side]) as [Muscle, string][];
   if (layer === 'lit') {
     return (
       <>
         {muscles.filter(([m]) => intensity[m]).map(([m, d]) => (
-          <Path key={m} d={d} fill={colors.brandPrimary} fillOpacity={intensity[m]} stroke={background} strokeWidth={1.6} strokeLinejoin="round" />
+          <Path key={m} d={d} fill={paint?.[m] ?? colors.brandPrimary} fillOpacity={intensity[m]} stroke={background} strokeWidth={1.6} strokeLinejoin="round" />
         ))}
       </>
     );
@@ -82,15 +84,15 @@ function Half({ side, intensity, background, layer }: { side: Side; intensity: P
   );
 }
 
-function Figure({ side, intensity, background, height, fade }: { side: Side; intensity: Partial<Record<Muscle, number>>; background: string; height: number; fade: Animated.Value }) {
+function Figure({ side, intensity, background, height, fade, paint }: { paint?: Paint; side: Side; intensity: Partial<Record<Muscle, number>>; background: string; height: number; fade: Animated.Value }) {
   const width = height / 2;
   const both = (layer: 'base' | 'lit') => (
     <Svg width={width} height={height} viewBox="0 0 200 400">
       <G>
-        <Half side={side} intensity={intensity} background={background} layer={layer} />
+        <Half side={side} intensity={intensity} background={background} layer={layer} paint={paint} />
       </G>
       <G transform="translate(200,0) scale(-1,1)">
-        <Half side={side} intensity={intensity} background={background} layer={layer} />
+        <Half side={side} intensity={intensity} background={background} layer={layer} paint={paint} />
       </G>
     </Svg>
   );
@@ -107,7 +109,7 @@ function Figure({ side, intensity, background, height, fade }: { side: Side; int
 }
 
 /** Front and back, lit from muscle shares directly — for a month's or a week's totals. */
-export function BodyFigures({ shares, background, height = 200 }: { shares: { muscle: Muscle; percent: number }[]; background: string; height?: number }) {
+export function BodyFigures({ shares, background, height = 200, paint }: { /** A colour per muscle, instead of the brand's. */ paint?: Paint; shares: { muscle: Muscle; percent: number }[]; background: string; height?: number }) {
   const fade = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.timing(fade, { toValue: 1, duration: 900, delay: 250, useNativeDriver: true }).start();
@@ -117,8 +119,8 @@ export function BodyFigures({ shares, background, height = 200 }: { shares: { mu
   for (const s of shares) intensity[s.muscle] = 0.3 + 0.7 * (s.percent / top);
   return (
     <View className="flex-row justify-center gap-4" accessible={false}>
-      <Figure side="front" intensity={intensity} background={background} height={height} fade={fade} />
-      <Figure side="back" intensity={intensity} background={background} height={height} fade={fade} />
+      <Figure side="front" intensity={intensity} background={background} height={height} fade={fade} paint={paint} />
+      <Figure side="back" intensity={intensity} background={background} height={height} fade={fade} paint={paint} />
     </View>
   );
 }

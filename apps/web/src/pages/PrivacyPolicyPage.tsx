@@ -37,7 +37,8 @@ export default function PrivacyPolicyPage() {
             training preferences you enter during onboarding or in your profile.</p>
           <p><strong>Health and fitness logs.</strong> Weight, steps, and sleep entries; food and meal logs
             (including any nutrition data you enter manually or retrieve by scanning a barcode); workout
-            schedules and logged sets/reps; body measurements; and progress photos you choose to add.</p>
+            schedules and logged sets/reps, how sessions felt, and the optional check-in before one (sleep, soreness and
+            energy); body measurements; and progress photos you choose to add.</p>
           <p><strong>Subscription information.</strong> Your subscription status (active, trialing, expired) so
             the app can unlock the features you've paid for. Payment details themselves (card numbers, etc.) are
             handled entirely by Apple or Google and are never seen by us.</p>

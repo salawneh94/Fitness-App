@@ -12,6 +12,9 @@ import WorkoutDaySheet from '@/components/workout-day-sheet';
 import MuscleMap from '@/components/muscle-map';
 import GuidedWorkoutPlayer from '@/components/guided-workout-player';
 import ShortOnTime from '@/components/short-on-time';
+import ReadinessCheck from '@/components/readiness-check';
+import RecoveryCard from '@/components/recovery-card';
+import { checkInForLog } from '@/lib/check-in';
 import ExerciseLibrary from '@/components/exercise-library';
 import { useTodaysWorkout } from '@/hooks/use-todays-workout';
 import TextField from '@/components/ui/text-field';
@@ -37,6 +40,13 @@ export default function WorkoutsScreen() {
   const [editingLog, setEditingLog] = useState<WorkoutLogEntry | null>(null);
   const [loggingDay, setLoggingDay] = useState<ScheduledWorkout | null>(null);
   const [playingWorkout, setPlayingWorkout] = useState<ScheduledWorkout | null>(null);
+  /** The session being played is the lighter version, from the readiness check. */
+  const [playingLight, setPlayingLight] = useState(false);
+  const play = (w: ScheduledWorkout, light = false) => {
+    setPlayingLight(light);
+    setPlayingWorkout(w);
+  };
+  const trainedToday = workoutLogs.some((w) => w.date === todayISO());
   const [loggingCardio, setLoggingCardio] = useState(false);
   const [browsing, setBrowsing] = useState(false);
 
@@ -101,22 +111,25 @@ export default function WorkoutsScreen() {
                 </PressableScale>
               </View>
               <MuscleMap items={today.exercises.map((e) => ({ exercise: e, sets: e.sets ?? 3 }))} label="Today trains" height={190} />
+              {!trainedToday && <ReadinessCheck workout={today} onStartLight={(w) => play(w, true)} />}
               <PressableScale
                 hapticStyle="success"
                 accessibilityRole="button"
-                onPress={() => setPlayingWorkout(today)}
+                onPress={() => play(today)}
                 className="flex-row items-center justify-center gap-1.5 mt-4 py-3 rounded-full"
                 style={{ backgroundColor: colors.brandPrimaryDark }}
               >
                 <Zap size={15} color="white" />
                 <Text className="text-white text-sm font-semibold">Start workout</Text>
               </PressableScale>
-              <ShortOnTime workout={today} onStart={setPlayingWorkout} />
+              <ShortOnTime workout={today} onStart={(w) => play(w)} />
             </Card>
           );
         })()}
 
         {restInsight.shouldRest && <RestDayBanner consecutiveDays={restInsight.consecutiveTrainedDays} />}
+
+        <RecoveryCard />
 
         <PressableScale
           hapticStyle="selection"
@@ -292,7 +305,7 @@ export default function WorkoutsScreen() {
             setActiveDay(null);
           }}
           onStart={(w) => {
-            setPlayingWorkout(w);
+            play(w);
             setActiveDay(null);
           }}
         />
@@ -325,6 +338,7 @@ export default function WorkoutsScreen() {
       {playingWorkout && (
         <GuidedWorkoutPlayer
           workout={playingWorkout}
+          light={playingLight}
           unit={profile.unitSystem}
           onCancel={() => setPlayingWorkout(null)}
           onFinish={(durationMin, exerciseLogs, caloriesBurned, notes, cardio, feel) => {
@@ -337,6 +351,7 @@ export default function WorkoutsScreen() {
               exerciseLogs,
               cardio: cardio.length > 0 ? cardio : undefined,
               feel,
+              readiness: checkInForLog(playingLight),
             });
             setPlayingWorkout(null);
           }}

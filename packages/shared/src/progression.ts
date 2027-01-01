@@ -62,8 +62,15 @@ export interface LastPerformance {
   log: ExerciseLogEntry;
 }
 
-/** The most recent session that actually recorded sets for this exercise. */
+/**
+ * The most recent session that actually recorded sets for this exercise — leaving out days taken
+ * light on purpose, unless that's all there is.
+ */
 export function lastPerformance(logs: WorkoutLogEntry[], exerciseId: string): LastPerformance | null {
+  return latestPerformance(logs.filter((w) => !w.readiness?.light), exerciseId) ?? latestPerformance(logs, exerciseId);
+}
+
+function latestPerformance(logs: WorkoutLogEntry[], exerciseId: string): LastPerformance | null {
   let best: LastPerformance | null = null;
   for (const workout of logs) {
     const found = workout.exerciseLogs?.find((e) => e.exerciseId === exerciseId && workingSets(e.sets).length > 0);
@@ -76,7 +83,7 @@ export function lastPerformance(logs: WorkoutLogEntry[], exerciseId: string): La
   return best;
 }
 
-export type ProgressionAction = 'increase_weight' | 'add_reps' | 'hold' | 'deload';
+export type ProgressionAction = 'increase_weight' | 'add_reps' | 'hold' | 'deload' | 'light';
 
 /**
  * A planned step back on one lift, to break a plateau.
@@ -174,7 +181,7 @@ export function suggestNextLoad(
 
   // How long they've been stuck here, counting back while the top weight is unchanged.
   const sameWeightSessions = history
-    .filter((w) => w.exerciseLogs?.some((e) => e.exerciseId === performance.log.exerciseId))
+    .filter((w) => !w.readiness?.light && w.exerciseLogs?.some((e) => e.exerciseId === performance.log.exerciseId))
     .sort((a, b) => b.date.localeCompare(a.date));
   let sessionsAtWeight = 0;
   for (const workout of sameWeightSessions) {

@@ -40,3 +40,5 @@ export * from './healthSync';
 export * from './coachActions';
 export * from './coachContext';
 export * from './data/formCues';
+export * from './recovery';
+export * from './readiness';
