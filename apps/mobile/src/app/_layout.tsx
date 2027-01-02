@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import Logo from '@/components/ui/logo';
+import OpeningAnimation, { OpeningStill } from '@/components/opening-animation';
 import { ActivityIndicator, AppState, Text, View } from 'react-native';
 import { applyTheme, colors } from '@fittrack/shared';
 import { useAppearance } from '@/lib/appearance';
@@ -38,6 +38,19 @@ initCrashReporting();
 export { default as ErrorBoundary } from '@/components/crash-screen';
 
 export default function RootLayout() {
+  // The opening plays over the app, which goes on loading underneath. Once per launch.
+  const [ready, setReady] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+  return (
+    <View className="flex-1">
+      <App onReady={onReady} />
+      {ready && !opened && <OpeningAnimation onStart={() => void SplashScreen.hideAsync()} onDone={() => setOpened(true)} />}
+    </View>
+  );
+}
+
+function App({ onReady }: { onReady: () => void }) {
   const storeHydrated = useHydrated();
   const authHydrated = useAuthStore((s) => s.hydrated);
   const entitlementHydrated = useEntitlementStore((s) => s.hydrated);
@@ -57,8 +70,8 @@ export default function RootLayout() {
   const ready = storeHydrated && authHydrated && entitlementHydrated;
 
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
-  }, [ready]);
+    if (ready) onReady();
+  }, [ready, onReady]);
 
   // What stands between signing in and seeing the app: making this device's data this account's,
   // and — when there's none here yet — the first download of it.
@@ -128,12 +141,11 @@ export default function RootLayout() {
 
   if (!ready) {
     return (
-      // A bare spinner on a black field is indistinguishable from a hung app. Showing the
-      // wordmark makes the wait feel like the app starting rather than nothing happening.
-      <View className="flex-1 items-center justify-center gap-5" style={{ backgroundColor: colors.background }}>
-        <Logo />
+      // A bare spinner on a black field is indistinguishable from a hung app. The logo sits exactly
+      // where the loading screen has it and where the opening animation picks it up.
+      <OpeningStill>
         <ActivityIndicator color={colors.brandPrimary} />
-      </View>
+      </OpeningStill>
     );
   }
 

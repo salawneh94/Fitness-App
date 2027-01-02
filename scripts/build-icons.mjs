@@ -45,6 +45,12 @@ const ART = {
   halo: '<circle cx="512" cy="620" r="520" fill="url(#halo)"/>',
   mark: `<g mask="url(#gap)">${handle('url(#steel)')}${handle('url(#shadow)')}</g>
     <path d="${BODY}" fill="url(#body)"/><path d="${BODY}" fill="url(#edge)"/><path d="${BODY}" fill="url(#light)"/><path d="${KEYHOLE}" fill="#fffaf2"/>`,
+  // The same mark in moving parts, for components/opening-animation.tsx. Stacked at rest they look
+  // exactly like `mark`. The handle's legs run on behind the body, so lifting it shows more leg.
+  handle: `<path d="${HANDLE} L618 640 M392 500 L406 640" fill="none" stroke="url(#steel)" stroke-width="100"/><path d="${HANDLE} L618 640 M392 500 L406 640" fill="none" stroke="url(#shadow)" stroke-width="100"/>`,
+  gap: `<path d="${BODY}" fill="#fff" stroke="#fff" stroke-width="48"/>`,
+  unlit: `<path d="${BODY}" fill="url(#body)"/><path d="${BODY}" fill="url(#edge)"/><path d="${KEYHOLE}" fill="#170d0b"/>`,
+  lit: `<path d="${BODY}" fill="url(#light)"/><path d="${KEYHOLE}" fill="#fffaf2"/>`,
   // One colour, with the keyhole cut right through: Android's themed icon, and on coloured cards.
   white: `<g mask="url(#gap)">${handle('#fff')}</g><path d="${BODY}" fill="#fff" mask="url(#hole)"/>`,
 };
@@ -63,6 +69,7 @@ const files = [
   [APP + 'splash-icon.png', 480, ['mark'], 1.28],
   [APP + 'logo-mark.png', 480, ['mark'], 1.28],
   [APP + 'logo-mark-white.png', 240, ['white'], 1.28],
+  ...['handle', 'gap', 'unlit', 'lit'].map((part) => [`${APP}logo-${part}.png`, 480, [part], 1.28]),
   [WEB + 'apple-touch-icon.png', 180, ['ground', 'halo', 'mark'], 1],
   [WEB + 'icon-192.png', 192, ['ground', 'halo', 'mark'], 1],
   [WEB + 'icon-512.png', 512, ['ground', 'halo', 'mark'], 1],

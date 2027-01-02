@@ -4,7 +4,7 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { colors, currentTheme } from '@fittrack/shared';
 
 /** A soft radial glow: a colour fading to nothing at its edge. */
-function Glow({ id, size, stops }: { id: string; size: number; stops: [string, number][] }) {
+export function Glow({ id, size, stops }: { id: string; size: number; stops: [string, number][] }) {
   return (
     <Svg width={size} height={size}>
       <Defs>
